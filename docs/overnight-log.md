@@ -15,3 +15,23 @@
   expected verdict codes, so stock pages could not label them. Needs a backend
   deploy to take effect.
 - For the user: none of this is live. Decide whether to merge `overnight`.
+
+## Second batch: tax rate, data freshness, frontend tests, price alerts, horizon test
+
+- **Capital gains rate: unconfirmed, so the user chooses it.** Only one established
+  outlet (ShareSansar, 22 Sep 2026) was found for 5% / 3.75%; no Gazette, IRD,
+  SEBON, NEPSE or CDSC text could be read. The site defaults to that pair, says it
+  is unconfirmed, offers 10/7.5 and 7.5/5 or any other value, and shows the result
+  under each. The server stays at 7.5/5 (in force until July 2026), so the
+  historical backtest is unchanged. One rule fixed: exactly 365 days is short term.
+- **Commission tiers not confirmed** (published tables disagree); left as they were.
+- **Stale prices:** polite status banner; holiday gaps worded as a possibility; a
+  failed check never implies the prices are current.
+- **Price alerts:** kept in the browser, checked about once a minute while the app
+  is open. They cannot reach a closed app; that needs server push.
+- **Tests:** `npm test` (Vitest, 38) and pytest (177 passed, 1 skipped). Shared fee
+  cases in `tests/fixtures/fee_cases.json` run in both languages.
+- **20/60-day test:** plan committed before running; both horizons failed.
+- **Checked:** type-check, build, axe on 11 pages in both themes and both widths
+  (0 violations), and the new screens with an alert firing and the status request
+  blocked. Not checked: a real phone, real notifications, a live holiday.
