@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Term } from '../ui/Term'
 
 export function Panel({ title, caption, action, children }: { title?: string; caption?: string; action?: ReactNode; children: ReactNode }) {
   return (
@@ -20,7 +21,7 @@ export function Panel({ title, caption, action, children }: { title?: string; ca
 export function Stat({ label, value, note, valueClass }: { label: string; value: string; note?: string; valueClass?: string }) {
   return (
     <div>
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">{label}</p>
+      <p className="text-xs text-zinc-500 dark:text-zinc-400"><Term name={label} /></p>
       <p className={`mt-0.5 text-2xl font-extrabold tracking-tight ${valueClass ?? 'text-zinc-900 dark:text-zinc-50'}`}>{value}</p>
       {note && <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{note}</p>}
     </div>

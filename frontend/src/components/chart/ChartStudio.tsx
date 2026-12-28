@@ -243,7 +243,10 @@ export function ChartStudio({ symbol, onSymbol, embedded = false }: Props) {
                       <li key={i.name} className="flex items-center justify-between gap-2 py-1">
                         <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-200">
                           <input type="checkbox" className="accent-blue-500" checked={Boolean(settings.indicators[i.name])} onChange={() => toggle(i.name, i.params)} />
-                          {i.label}
+                          <span>
+                            {i.label}
+                            {'hint' in i && <span className="block text-xs text-zinc-600 dark:text-zinc-400">{i.hint}</span>}
+                          </span>
                         </label>
                         {settings.indicators[i.name] && (
                           <input

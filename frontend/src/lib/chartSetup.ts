@@ -21,14 +21,14 @@ export const CHART_TYPES = [
 export type ChartType = (typeof CHART_TYPES)[number]['value']
 
 export const INDICATORS = [
-  { name: 'MA', label: 'Moving average', params: [20, 50, 200], overlay: true },
-  { name: 'EMA', label: 'Exponential average', params: [12, 26, 50], overlay: true },
-  { name: 'BOLL', label: 'Bollinger bands', params: [20, 2], overlay: true },
+  { name: 'MA', label: 'Moving average', params: [20, 50, 200], overlay: true, hint: 'The average close over the last N days, to smooth out noise.' },
+  { name: 'EMA', label: 'Exponential average', params: [12, 26, 50], overlay: true, hint: 'Like the moving average, but recent days count more.' },
+  { name: 'BOLL', label: 'Bollinger bands', params: [20, 2], overlay: true, hint: 'A band around the average that widens when the price swings more.' },
   { name: 'SAR', label: 'Parabolic SAR', params: [2, 2, 20], overlay: true },
   { name: 'BBI', label: 'Bull and bear index', params: [3, 6, 12, 24], overlay: true },
-  { name: 'VOL', label: 'Volume', params: [5, 10, 20], overlay: false },
-  { name: 'MACD', label: 'MACD', params: [12, 26, 9], overlay: false },
-  { name: 'RSI', label: 'Relative strength (RSI)', params: [14], overlay: false },
+  { name: 'VOL', label: 'Volume', params: [5, 10, 20], overlay: false, hint: 'How many shares traded.' },
+  { name: 'MACD', label: 'MACD', params: [12, 26, 9], overlay: false, hint: 'The gap between a fast and a slow average, showing whether momentum is building or fading.' },
+  { name: 'RSI', label: 'Relative strength (RSI)', params: [14], overlay: false, hint: '0 to 100. Under 35 is often called oversold, over 70 overbought. Not a forecast.' },
   { name: 'KDJ', label: 'Stochastic (KDJ)', params: [9, 3, 3], overlay: false },
   { name: 'CCI', label: 'Commodity channel', params: [20], overlay: false },
   { name: 'DMI', label: 'Directional movement', params: [14, 6], overlay: false },

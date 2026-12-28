@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { StockResearchPage } from './pages/StockResearchPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './components/auth/ProtectedRoute'
@@ -15,7 +16,6 @@ const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default:
 const SignupPage = lazy(() => import('./pages/SignupPage').then((m) => ({ default: m.SignupPage })))
 const AuthCallbackPage = lazy(() => import('./pages/AuthCallbackPage').then((m) => ({ default: m.AuthCallbackPage })))
 const MarketsPage = lazy(() => import('./pages/MarketsPage').then((m) => ({ default: m.MarketsPage })))
-const StockResearchPage = lazy(() => import('./pages/StockResearchPage').then((m) => ({ default: m.StockResearchPage })))
 const WatchlistPage = lazy(() => import('./pages/WatchlistPage').then((m) => ({ default: m.WatchlistPage })))
 const PortfolioPage = lazy(() => import('./pages/PortfolioPage').then((m) => ({ default: m.PortfolioPage })))
 const TradePage = lazy(() => import('./pages/TradePage').then((m) => ({ default: m.TradePage })))

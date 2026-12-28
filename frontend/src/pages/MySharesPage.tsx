@@ -1,4 +1,5 @@
 import { Trash2, Upload } from 'lucide-react'
+import { Glossary } from '../components/ui/Glossary'
 import { formatDayChange } from '../lib/limits'
 import { RatesPicker } from '../components/market/RatesPicker'
 import { useCgtRates } from '../hooks/useCgtRates'
@@ -86,7 +87,10 @@ export function MySharesPage() {
       </Panel>
 
       {shares.length === 0 ? (
-        <EmptyState title="No holdings yet" description="Import your Meroshare file or add a share above." />
+        <div className="space-y-3">
+          <EmptyState title="No holdings yet" description="Type the stock’s short code (such as NABIL), how many shares you have, and what each one cost you. Or import your Meroshare file." />
+          <Glossary terms={['Kitta', 'WACC']} />
+        </div>
       ) : (
         <>
           <Panel caption={undefined}>

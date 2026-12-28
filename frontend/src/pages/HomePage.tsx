@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { Term } from '../components/ui/Term'
 import { beyondDailyLimit } from '../lib/limits'
 import { Link } from 'react-router-dom'
 import { ChangePill, pillTone } from '../components/market/ChangePill'
@@ -63,6 +64,9 @@ export function HomePage() {
             NEPSE{overview && `, ${overview.market_open ? 'trading now' : `closed ${formatDate(overview.session_date)}`}`}
           </h1>
           <p className="text-6xl font-extrabold tracking-tighter text-zinc-900 dark:text-white sm:text-7xl">{formatPrice(latest?.c)}</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            <Term name="NEPSE" label="What is this number?" />
+          </p>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             {change !== null && (
               <span className={`rounded-full px-3 py-0.5 text-sm font-bold ${pillTone(change)}`}>
@@ -73,7 +77,7 @@ export function HomePage() {
           </p>
           {up + down > 0 && (
             <div className="mt-4 flex gap-1 text-sm font-bold text-white">
-              <span className="whitespace-nowrap rounded-md bg-emerald-600 px-2.5 py-1" style={{ flexGrow: up }}>{up} up</span>
+              <span className="whitespace-nowrap rounded-md bg-emerald-600 px-2.5 py-1" style={{ flexGrow: up }}>{up} shares up</span>
               <span className="whitespace-nowrap rounded-md bg-rose-600 px-2.5 py-1 text-right" style={{ flexGrow: down }}>{down} down</span>
             </div>
           )}

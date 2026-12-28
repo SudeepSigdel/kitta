@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, Download } from 'lucide-react'
+import { Glossary } from '../components/ui/Glossary'
 import { formatDayChange } from '../lib/limits'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -128,7 +129,6 @@ export function ScreenerPage() {
             <button
               key={p.label}
               type="button"
-              title={p.hint}
               aria-pressed={preset === p.label}
               onClick={() => setPreset(preset === p.label ? null : p.label)}
               className={`rounded-md border px-2.5 py-1 text-xs font-medium ${
@@ -138,6 +138,7 @@ export function ScreenerPage() {
               }`}
             >
               {p.label}
+              <span className="block text-[11px] font-normal text-zinc-600 dark:text-zinc-400">{p.hint}</span>
             </button>
           ))}
         </div>
@@ -176,6 +177,8 @@ export function ScreenerPage() {
           ))}
         </div>
       </Panel>
+
+      <Glossary terms={['P/E', 'P/BV', 'EPS', 'RSI', 'Volume ×', 'Dividend', 'Market cap', 'Turnover']} />
 
       {!data ? (
         error ? <ErrorState message={error} onRetry={refresh} /> : <Skeleton className="h-96 w-full" />

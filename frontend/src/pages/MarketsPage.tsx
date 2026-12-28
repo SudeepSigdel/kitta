@@ -8,7 +8,7 @@ type Tab = 'overview' | 'movers' | 'sectors'
 
 const TABS: Array<{ value: Tab; label: string }> = [
   { value: 'overview', label: 'Overview' },
-  { value: 'movers', label: 'Signal movers' },
+  { value: 'movers', label: 'Movers' },
   { value: 'sectors', label: 'Sectors' },
 ]
 
