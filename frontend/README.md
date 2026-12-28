@@ -1,4 +1,4 @@
-# Frontend — NEPSE Signal Desk
+# Frontend — Kitta
 
 React + TypeScript + Vite dashboard for NEPSE stock signals, accounts, and portfolio tracking.
 

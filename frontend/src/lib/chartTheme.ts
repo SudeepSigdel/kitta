@@ -1,18 +1,18 @@
 export const CHART_COLORS = {
-  close: { light: '#18181b', dark: '#e4e4e7' },
-  sma: '#2563eb',
+  close: { light: '#111111', dark: '#f0f0f0' },
+  sma: '#ff5a1f',
   bb: '#a1a1aa',
   volume: '#a1a1aa',
   rsi: '#7c3aed',
   rsiZone: '#d4d4d8',
-  macd: '#2563eb',
+  macd: '#ff5a1f',
   macdSignal: '#f59e0b',
   macdHistPos: 'rgba(16, 185, 129, 0.55)',
   macdHistNeg: 'rgba(244, 63, 94, 0.55)',
-  gridLight: '#f4f4f5',
-  gridDark: '#27272a',
-  textLight: '#71717a',
-  textDark: '#a1a1aa',
+  gridLight: '#f0f0f0',
+  gridDark: '#242424',
+  textLight: '#666666',
+  textDark: '#949494',
 }
 
 export function baseScales(isDark: boolean, yBounds?: { min?: number; max?: number }) {

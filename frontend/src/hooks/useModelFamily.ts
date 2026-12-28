@@ -21,7 +21,8 @@ export function readStoredModelFamily(): ModelFamily {
   } catch {
     // Storage can fail in private/restricted browser contexts.
   }
-  return 'random_forest'
+  // Retrained every night; Random Forest only weekly.
+  return 'xgboost'
 }
 
 export function writeStoredModelFamily(value: ModelFamily) {

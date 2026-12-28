@@ -24,7 +24,7 @@ export function WatchlistPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
       <div>
-        <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">Watchlist</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Watchlist</h1>
         <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
           Symbols you're personally tracking, with today's verdict and confidence movement.
         </p>
@@ -42,7 +42,7 @@ export function WatchlistPage() {
         <div className="overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-800">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+              <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
                 <th className="px-3 py-2 text-left font-medium">Symbol</th>
                 <th className="px-3 py-2 text-right font-medium">Close</th>
                 <th className="px-3 py-2 text-left font-medium">Buy confidence</th>

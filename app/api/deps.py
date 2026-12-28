@@ -14,6 +14,7 @@ from fastapi import Request
 
 from app.cache import ResponseCache
 from app.config import settings
+from app.market.service import MarketService
 
 from app.repositories.evaluation_repository import EvaluationRepository
 from app.repositories.model_repository import ModelRepository
@@ -55,6 +56,10 @@ def get_price_feed(request: Request) -> PriceFeed:
 
 def get_paper_trading_service(request: Request) -> PaperTradingService:
     return request.app.state.paper_trading_service
+
+
+def get_market_service(request: Request) -> MarketService:
+    return request.app.state.market_service
 
 
 def get_response_cache(request: Request) -> ResponseCache:

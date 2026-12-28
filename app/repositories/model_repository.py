@@ -80,6 +80,14 @@ class ModelRepository:
         self.model_family = self._select_available_family(self.default_family)
         logger.info("ModelRepository: using model family '%s'", self.model_family)
 
+    def reload(self) -> None:
+        """Drop cached bundles so the next request reads the newly trained files."""
+        self._buy_bundles = {}
+        self._sell_bundles = {}
+        self._relative_bundle = None
+        self._relative_bundle_loaded = False
+        self.load()
+
     def _load_config(self) -> None:
         config_path = self.data_processed_dir / "fold_config.json"
         try:

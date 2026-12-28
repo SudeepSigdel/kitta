@@ -119,6 +119,7 @@ def main() -> int:
     env["PYTHONUTF8"] = "1"
 
     steps: list[tuple[str, list[str], dict[str, str] | None]] = []
+    optional_steps: set[str] = set()
 
     if not args.skip_scrape and not args.skip_universe and not args.symbols.strip():
         universe_cmd = [python_exe, str(project_root / "scrapper" / "universe.py")]
@@ -148,6 +149,11 @@ def main() -> int:
             scrape_cmd.append("--full-refresh")
 
         steps.append(("Scrape latest NEPSE data", scrape_cmd, None))
+
+    if not args.skip_scrape and not args.symbols.strip():
+        fundamentals_cmd = [python_exe, str(project_root / "scrapper" / "fundamentals_scraper.py")]
+        optional_steps.add("Refresh company fundamentals")
+        steps.append(("Refresh company fundamentals", fundamentals_cmd, None))
 
     if not args.skip_news:
         news_cmd = [python_exe, str(project_root / "scrapper" / "news_scraper.py")]
@@ -238,7 +244,13 @@ def main() -> int:
             fh.write("\n")
 
         for label, command, env_overrides in steps:
-            run_step(label, command, env, env_overrides)
+            try:
+                run_step(label, command, env, env_overrides)
+            except Exception as exc:
+                if label not in optional_steps:
+                    raise
+                print(f"Optional step failed, continuing: {exc}")
+                continue
             with log_file.open("a", encoding="utf-8") as fh:
                 fh.write(f"SUCCESS: {label} at {datetime.now().isoformat()}\n")
 

@@ -57,7 +57,7 @@ export function VersusCard({ account }: { account: PaperAccount }) {
   }
 
   return (
-    <div className="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">You vs the market and the bots</h2>
         <Link to="/agents" className="text-xs font-medium text-zinc-500 hover:underline dark:text-zinc-400">

@@ -5,6 +5,7 @@ venv/
 
 # Data artifacts and outputs
 data/processed/
+data/history/
 outputs/
 *.parquet
 *.pkl

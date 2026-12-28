@@ -6,6 +6,7 @@
 
 !Dockerfile
 !requirements.txt
+!requirements-pipeline.txt
 
 !app/
 !app/**

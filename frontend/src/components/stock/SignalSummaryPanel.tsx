@@ -8,7 +8,7 @@ export function SignalSummaryPanel({ signal }: { signal: SignalDetail }) {
   const warnings = getWarningFactors(signal)
 
   return (
-    <div className="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <ConfidenceMeter label="Buy confidence" value={signal.buy_confidence} tone="buy" />
         <ConfidenceMeter label="Sell confidence" value={signal.sell_confidence} tone="sell" />
@@ -26,7 +26,7 @@ export function SignalSummaryPanel({ signal }: { signal: SignalDetail }) {
 
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+          <p className="mb-1.5 text-xs font-semibold text-zinc-400 dark:text-zinc-500">
             Supporting factors
           </p>
           {supporting.length === 0 ? (
@@ -46,7 +46,7 @@ export function SignalSummaryPanel({ signal }: { signal: SignalDetail }) {
           )}
         </div>
         <div>
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+          <p className="mb-1.5 text-xs font-semibold text-zinc-400 dark:text-zinc-500">
             Warning factors
           </p>
           {warnings.length === 0 ? (

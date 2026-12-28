@@ -21,7 +21,7 @@ export function FirstStepsChecklist({ accountId, orders }: { accountId: number; 
   if (dismissed || completed === steps.length) return null
 
   return (
-    <div className="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">First steps</h2>

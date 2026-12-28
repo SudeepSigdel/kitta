@@ -1,0 +1,128 @@
+# Production stack for a single VM (x86 or ARM): every image is built on the host.
+#
+#   ./deploy/oracle-setup.sh                      first run
+#   docker compose -f docker-compose.oracle.yml up -d --build      later
+#
+# Data lives outside the checkout in $STATE_DIR, so `git pull` stays clean.
+
+x-state: &state
+  - ${STATE_DIR:-/srv/nepse}/data:/app/data
+  - ${STATE_DIR:-/srv/nepse}/outputs:/app/outputs
+
+services:
+  migrate:
+    build: .
+    image: nepse-backend
+    env_file: [.env]
+    command: ['alembic', 'upgrade', 'head']
+    restart: 'no'
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+
+  backend:
+    image: nepse-backend
+    restart: always
+    ports:
+      - '127.0.0.1:${API_PORT:-8000}:8000'
+    env_file: [.env]
+    environment:
+      ENV: production
+      DEBUG: 'false'
+      REDIS_URL: redis://redis:6379/0
+      NEPSE_API_URL: http://nepseapi:8000
+      TIMESCALE_URL: postgresql://postgres:${TSDB_PASSWORD}@timescaledb:5432/market
+      WEB_CONCURRENCY: '1'
+    volumes: *state
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+      nepseapi:
+        condition: service_started
+      timescaledb:
+        condition: service_healthy
+
+  # Nightly scrape, retrain and report. The API reloads the files when they change.
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    image: nepse-worker
+    restart: always
+    # Leave room for whatever else shares the machine while models train.
+    cpus: '1.5'
+    env_file: [.env]
+    environment:
+      NEPSE_API_URL: http://nepseapi:8000
+      # Set WORKER_DATABASE_URL= (empty) while another deployment still settles
+      # paper trades and runs the bots against the same database.
+      DATABASE_URL: ${WORKER_DATABASE_URL-$DATABASE_URL}
+    volumes:
+      - .:/app
+      - ${STATE_DIR:-/srv/nepse}/data:/app/data
+      - ${STATE_DIR:-/srv/nepse}/outputs:/app/outputs
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Price history for the charts. Not published outside the compose network.
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: ${TSDB_PASSWORD:?set TSDB_PASSWORD in .env}
+      POSTGRES_DB: market
+    volumes:
+      - ${STATE_DIR:-/srv/nepse}/timescale:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'market']
+      interval: 10s
+      retries: 20
+
+  # Backfills on first start, then records every session into the database.
+  history:
+    image: nepse-worker
+    restart: always
+    command: ['python', 'automation/market_history.py', 'live']
+    env_file: [.env]
+    environment:
+      NEPSE_API_URL: http://nepseapi:8000
+      TIMESCALE_URL: postgresql://postgres:${TSDB_PASSWORD}@timescaledb:5432/market
+    volumes:
+      - .:/app
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+
+  # Live quotes and exchange status, internal only. Built from the fork so it
+  # runs on ARM. Its licence allows educational, non-commercial use only.
+  nepseapi:
+    build:
+      context: deploy
+      dockerfile: nepseapi.Dockerfile
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: ['redis-server', '--save', '', '--appendonly', 'no', '--maxmemory', '128mb', '--maxmemory-policy', 'allkeys-lru']
+
+  # HTTPS with automatic certificates. Start it with `--profile tls`; leave it
+  # out if the VM already has a web server on ports 80 and 443.
+  caddy:
+    profiles: [tls]
+    image: caddy:2-alpine
+    restart: always
+    # Set BIND_IP to the VM's own address if something else (such as Tailscale)
+    # already listens on 443 on another interface.
+    ports: ['${BIND_IP:-0.0.0.0}:80:80', '${BIND_IP:-0.0.0.0}:443:443']
+    environment:
+      API_DOMAIN: ${API_DOMAIN:-fyp-api.sudeepsigdel.com.np}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+
+volumes:
+  caddy_data:

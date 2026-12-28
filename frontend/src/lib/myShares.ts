@@ -1,0 +1,44 @@
+import type { MarketQuote } from './marketApi'
+import type { OwnedShare } from './meroshare'
+import { sellProceeds } from './nepseMath'
+
+const STORAGE_KEY = 'my-shares'
+
+export function loadShares(): OwnedShare[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+    return Array.isArray(saved) ? saved : []
+  } catch {
+    return []
+  }
+}
+
+/** False when the browser would not keep them. */
+export function storeShares(shares: OwnedShare[]): boolean {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(shares))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Holdings priced at current quotes; totals cover only the ones with a price. */
+export function valueShares(shares: OwnedShare[], quotes: MarketQuote[]) {
+  const bySymbol = new Map(quotes.map((q) => [q.symbol, q]))
+  const rows = shares.map((share) => {
+    const quote = bySymbol.get(share.symbol)
+    const sale = quote ? sellProceeds(quote.price, share.qty, share.wacc, false) : null
+    return {
+      ...share,
+      quote,
+      cost: share.wacc * share.qty,
+      value: quote ? quote.price * share.qty : null,
+      today: quote?.change != null ? quote.change * share.qty : null,
+      profit: sale?.profit ?? null,
+    }
+  })
+  const priced = rows.filter((r) => r.value !== null)
+  const sum = (key: 'cost' | 'value' | 'today' | 'profit') => priced.reduce((n, r) => n + (r[key] ?? 0), 0)
+  return { rows, totals: { cost: sum('cost'), value: sum('value'), today: sum('today'), profit: sum('profit') } }
+}

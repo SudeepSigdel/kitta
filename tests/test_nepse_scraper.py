@@ -241,3 +241,21 @@ def test_full_refresh_replaces_history_from_history_start(tmp_path, monkeypatch)
     assert requested == [datetime(2012, 1, 1)]
     saved = pd.read_csv(tmp_path / "AAA.csv")
     assert len(saved) == 30 and saved["Close"].iloc[0] == 50.0
+
+
+def test_rebuild_parquet_parses_text_percentages(tmp_path):
+    """Regression: '-0.87 %' left in an old CSV row broke the nightly parquet write."""
+    raw, processed = tmp_path / "raw", tmp_path / "processed"
+    raw.mkdir()
+    (raw / "ABC.csv").write_text(
+        "Symbol,Date,Close,Percent Change,Volume\n"
+        "ABC,2012-01-01,114.0,-0.87 %,\"1,111\"\n"
+        "ABC,2012-01-02,118.0,3.51 %,551\n",
+        encoding="utf-8",
+    )
+
+    ns.rebuild_combined_parquet(str(raw), str(processed))
+
+    out = pd.read_parquet(processed / "all_stocks_combined.parquet")
+    assert out["Percent Change"].tolist() == [-0.87, 3.51]
+    assert out["Volume"].tolist() == [1111, 551]

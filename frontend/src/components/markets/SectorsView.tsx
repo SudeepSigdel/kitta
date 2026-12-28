@@ -52,7 +52,7 @@ export function SectorsView() {
       <div className="overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-800">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+            <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
               <th className="px-3 py-2 text-left font-medium">Sector</th>
               <th className="px-3 py-2 text-right font-medium">Stocks</th>
               <th className="px-3 py-2 text-right font-medium">Avg. confidence</th>
@@ -86,7 +86,7 @@ export function SectorsView() {
         </table>
       </div>
 
-      <div className="rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
         <div className="border-b border-zinc-100 px-3 py-2 dark:border-zinc-800">
           <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
             {selected ?? 'Select a sector'}

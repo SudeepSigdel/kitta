@@ -1,4 +1,7 @@
-import { Bot, Briefcase, LayoutGrid, ShieldCheck, Star, TrendingUp, Wallet } from 'lucide-react'
+import {
+  Bot, Briefcase, CandlestickChart, Calculator, GitCompareArrows, Home, LineChart, PieChart, ShieldCheck, SlidersHorizontal,
+  Sparkles, Star, Wallet,
+} from 'lucide-react'
 import type { ComponentType } from 'react'
 
 export interface NavItem {
@@ -8,16 +11,24 @@ export interface NavItem {
   end?: boolean
   /** Shorter label for the mobile bottom bar. */
   short?: string
-  /** Mobile placement: a bottom-bar tab, or inside the "More" sheet. */
-  mobile: 'primary' | 'more'
 }
 
-export const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'Dashboard', short: 'Home', icon: LayoutGrid, end: true, mobile: 'primary' },
-  { to: '/markets', label: 'Markets', icon: TrendingUp, mobile: 'primary' },
-  { to: '/watchlist', label: 'Watchlist', icon: Star, mobile: 'more' },
-  { to: '/portfolio', label: 'Portfolio', icon: Briefcase, mobile: 'more' },
-  { to: '/paper', label: 'Paper Trade', short: 'Trade', icon: Wallet, mobile: 'primary' },
-  { to: '/agents', label: 'Agents', short: 'Bots', icon: Bot, mobile: 'primary' },
-  { to: '/trust', label: 'Model Trust', icon: ShieldCheck, mobile: 'more' },
+/** Everyday destinations: in the top bar on desktop. */
+export const PRIMARY: NavItem[] = [
+  { to: '/', label: 'Home', icon: Home, end: true },
+  { to: '/markets', label: 'Market', icon: LineChart },
+  { to: '/chart/NEPSE', label: 'Charts', icon: CandlestickChart },
+  { to: '/my-shares', label: 'My shares', short: 'Mine', icon: PieChart },
+  { to: '/screener', label: 'Screener', icon: SlidersHorizontal },
+  { to: '/signals', label: 'Signals', icon: Sparkles },
+]
+
+export const MORE: NavItem[] = [
+  { to: '/watchlist', label: 'Watchlist', icon: Star },
+  { to: '/compare', label: 'Compare', icon: GitCompareArrows },
+  { to: '/tools', label: 'Calculators', icon: Calculator },
+  { to: '/paper', label: 'Paper trading', icon: Wallet },
+  { to: '/portfolio', label: 'Exit tracker', icon: Briefcase },
+  { to: '/agents', label: 'Trading bots', icon: Bot },
+  { to: '/trust', label: 'How good are the signals?', icon: ShieldCheck },
 ]

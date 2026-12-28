@@ -32,7 +32,7 @@ export function SignupPage() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-sm flex-col justify-center p-4 sm:p-6">
-      <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">Create an account</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Create an account</h1>
       <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
         Your watchlist and portfolio will follow you across devices.
       </p>
@@ -45,7 +45,7 @@ export function SignupPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+            className="rounded-lg border border-transparent bg-zinc-100 px-2.5 py-1.5 text-sm text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
           />
         </label>
         <label className="flex flex-col gap-1 text-xs text-zinc-500 dark:text-zinc-400">
@@ -56,7 +56,7 @@ export function SignupPage() {
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+            className="rounded-lg border border-transparent bg-zinc-100 px-2.5 py-1.5 text-sm text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
           />
         </label>
 

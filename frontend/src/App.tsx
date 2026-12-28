@@ -5,7 +5,7 @@ import { AppShell } from './components/layout/AppShell'
 import { AuthProvider } from './context/AuthContext'
 import { StocksProvider } from './context/StocksContext'
 import { UserDataProvider } from './context/UserDataContext'
-import { DashboardPage } from './pages/DashboardPage'
+import { HomePage } from './pages/HomePage'
 
 // Lazy-loaded: keeps the initial bundle focused on the landing page rather
 // than bundling every page's dependencies (lightweight-charts, chart.js)
@@ -20,6 +20,12 @@ const PortfolioPage = lazy(() => import('./pages/PortfolioPage').then((m) => ({ 
 const TradePage = lazy(() => import('./pages/TradePage').then((m) => ({ default: m.TradePage })))
 const PaperPortfolioPage = lazy(() => import('./pages/PaperPortfolioPage').then((m) => ({ default: m.PaperPortfolioPage })))
 const AgentsPage = lazy(() => import('./pages/AgentsPage').then((m) => ({ default: m.AgentsPage })))
+const ScreenerPage = lazy(() => import('./pages/ScreenerPage').then((m) => ({ default: m.ScreenerPage })))
+const ComparePage = lazy(() => import('./pages/ComparePage').then((m) => ({ default: m.ComparePage })))
+const ToolsPage = lazy(() => import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage })))
+const ChartPage = lazy(() => import('./pages/ChartPage').then((m) => ({ default: m.ChartPage })))
+const MySharesPage = lazy(() => import('./pages/MySharesPage').then((m) => ({ default: m.MySharesPage })))
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })))
 const TrustPage = lazy(() => import('./pages/TrustPage').then((m) => ({ default: m.TrustPage })))
 
 function PageFallback() {
@@ -38,8 +44,14 @@ function App() {
                 <Route path="/signup" element={<SignupPage />} />
                 <Route path="/auth/callback" element={<AuthCallbackPage />} />
                 <Route element={<AppShell />}>
-                  <Route path="/" element={<DashboardPage />} />
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/signals" element={<DashboardPage />} />
                   <Route path="/markets" element={<MarketsPage />} />
+                  <Route path="/my-shares" element={<MySharesPage />} />
+                  <Route path="/chart/:symbol?" element={<ChartPage />} />
+                  <Route path="/screener" element={<ScreenerPage />} />
+                  <Route path="/compare" element={<ComparePage />} />
+                  <Route path="/tools" element={<ToolsPage />} />
                   <Route path="/stocks/:symbol" element={<StockResearchPage />} />
                   <Route
                     path="/watchlist"

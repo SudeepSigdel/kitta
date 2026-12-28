@@ -16,7 +16,7 @@ interface Section {
 
 function ActionBoardColumn({ section }: { section: Section }) {
   return (
-    <div className="flex min-w-0 flex-col rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="flex min-w-0 flex-col border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <div className="border-b border-zinc-100 px-3 py-2 dark:border-zinc-800">
         <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">{section.title}</p>
         <p className="text-[11px] text-zinc-400 dark:text-zinc-500">{section.caption}</p>

@@ -72,6 +72,11 @@ class Settings(BaseSettings):
     # quotes during market hours. Empty = end-of-day prices only.
     nepse_api_url: str = ""
 
+    # ─── Price history ───────────────────────────────────────
+    # TimescaleDB for charts, e.g. postgresql://postgres:pw@timescaledb:5432/market.
+    # Empty = daily bars fetched on demand, no intraday.
+    timescale_url: str = ""
+
     # ─── Scraper ─────────────────────────────────────────────
     scraper_source: str = "sharesansar"
     scraper_delay: float = 0.2

@@ -23,15 +23,21 @@ from app.api.routes import (
     auth_router,
     health_router,
     holdings_router,
+    market_router,
     paper_router,
     agents_router,
     performance_router,
     positions_router,
     signals_router,
+    chart_router,
+    status_router,
     stocks_router,
     watchlist_router,
 )
 from app.db import engine
+from app.market.history_db import HistoryDB
+from app.market.live import LiveSource
+from app.market.service import MarketService
 from app.repositories.evaluation_repository import EvaluationRepository
 from app.repositories.model_repository import ModelRepository
 from app.repositories.sector_repository import SectorRepository
@@ -58,6 +64,37 @@ def _warm_signals(signal_service: SignalService) -> None:
         logger.info("Signal cache warmed in %.1fs", time.perf_counter() - started)
     except Exception as e:  # warm-up is an optimisation; requests still compute on demand
         logger.error("Signal warm-up failed: %s", e)
+
+
+def _reload_when_data_changes(
+    stocks: StockRepository,
+    models: ModelRepository,
+    evaluation: EvaluationRepository,
+    signals: SignalService,
+    stop: threading.Event,
+    interval: float = 60.0,
+) -> None:
+    """Pick up a finished pipeline run without restarting the API."""
+    seen = stocks.data_version()
+    pending = None
+    while not stop.wait(interval):
+        current = stocks.data_version()
+        if current is None or current == seen:
+            pending = None
+            continue
+        # Wait for one quiet interval so a file that is still being written is left alone.
+        if current != pending:
+            pending = current
+            continue
+        try:
+            models.reload()
+            stocks.load()
+            evaluation.load()
+            seen, pending = current, None
+            logger.info("Reloaded data and models after a pipeline run")
+            _warm_signals(signals)
+        except Exception as e:
+            logger.error("Data reload failed: %s", e)
 
 
 # ─── Lifespan (replaces deprecated on_event) ───────────────
@@ -118,6 +155,14 @@ async def lifespan(app: FastAPI):
         stop_loss_pct=5.0,
         min_buy_conf=0.45,
     )
+    market_options = {"source": LiveSource(settings.nepse_api_url)} if settings.nepse_api_url else {}
+    app.state.market_service = MarketService(settings.reference_data_dir / "fundamentals.csv", **market_options)
+    app.state.history_db = None
+    if settings.timescale_url:
+        try:
+            app.state.history_db = HistoryDB(settings.timescale_url)
+        except Exception as exc:
+            logger.error("History database unreachable, charts use daily bars only: %s", type(exc).__name__)
     app.state.response_cache = ResponseCache(settings.redis_url)
     logger.info("Response cache backend: %s", app.state.response_cache.backend)
     app.state.price_feed = PriceFeed(
@@ -138,8 +183,15 @@ async def lifespan(app: FastAPI):
     else:
         logger.warning("⚠ Some data failed to load (degraded mode)")
 
+    stop_reloader = threading.Event()
+    threading.Thread(
+        target=_reload_when_data_changes,
+        args=(stock_repository, model_repository, evaluation_repository, app.state.signal_service, stop_reloader),
+        name="data-reload",
+        daemon=True,
+    ).start()
     yield
-    # Cleanup (if needed) goes here
+    stop_reloader.set()
 
 
 # ─── Create FastAPI app ─────────────────────────────────────
@@ -174,6 +226,9 @@ app.add_middleware(SlowAPIMiddleware)
 # ─── Register routers ──────────────────────────────────────
 app.include_router(health_router)
 app.include_router(stocks_router)
+app.include_router(market_router)
+app.include_router(chart_router)
+app.include_router(status_router)
 app.include_router(signals_router)
 app.include_router(positions_router)
 app.include_router(performance_router)

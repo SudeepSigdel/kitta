@@ -33,14 +33,8 @@ class StockRepository:
             logger.info("Loaded %d rows, %d symbols", len(self.features_df), len(self.all_symbols))
         except FileNotFoundError:
             logger.error("Features file not found: %s", self.features_path)
-            self.features_df = None
-            self.all_symbols = []
-            self._ranges = {}
         except Exception as e:
             logger.error("Failed to load features: %s", e)
-            self.features_df = None
-            self.all_symbols = []
-            self._ranges = {}
 
     def load_frame(self, df: pd.DataFrame) -> None:
         """Serve an in-memory frame (used by load(), and by tests/backtests with synthetic data)."""

@@ -48,7 +48,7 @@ export function PositionHelper({
   const qty = quantity ? parseFloat(quantity) : null
 
   return (
-    <div className="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Position helper</p>
       <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">Check exit guidance for a position you already hold.</p>
 
@@ -60,7 +60,7 @@ export function PositionHelper({
             value={entryDate}
             onChange={(e) => setEntryDate(e.target.value)}
             required
-            className="rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+            className="rounded-lg border border-transparent bg-zinc-100 px-2 py-1.5 text-sm text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
           />
         </label>
         <label className="flex flex-col gap-1 text-xs text-zinc-500 dark:text-zinc-400">
@@ -71,7 +71,7 @@ export function PositionHelper({
             value={entryPrice}
             onChange={(e) => setEntryPrice(e.target.value)}
             required
-            className="rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+            className="rounded-lg border border-transparent bg-zinc-100 px-2 py-1.5 text-sm text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
           />
         </label>
         <label className="flex flex-col gap-1 text-xs text-zinc-500 dark:text-zinc-400">
@@ -81,7 +81,7 @@ export function PositionHelper({
             step="1"
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
-            className="rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+            className="rounded-lg border border-transparent bg-zinc-100 px-2 py-1.5 text-sm text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
           />
         </label>
         <div className="flex items-end">

@@ -1,15 +1,18 @@
 import { useMemo, useState } from 'react'
+import { StaleSignals } from '../components/market/StaleSignals'
 import { ActionBoard } from '../components/dashboard/ActionBoard'
 import { MarketPulseStrip } from '../components/dashboard/MarketPulseStrip'
 import { StockTable } from '../components/dashboard/StockTable'
 import { useStocksContext } from '../context/StocksContext'
 import { useConfidenceBaseline } from '../hooks/useConfidenceBaseline'
+import { MODEL_FAMILIES } from '../hooks/useModelFamily'
 import { useWatchlist } from '../hooks/useWatchlist'
+import { Segmented } from '../components/market/Panel'
 import { FilterBar, type FilterValue } from '../components/ui/FilterBar'
 import { verdictGroup } from '../lib/verdict'
 
 export function DashboardPage() {
-  const { stocks, loading, error, refresh } = useStocksContext()
+  const { stocks, loading, error, refresh, family, setFamily } = useStocksContext()
   const { symbols: watchlist } = useWatchlist()
   const baseline = useConfidenceBaseline(stocks)
   const [filter, setFilter] = useState<FilterValue>('all')
@@ -32,12 +35,21 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-5 p-4 sm:p-6">
-      <div>
-        <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">Market dashboard</h1>
-        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-          What to pay attention to in the NEPSE market today.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Signals</h1>
+          <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
+            The model's reading of each liquid share. Treat it as one input, not a decision.
+          </p>
+        </div>
+        <Segmented
+          options={MODEL_FAMILIES.map((f) => ({ value: f.value, label: f.label }))}
+          value={family}
+          onChange={setFamily}
+        />
       </div>
+
+      <StaleSignals signalDate={stocks.reduce((latest, s) => (s.date > latest ? s.date : latest), '') || undefined} />
 
       <MarketPulseStrip stocks={stocks} loading={loading && stocks.length === 0} />
 

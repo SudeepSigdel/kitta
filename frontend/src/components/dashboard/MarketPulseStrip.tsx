@@ -32,7 +32,7 @@ export function MarketPulseStrip({ stocks, loading }: { stocks: Stock[]; loading
   }, [stocks])
 
   return (
-    <div className="grid grid-cols-2 rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 sm:flex">
+    <div className="grid grid-cols-2 border-t border-zinc-200 pt-3 dark:border-zinc-800 sm:flex">
       <Tile label="Stocks scanned" value={loading || !stats ? '—' : String(stats.scanned)} />
       <Tile label="Strong buy" value={loading || !stats ? '—' : String(stats.strongBuy)} tone="buy" />
       <Tile label="Watch" value={loading || !stats ? '—' : String(stats.watch)} tone="watch" />

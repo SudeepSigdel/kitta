@@ -64,28 +64,27 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
 
   deploy:
-    needs: build-and-push
+    needs: test
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Deploy to production VM
+      - name: Update the Oracle VM
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.AZURE_VM_SSH_KEY }}
-          SSH_HOST: ${{ secrets.AZURE_VM_HOST }}
-          SSH_USER: ${{ secrets.AZURE_VM_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.ORACLE_VM_SSH_KEY }}
+          SSH_HOST: ${{ secrets.ORACLE_VM_HOST }}
+          SSH_USER: ${{ secrets.ORACLE_VM_USER }}
         run: |
+          if [ -z "$SSH_HOST" ]; then
+            echo "::notice::ORACLE_VM_HOST is not set; skipping deploy."
+            exit 0
+          fi
           mkdir -p ~/.ssh
           echo "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
-          # Keep the VM's compose file in sync with what's committed, so
-          # config changes (like this one removing watchtower) roll out
-          # automatically instead of silently drifting from the repo.
-          scp -i ~/.ssh/deploy_key docker-compose.prod.yml "$SSH_USER@$SSH_HOST:~/docker-compose.prod.yml"
-
+          # Images are built on the VM, so it works on ARM as well as x86.
           ssh -i ~/.ssh/deploy_key "$SSH_USER@$SSH_HOST" \
-            "cd ~ && docker compose -f docker-compose.prod.yml pull backend nepseapi && docker compose -f docker-compose.prod.yml up -d --remove-orphans backend"
+            "cd ~/Nepse-Signal-Desk && git pull --ff-only && \
+             docker compose -f docker-compose.oracle.yml up -d --build backend worker nepseapi && \
+             docker image prune -f"

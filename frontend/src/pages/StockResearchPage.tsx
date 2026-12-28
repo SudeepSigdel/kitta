@@ -1,4 +1,8 @@
+import { Link } from 'react-router-dom'
 import { useMemo } from 'react'
+import { CompanyPanel } from '../components/market/CompanyPanel'
+import { MarketOnlyStock } from '../components/market/MarketOnlyStock'
+import { StaleSignals } from '../components/market/StaleSignals'
 import { useParams } from 'react-router-dom'
 import { ModelContextPanel } from '../components/stock/ModelContextPanel'
 import { PositionHelper } from '../components/stock/PositionHelper'
@@ -11,9 +15,11 @@ import { Skeleton } from '../components/ui/Skeleton'
 import { trendFromDelta } from '../components/ui/TrendIndicator'
 import { useStocksContext } from '../context/StocksContext'
 import { useConfidenceBaseline } from '../hooks/useConfidenceBaseline'
+import { usePolling } from '../hooks/usePolling'
 import { useSignal } from '../hooks/useSignal'
 import { useStockChartHistory } from '../hooks/useStockChartHistory'
 import { formatRelativeTime } from '../lib/format'
+import { fetchCompany, fetchHistory } from '../lib/marketApi'
 
 export function StockResearchPage() {
   const { symbol = '' } = useParams<{ symbol: string }>()
@@ -33,10 +39,23 @@ export function StockResearchPage() {
   } = useStockChartHistory(upperSymbol)
   const { signal, error: signalError, lastUpdated, refresh: refreshSignal } = useSignal(upperSymbol, family)
 
+  const { data: companyData } = usePolling(() => fetchCompany(upperSymbol), [upperSymbol], 60_000)
+  // The previous symbol's company stays in state until the new one arrives.
+  const company = companyData?.symbol === upperSymbol ? companyData : null
+  const failed = Boolean(signalError || detailError)
+  const { data: history } = usePolling(
+    () => (failed ? fetchHistory(upperSymbol, 730) : Promise.resolve(null)),
+    [upperSymbol, failed]
+  )
+
   const trend = useMemo(() => {
     const delta = baseline[upperSymbol] !== undefined && signal ? signal.buy_confidence - baseline[upperSymbol] : null
     return trendFromDelta(delta)
   }, [baseline, upperSymbol, signal])
+
+  if (failed && company && history?.symbol === upperSymbol) {
+    return <MarketOnlyStock company={company} bars={history.bars} />
+  }
 
   if (signalError || detailError) {
     return (
@@ -62,17 +81,25 @@ export function StockResearchPage() {
     )
   }
 
+  // The header shows today's price; the signal below keeps the date it was computed on.
+  const price = company?.quote?.price ?? signal.close
+
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
-      <StockHeader symbol={upperSymbol} close={signal.close} verdict={signal.verdict} trend={trend} sector={sector} />
+      <StockHeader symbol={upperSymbol} close={price} verdict={signal.verdict} trend={trend} sector={sector} />
+      <Link to={`/chart/${upperSymbol}`} className="inline-block text-sm font-bold text-blue-700 dark:text-blue-400">
+        Open full chart and drawing tools
+      </Link>
 
       <p className="-mt-3 text-xs text-zinc-400 dark:text-zinc-500">
         Signal last checked {formatRelativeTime(lastUpdated)} · data as of {signal.date}
       </p>
 
+      <StaleSignals signalDate={signal.date} />
+
       <SignalSummaryPanel signal={signal} />
 
-      <div className="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
         <p className="mb-3 text-sm font-medium text-zinc-700 dark:text-zinc-300">Price &amp; indicators</p>
         <StockChart
           key={upperSymbol}
@@ -83,12 +110,14 @@ export function StockResearchPage() {
         />
       </div>
 
+      {company && <CompanyPanel company={company} />}
+
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <SignalHistoryPanel symbol={upperSymbol} confidence={signal.buy_confidence} verdict={signal.verdict} date={signal.date} />
         <ModelContextPanel signal={signal} />
       </div>
 
-      <PositionHelper symbol={upperSymbol} currentPrice={signal.close} currentBuyConfidence={signal.buy_confidence} />
+      <PositionHelper symbol={upperSymbol} currentPrice={price} currentBuyConfidence={signal.buy_confidence} />
 
       {detailLoading && <p className="text-xs text-zinc-400 dark:text-zinc-500">Refreshing chart data…</p>}
     </div>

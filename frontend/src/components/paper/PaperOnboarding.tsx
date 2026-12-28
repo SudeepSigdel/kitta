@@ -38,7 +38,7 @@ export function PaperOnboarding({ onCreate }: { onCreate: () => Promise<unknown>
   }
 
   return (
-    <div className="rounded-md border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Learn to trade NEPSE without risking a rupee</h2>
       <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Here is how paper trading works in three steps.</p>
       <ol className="mt-4 grid gap-3 sm:grid-cols-3">

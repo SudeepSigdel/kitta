@@ -15,14 +15,14 @@ import { formatConfidence, formatMoney, formatPrice } from '../lib/format'
 import type { FeePreviewRequest, OrderSide, OrderType, PaperOrder, Quote } from '../types'
 
 const inputClass =
-  'rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100'
-const cardClass = 'rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900'
+  'rounded-lg border border-transparent bg-zinc-100 px-2 py-1.5 text-sm text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100'
+const cardClass = 'border-t border-zinc-200 pt-3 dark:border-zinc-800'
 
 function SourceBadge({ source }: { source: Quote['source'] }) {
   const live = source === 'live'
   return (
     <span
-      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
         live
           ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
           : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'
@@ -205,7 +205,7 @@ export function TradePage() {
     <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">Trade</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Trade</h1>
           <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Place practice orders on real NEPSE prices.</p>
         </div>
         {account && (
@@ -322,7 +322,7 @@ export function TradePage() {
 
             {fees && (
               <div className="rounded-md bg-zinc-50 p-2.5 dark:bg-zinc-800/60">
-                <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+                <p className="mb-1.5 text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
                   Estimated costs at {formatPrice(previewPrice)}
                 </p>
                 <FeeBreakdownCard fees={fees} />

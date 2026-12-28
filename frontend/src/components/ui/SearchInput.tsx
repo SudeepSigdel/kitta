@@ -3,11 +3,13 @@ import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStocksContext } from '../../context/StocksContext'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { useQuotes } from '../../hooks/useQuotes'
 import { formatConfidence, formatPrice } from '../../lib/format'
 import { getVerdictMeta } from '../../lib/verdict'
 
 export function SearchInput() {
   const { stocks } = useStocksContext()
+  const snapshot = useQuotes()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [highlighted, setHighlighted] = useState(0)
@@ -18,8 +20,15 @@ export function SearchInput() {
   const matches = useMemo(() => {
     const q = debouncedQuery.trim().toUpperCase()
     if (!q) return []
-    return stocks.filter((s) => s.symbol.toUpperCase().includes(q)).slice(0, 8)
-  }, [debouncedQuery, stocks])
+    const scored = new Map(stocks.map((s) => [s.symbol, s]))
+    const symbols = new Set([...scored.keys(), ...(snapshot?.quotes.map((x) => x.symbol) ?? [])])
+    const price = new Map(snapshot?.quotes.map((x) => [x.symbol, x.price]))
+    return [...symbols]
+      .filter((symbol) => symbol.includes(q))
+      .sort((a, b) => Number(b.startsWith(q)) - Number(a.startsWith(q)) || a.localeCompare(b))
+      .slice(0, 8)
+      .map((symbol) => ({ symbol, price: price.get(symbol) ?? scored.get(symbol)?.close ?? null, signal: scored.get(symbol) }))
+  }, [debouncedQuery, stocks, snapshot])
 
   const goToSymbol = (symbol: string) => {
     navigate(`/stocks/${symbol}`)
@@ -30,7 +39,7 @@ export function SearchInput() {
 
   return (
     <div className="relative w-full max-w-xs">
-      <div className="flex items-center gap-2 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 focus-within:border-blue-400 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="flex items-center gap-2 rounded-full border border-transparent bg-zinc-100 px-3 py-1.5 focus-within:border-blue-400 dark:bg-zinc-900">
         <Search className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
         <input
           ref={inputRef}
@@ -78,7 +87,7 @@ export function SearchInput() {
       {open && matches.length > 0 && (
         <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-md border border-zinc-200 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
           {matches.map((stock, idx) => {
-            const meta = getVerdictMeta(stock.verdict)
+            const meta = stock.signal ? getVerdictMeta(stock.signal.verdict) : null
             return (
               <button
                 key={stock.symbol}
@@ -91,10 +100,12 @@ export function SearchInput() {
               >
                 <span className="font-medium text-zinc-900 dark:text-zinc-100">{stock.symbol}</span>
                 <span className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-                  <span className="tabular-nums">{formatPrice(stock.close)}</span>
-                  <span className={`rounded px-1.5 py-0.5 font-medium ${meta.text} ${meta.bg}`}>
-                    {formatConfidence(stock.confidence)}
-                  </span>
+                  <span className="tabular-nums">{formatPrice(stock.price)}</span>
+                  {meta && (
+                    <span className={`rounded px-1.5 py-0.5 font-medium ${meta.text} ${meta.bg}`}>
+                      {formatConfidence(stock.signal?.confidence)}
+                    </span>
+                  )}
                 </span>
               </button>
             )

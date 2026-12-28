@@ -35,7 +35,13 @@ docker-compose up
 
 ---
 
-## Azure VM Deployment (current production)
+## Single VM (Oracle, or any Linux host)
+
+`docker-compose.oracle.yml` runs the API, the nightly pipeline, live quotes, Redis
+and HTTPS on one machine, so the data never has to be committed to git to reach
+the server. Follow [oracle-migration.md](oracle-migration.md).
+
+## Azure VM Deployment (previous)
 
 The live deployment runs on an Azure VM via `docker-compose.prod.yml`, pulling the image `ghcr.io/sudeepsigdel/fyp:latest` built by `deploy.yml`. Backend and frontend are on separate subdomains (e.g. `fyp.example.com` for the frontend, `fyp-api.example.com` for the backend), each with its own TLS termination — this repo doesn't manage the reverse proxy/certs, only the containers.
 

@@ -538,8 +538,23 @@ def needs_full_refresh(existing, fetched, tolerance=ADJUSTMENT_TOLERANCE):
     return bool(rel_diff > tolerance)
 
 
+NUMERIC_COLUMNS = ["Open", "High", "Low", "Close", "Percent Change", "Volume", "Turnover"]
+
+
+def coerce_numeric(df):
+    """
+    Older CSV rows hold text such as '-0.87 %'. One such value turns the whole
+    column into objects and the parquet write fails, so parse before using.
+    """
+    df = df.copy()
+    for column in NUMERIC_COLUMNS:
+        if column in df.columns and not pd.api.types.is_numeric_dtype(df[column]):
+            df[column] = _safe_to_numeric(df[column])
+    return df
+
+
 def compute_indicators(df):
-    df = df.sort_values("Date").copy()
+    df = coerce_numeric(df.sort_values("Date"))
     c, h, l, v = df["Close"], df["High"], df["Low"], df["Volume"]
 
     df["Daily_Return"] = c.pct_change()
@@ -652,7 +667,7 @@ def rebuild_combined_parquet(raw_dir, processed_dir):
         if "Date" not in tmp.columns:
             continue
         tmp["Date"] = pd.to_datetime(tmp["Date"], errors="coerce")
-        tmp = tmp.dropna(subset=["Date"]).copy()
+        tmp = coerce_numeric(tmp.dropna(subset=["Date"]))
         tmp["Symbol"] = filename[:-4].upper()
         dfs.append(tmp)
 

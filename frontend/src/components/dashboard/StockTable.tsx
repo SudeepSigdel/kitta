@@ -103,7 +103,7 @@ export function StockTable({
     <div className="thin-scrollbar overflow-x-auto rounded-md border border-zinc-200 dark:border-zinc-800">
       <table className="w-full min-w-[880px] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+          <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
             <th className="px-3 py-2 text-left font-medium">Symbol</th>
             <th className="px-3 py-2 text-left font-medium">Sector</th>
             <SortableHeader label="Close" sortKey="close" active={sortKey === 'close'} direction={direction} onSort={handleSort} />

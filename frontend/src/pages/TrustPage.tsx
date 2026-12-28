@@ -14,7 +14,7 @@ const FAMILIES: Array<{ value: 'xgboost' | 'random_forest'; label: string }> = [
 
 function MetricCard({ label, value, detail }: { label: string; value: string; detail: string }) {
   return (
-    <div className="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <p className="text-xs text-zinc-500 dark:text-zinc-400">{label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">{value}</p>
       <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{detail}</p>
@@ -24,7 +24,7 @@ function MetricCard({ label, value, detail }: { label: string; value: string; de
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <section className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{title}</h2>
       <div className="mt-2 space-y-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{children}</div>
     </section>
@@ -122,7 +122,7 @@ function StrategyTable({ rows }: { rows: StrategyRow[] }) {
     <div className="overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-800">
       <table className="w-full border-collapse text-sm">
         <thead>
-          <tr className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+          <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
             <th className="px-3 py-2 text-left font-medium">Strategy</th>
             <th className="px-3 py-2 text-right font-medium">Trades</th>
             <th className="px-3 py-2 text-right font-medium">Win rate</th>
@@ -153,7 +153,7 @@ function ThresholdTable({ rows }: { rows: ThresholdRow[] }) {
     <div className="overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-800">
       <table className="w-full border-collapse text-sm">
         <thead>
-          <tr className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+          <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
             <th className="px-3 py-2 text-left font-medium">Confidence threshold</th>
             <th className="px-3 py-2 text-right font-medium">Trades</th>
             <th className="px-3 py-2 text-right font-medium">Win rate</th>
@@ -194,7 +194,7 @@ export function TrustPage() {
     <div className="mx-auto max-w-3xl space-y-5 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">Model trust</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Model trust</h1>
           <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
             What the model does, how it was validated, and where it falls short.
           </p>
@@ -326,7 +326,7 @@ export function TrustPage() {
 
       <Section title="Disclaimer">
         <ul className="list-disc space-y-1.5 pl-4">
-          <li>NEPSE Signal Desk is a research and decision-support tool. It is not financial advice.</li>
+          <li>Kitta is a research and decision-support tool. It is not financial advice.</li>
           <li>Past performance, including all figures above, does not guarantee future results.</li>
           <li>Always use position sizing, stop-losses, and your own judgment before acting on any signal.</li>
           <li>This is a final-year academic project, not a licensed investment product.</li>

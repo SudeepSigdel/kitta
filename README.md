@@ -1,4 +1,4 @@
-# NEPSE Signal Desk
+# Kitta (NEPSE Signal Desk)
 
 An AI-powered stock signal platform for the Nepal Stock Exchange (NEPSE). Scrapes daily market data, trains XGBoost/Random Forest classifiers using walk-forward validation, and exposes a FastAPI backend + React dashboard with BUY / MODERATE / SELL / WEAK_SELL / HOLD signals, interactive candlestick charts, sector/market views, a live model-trust page with real backtest metrics, and persisted user accounts (watchlist + portfolio).
 
@@ -36,7 +36,11 @@ Combined, they produce a 5-level verdict: **BUY → MODERATE → HOLD → WEAK_S
 - **Signals**: model-ranked stock table, per-stock BUY/SELL confidence, relative strength, verdict, active technical signals
 - **Market sentiment**: optional market-wide FinBERT headline sentiment is incorporated when coverage exists, with an explicit availability flag; it is not company-specific news analysis
 - **Interactive charts**: candlestick + SMA/Bollinger + volume + RSI + MACD, synced crosshair (TradingView `lightweight-charts`)
-- **Markets**: movers (gainers/losers/turnover/activity) and sector aggregates
+- **Markets**: every traded security, the NEPSE index, turnover, breadth, sector and broker activity, plus signal movers
+- **Screener**: filter all securities by price action, P/E, P/BV, dividend and 52-week position; export CSV
+- **Company pages**: EPS, P/E, book value, dividend history and 52-week range, including securities the model doesn't score
+- **Compare**: up to four securities or the index, rebased to the same day
+- **Calculators**: buy/sell costs and tax, break-even, average cost (WACC), bonus/right price adjustment
 - **Model Trust**: real walk-forward AUC per fold, a calibration chart (does stated confidence match the realized outcome rate?), and ML-validated vs. baseline strategy comparison — computed live from backtest artifacts, not hardcoded
 - **Accounts**: email/password or Google OAuth signup/login (JWT), with a persisted per-user watchlist and portfolio (Postgres) that survive across devices
 - **Exit discipline**: time-based / stop-loss / signal-decay exit guidance for tracked positions
@@ -157,6 +161,10 @@ docker-compose up
 | `GET` | `/api/signal/{symbol}` | BUY + SELL confidence, verdict, description |
 | `GET` | `/api/signal/{symbol}/both` | Signal payloads for both model families |
 | `GET` | `/api/summary` | Top signals summary |
+| `GET` | `/api/market/overview` / `/api/market/quotes` | Latest session: index, breadth, sectors, brokers; every security |
+| `GET` | `/api/market/history/{symbol}` | Daily bars for any security, or `NEPSE` |
+| `GET` | `/api/companies/{symbol}` | Quote and fundamentals |
+| `GET` | `/api/screener` | One row per security with price, fundamentals and technicals |
 | `GET` | `/api/model-performance` | Fold AUC, calibration, threshold sensitivity, strategy comparison |
 | `POST` | `/api/positions/exit-check` | Exit guidance for a held position |
 | `POST` | `/api/auth/signup` / `/api/auth/login` | Email/password auth → JWT |
