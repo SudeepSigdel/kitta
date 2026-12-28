@@ -84,3 +84,23 @@ this run. The stress test was not rerun.
 
 The processed data committed in the repo, and the models trained on it, were
 **not** regenerated: the pipeline has to be rerun from raw prices for that.
+
+**Correction:** the interval helper had fixed its block length at 30 days, so the
+20 and 60 day intervals above were too narrow, against their plan. With 60 and 180
+day blocks: 20 days -0.65% (-1.37 to -0.08), 60 days -1.69% (-3.60 to -0.59). The
+"locked at the circuit" screen also still used 10%; fixed. Both still fail.
+
+## Typical 10-day range (pre-specified, run once): passed
+
+Plan: `range-test-plan.md`. Script: `experiments/range_test.py`, on the rebuilt data.
+
+| 2024-2026 | pinball loss | inside an 80% range |
+|---|---|---|
+| last 20 days | 0.0256 | 82% |
+| EWMA (best simple on 2018-2023) | 0.0247 | 83% |
+| last 250 days | 0.0250 | 83% |
+| XGBoost | **0.0238** | 84% |
+
+XGBoost minus EWMA: -0.00088 (-0.00154 to -0.00032). It ships. The gain is small
+(under 4%), and coverage is near the top of the allowed band: the range is a
+little wide. It says nothing about direction.

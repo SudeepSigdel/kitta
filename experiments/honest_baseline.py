@@ -79,7 +79,7 @@ def load() -> pd.DataFrame:
     # Signal after today's close, buy at tomorrow's: the first price anyone can get.
     df["late"] = close.shift(-(HORIZON + 1)) / close.shift(-1) - 1
     # A stock locked at the upper circuit has no sellers to buy from.
-    df["locked"] = close.shift(-1) / df["Close"] - 1 > 0.095
+    df["locked"] = close.shift(-1) / df["Close"] - 1 > circuit_gap(df["Date"].shift(-1).fillna(df["Date"])) - 0.01
 
     df = df.dropna(subset=FEATURES + ["Fwd_ret_10d"])
     df = df[np.isfinite(df[FEATURES]).all(axis=1)]
@@ -131,8 +131,9 @@ def out_of_sample_scores(df: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(out, ignore_index=True)
 
 
-def block_interval(series: pd.Series, block: int = 3 * HORIZON, draws: int = 2000):
+def block_interval(series: pd.Series, block: int | None = None, draws: int = 2000):
     """95% interval for a daily series, resampling runs of days since outcomes overlap."""
+    block = block or 3 * HORIZON  # read now: the horizon test changes it
     values = series.to_numpy()
     rng = np.random.default_rng(0)
     starts = rng.integers(0, len(values) - block, size=(draws, len(values) // block))
