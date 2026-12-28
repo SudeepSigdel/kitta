@@ -32,3 +32,25 @@ describe('backup file', () => {
     JSON.stringify({ ...good, events: [{ symbol: 'X' }] }),
   ])('refuses %s', (raw) => expect(parseBackup(raw)).toBeNull())
 })
+
+describe('backup round trip and old or damaged files', () => {
+  const full = {
+    app: 'kitta' as const,
+    version: 1 as const,
+    shares: [holding, { symbol: 'ADBL', qty: 12.5, wacc: 301.07 }],
+    events: [event({ applied: true }), event({ id: '2', kind: 'right', shares: 20, price: 100, year: '' })],
+    alerts: [{ symbol: 'NABIL', direction: 'above' as const, price: 600, firedAt: 5, firedPrice: 601 }],
+  }
+  it('gives back identical data', () => {
+    expect(parseBackup(JSON.stringify(full, null, 2))).toEqual(full)
+  })
+  it('refuses a file cut short', () => {
+    expect(parseBackup(JSON.stringify(full).slice(0, -20))).toBeNull()
+  })
+  // There is no earlier backup version; these are the shapes someone might try instead.
+  it.each([
+    ['a bare list of holdings, as the browser stores them', JSON.stringify(full.shares)],
+    ['a version this app does not know', JSON.stringify({ ...full, version: 2 })],
+    ['a file with no entries list', JSON.stringify({ app: 'kitta', version: 1, shares: [], alerts: [] })],
+  ])('refuses %s', (_name, raw) => expect(parseBackup(raw)).toBeNull())
+})

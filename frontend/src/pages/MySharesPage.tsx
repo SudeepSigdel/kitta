@@ -160,7 +160,7 @@ export function MySharesPage() {
           <RatesPicker
             rates={rates}
             onChange={setRates}
-            compare={{ label: 'Profit if sold now', value: (other) => valueShares(shares, snapshot?.quotes ?? [], other).totals.profit }}
+            compare={pricedCount ? { label: 'Profit if sold now', value: (other) => valueShares(shares, snapshot?.quotes ?? [], other).totals.profit } : undefined}
           />
 
           {bySector.size > 0 && (
