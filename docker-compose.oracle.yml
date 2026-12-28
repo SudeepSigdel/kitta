@@ -33,6 +33,8 @@ services:
       NEPSE_API_URL: http://nepseapi:8000
       TIMESCALE_URL: postgresql://postgres:${TSDB_PASSWORD}@timescaledb:5432/market
       WEB_CONCURRENCY: '1'
+      # The API is only reachable through the tunnel (or from the VM itself).
+      CLIENT_IP_HEADER: CF-Connecting-IP
     volumes: *state
     depends_on:
       migrate:
@@ -108,6 +110,18 @@ services:
     image: redis:7-alpine
     restart: always
     command: ['redis-server', '--save', '', '--appendonly', 'no', '--maxmemory', '128mb', '--maxmemory-policy', 'allkeys-lru']
+
+  # Publishes the API through a Cloudflare Tunnel, so no port needs opening.
+  # Start it with `--profile tunnel`. TUNNEL_DIR holds config.yml and the
+  # tunnel's credentials file.
+  cloudflared:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    restart: always
+    user: '${TUNNEL_UID:-1000}'
+    command: ['tunnel', '--no-autoupdate', '--config', '/etc/cloudflared/config.yml', 'run']
+    volumes:
+      - ${TUNNEL_DIR:-./tunnel}:/etc/cloudflared:ro
 
   # HTTPS with automatic certificates. Start it with `--profile tls`; leave it
   # out if the VM already has a web server on ports 80 and 443.

@@ -5,6 +5,9 @@ from datetime import datetime
 import pandas as pd
 import pytest
 
+from types import SimpleNamespace
+
+from app import rate_limit
 from app.market import merolagani
 from app.market.live import LiveSource
 from app.market.screener import build_rows, technicals
@@ -278,3 +281,12 @@ def test_recorder_counts_only_volume_traded_since_the_last_poll():
     assert ("AAA", True, 100) in db.daily and ("AAA", False, 100) in db.daily
     # A holiday still shows the previous session: nothing is written.
     assert recorder.record(snapshot(650, "2026-12-28"), now) == 0
+
+
+def test_rate_limits_follow_the_visitor_behind_a_proxy(monkeypatch):
+    request = SimpleNamespace(headers={"CF-Connecting-IP": "203.0.113.9"}, client=SimpleNamespace(host="172.20.0.5"))
+
+    monkeypatch.setattr(rate_limit.settings, "client_ip_header", "")
+    assert rate_limit.client_address(request) == "172.20.0.5"
+    monkeypatch.setattr(rate_limit.settings, "client_ip_header", "CF-Connecting-IP")
+    assert rate_limit.client_address(request) == "203.0.113.9"

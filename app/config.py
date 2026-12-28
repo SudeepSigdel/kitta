@@ -55,6 +55,9 @@ class Settings(BaseSettings):
     # ─── Database ────────────────────────────────────────────
     database_url: str = ""
 
+    # e.g. CF-Connecting-IP when the API sits behind Cloudflare only.
+    client_ip_header: str = ""
+
     # ─── Google OAuth ──────────────────────────────────────────
     # Empty client_id disables the Google login routes; email/password still works.
     google_client_id: str = ""
