@@ -18,7 +18,7 @@ const LABEL: Record<TrendDirection, string> = {
 const CLASS: Record<TrendDirection, string> = {
   up: 'text-emerald-600 dark:text-emerald-400',
   down: 'text-rose-600 dark:text-rose-400',
-  flat: 'text-zinc-400 dark:text-zinc-500',
+  flat: 'text-zinc-500 dark:text-zinc-400',
 }
 
 const ICON = { up: TrendingUp, down: TrendingDown, flat: Minus }

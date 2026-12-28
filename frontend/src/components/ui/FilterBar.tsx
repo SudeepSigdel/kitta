@@ -28,7 +28,7 @@ export function FilterBar({
             }`}
           >
             {tab.label}
-            {count !== undefined && <span className="ml-1 opacity-70">{count}</span>}
+            {count !== undefined && <span className="ml-1">{count}</span>}
           </button>
         )
       })}

@@ -17,7 +17,7 @@ function MetricCard({ label, value, detail }: { label: string; value: string; de
     <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <p className="text-xs text-zinc-500 dark:text-zinc-400">{label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">{value}</p>
-      <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{detail}</p>
+      <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{detail}</p>
     </div>
   )
 }
@@ -71,7 +71,7 @@ function FoldChart({ buy, sell }: { buy: ModelSection; sell: ModelSection }) {
 
   return (
     <div className="h-56">
-      <Chart type="bar" data={data} options={options} />
+      <Chart type="bar" data={data} options={options} aria-label="Ranking score in each test year for buy and sell signals. 0.5 is chance." />
     </div>
   )
 }
@@ -106,9 +106,9 @@ function CalibrationChart({ section }: { section: ModelSection }) {
   return (
     <div>
       <div className="h-48">
-        <Bar data={data} options={options} />
+        <Bar data={data} options={options} aria-label="How often each confidence level came true, compared with what the model stated." />
       </div>
-      <div className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-zinc-400 dark:text-zinc-500 sm:grid-cols-4">
+      <div className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-zinc-500 dark:text-zinc-400 sm:grid-cols-4">
         {section.calibration.map((b) => (
           <span key={b.label}>{b.label}: {b.count.toLocaleString()} samples</span>
         ))}
@@ -216,6 +216,20 @@ export function TrustPage() {
         </div>
       </div>
 
+      <Section title="The short answer">
+        <p>
+          Do not trade on these signals alone. We compared the models with one-line rules, such as buying what rose
+          over the last ten days, on data each model had not seen. Ranking stocks against each other on any one day,
+          the models in this app did no better than chance from 2024 to 2026.
+        </p>
+        <p>
+          A newer ranking model did slightly better than chance, but its profit disappeared once a buyer had to wait
+          for the next day's price and could not buy shares locked at the upper limit. It is not used here. The test
+          assumed 1% costs per round trip and left out capital gains tax. The figures further down pool all days
+          together, which also rewards guessing where the whole market went, so read them as generous.
+        </p>
+      </Section>
+
       <Section title="What the model predicts">
         <p>
           For each NEPSE-listed stock, the model estimates two independent probabilities: the chance the stock rises
@@ -255,7 +269,7 @@ export function TrustPage() {
       </Section>
 
       {loading && !performance && (
-        <p className="text-sm text-zinc-400 dark:text-zinc-500">Loading validation results…</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">Loading validation results…</p>
       )}
       {error && <p className="text-sm text-rose-500">Failed to load model performance: {error}</p>}
 
@@ -287,7 +301,7 @@ export function TrustPage() {
             </div>
             <p className="mt-3 mb-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">AUC per fold</p>
             <FoldChart buy={performance.buy} sell={performance.sell} />
-            <p className="mt-2 text-xs text-zinc-400 dark:text-zinc-500">
+            <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
               AUC (area under the ROC curve) measures how well the model ranks eventual winners above losers in each
               test period; 0.5 is random guessing. Performance varies fold to fold — some periods are close to
               chance, none are dramatically better.
@@ -299,7 +313,7 @@ export function TrustPage() {
               Calibration — does confidence mean what it says? (BUY model)
             </h2>
             <CalibrationChart section={performance.buy} />
-            <p className="mt-2 text-xs text-zinc-400 dark:text-zinc-500">
+            <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
               For stocks the model called "High confidence", how often did the 10-day rise actually happen? If the
               bars are close, the model's stated confidence roughly tracks reality; if the actual rate consistently
               undershoots the predicted rate, treat the stated percentage as optimistic.
@@ -311,7 +325,7 @@ export function TrustPage() {
               Does the model add value over simpler baselines?
             </h2>
             <StrategyTable rows={performance.strategy_comparison} />
-            <p className="mt-2 text-xs text-zinc-400 dark:text-zinc-500">
+            <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
               "Signal-only" trades every technical setup with no ML filter; "Always-in" holds every stock every day.
               "ML-validated" only trades when the model's confidence clears the threshold used elsewhere in the app.
             </p>

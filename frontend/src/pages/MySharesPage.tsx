@@ -101,7 +101,7 @@ export function MySharesPage() {
 
           <div className="thin-scrollbar overflow-x-auto border-t border-zinc-200 pt-3 dark:border-zinc-800">
             <table className="w-full whitespace-nowrap text-xs">
-              <thead className="text-zinc-400 dark:text-zinc-500">
+              <thead className="text-zinc-500 dark:text-zinc-400">
                 <tr>
                   {['Symbol', 'Kitta', 'WACC', 'Price', 'Today', 'Worth', 'Profit', ''].map((h, i) => (
                     <th key={h || 'remove'} className={`px-2 py-2 font-medium sm:px-3 ${i ? 'text-right' : 'text-left'} ${PHONE_HIDDEN.has(h) ? 'hidden sm:table-cell' : ''}`}>{h}</th>
@@ -113,7 +113,7 @@ export function MySharesPage() {
                   <tr key={r.symbol} className="border-t border-zinc-100 text-zinc-600 dark:border-zinc-800/60 dark:text-zinc-300">
                     <td className="px-2 py-2 sm:px-3">
                       <Link to={`/stocks/${r.symbol}`} className="font-semibold text-zinc-900 hover:underline dark:text-zinc-100">{r.symbol}</Link>
-                      <span className="block text-zinc-400 sm:hidden">{formatCount(r.qty)} at {r.wacc.toFixed(0)}</span>
+                      <span className="block text-zinc-500 dark:text-zinc-400 sm:hidden">{formatCount(r.qty)} at {r.wacc.toFixed(0)}</span>
                     </td>
                     <td className="hidden px-3 py-2 text-right sm:table-cell">{formatCount(r.qty)}</td>
                     <td className="hidden px-3 py-2 text-right sm:table-cell">{r.wacc.toFixed(2)}</td>

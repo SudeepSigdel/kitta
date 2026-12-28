@@ -19,10 +19,10 @@ function ActionBoardColumn({ section }: { section: Section }) {
     <div className="flex min-w-0 flex-col border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <div className="border-b border-zinc-100 px-3 py-2 dark:border-zinc-800">
         <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">{section.title}</p>
-        <p className="text-[11px] text-zinc-400 dark:text-zinc-500">{section.caption}</p>
+        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{section.caption}</p>
       </div>
       {section.items.length === 0 ? (
-        <p className="px-3 py-4 text-xs text-zinc-400 dark:text-zinc-500">{section.emptyText}</p>
+        <p className="px-3 py-4 text-xs text-zinc-500 dark:text-zinc-400">{section.emptyText}</p>
       ) : (
         <ul>
           {section.items.map((stock) => {

@@ -31,7 +31,7 @@ export function CompanyPanel({ company }: { company: Company }) {
 
       {position !== null && (
         <div className="mt-4">
-          <p className="mb-1 text-[11px] text-zinc-400 dark:text-zinc-500">52-week range</p>
+          <p className="mb-1 text-[11px] text-zinc-500 dark:text-zinc-400">52-week range</p>
           <div className="relative h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800">
             <span className="absolute -top-1 h-3.5 w-1 -translate-x-1/2 rounded bg-blue-500" style={{ left: `${position * 100}%` }} />
           </div>

@@ -16,10 +16,10 @@ function MoversColumn({ section }: { section: MoversSection }) {
     <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <div className="border-b border-zinc-100 px-3 py-2 dark:border-zinc-800">
         <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">{section.title}</p>
-        <p className="text-[11px] text-zinc-400 dark:text-zinc-500">{section.caption}</p>
+        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{section.caption}</p>
       </div>
       {section.items.length === 0 ? (
-        <p className="px-3 py-4 text-xs text-zinc-400 dark:text-zinc-500">No data available.</p>
+        <p className="px-3 py-4 text-xs text-zinc-500 dark:text-zinc-400">No data available.</p>
       ) : (
         <ul>
           {section.items.map((stock) => {
@@ -32,7 +32,7 @@ function MoversColumn({ section }: { section: MoversSection }) {
                 >
                   <span className="flex items-baseline gap-2">
                     <span className="font-medium text-zinc-800 dark:text-zinc-200">{stock.symbol}</span>
-                    <span className="tabular-nums text-zinc-400 dark:text-zinc-500">{formatPrice(stock.close)}</span>
+                    <span className="tabular-nums text-zinc-500 dark:text-zinc-400">{formatPrice(stock.close)}</span>
                   </span>
                   <span className={`tabular-nums font-medium ${metric.className ?? 'text-zinc-500 dark:text-zinc-400'}`}>
                     {metric.text}
@@ -102,13 +102,13 @@ export function MoversView() {
       items: mostActive,
       metric: (s) => ({
         text: s.volume_ratio !== null ? `${s.volume_ratio.toFixed(1)}×` : '—',
-        className: 'text-blue-600 dark:text-blue-400',
+        className: 'text-blue-700 dark:text-blue-400',
       }),
     },
   ]
 
   if (loading && stocks.length === 0) {
-    return <p className="text-sm text-zinc-400 dark:text-zinc-500">Loading market data…</p>
+    return <p className="text-sm text-zinc-500 dark:text-zinc-400">Loading market data…</p>
   }
 
   return (

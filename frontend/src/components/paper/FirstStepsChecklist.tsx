@@ -25,7 +25,7 @@ export function FirstStepsChecklist({ accountId, orders }: { accountId: number; 
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">First steps</h2>
-          <p className="text-[11px] text-zinc-400 dark:text-zinc-500">
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
             {completed} of {steps.length} done
           </p>
         </div>
@@ -51,10 +51,10 @@ export function FirstStepsChecklist({ accountId, orders }: { accountId: number; 
             ) : (
               <Circle className="mt-0.5 h-4 w-4 shrink-0 text-zinc-300 dark:text-zinc-600" />
             )}
-            <span className={step.done ? 'text-zinc-400 line-through dark:text-zinc-500' : 'text-zinc-700 dark:text-zinc-300'}>
+            <span className={step.done ? 'text-zinc-500 line-through dark:text-zinc-400' : 'text-zinc-700 dark:text-zinc-300'}>
               {step.label}
               {!step.done && step.hint && (
-                <span className="block text-[11px] text-zinc-400 no-underline dark:text-zinc-500">{step.hint}</span>
+                <span className="block text-[11px] text-zinc-500 no-underline dark:text-zinc-400">{step.hint}</span>
               )}
             </span>
             {!step.done && step.to && (

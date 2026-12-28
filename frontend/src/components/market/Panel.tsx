@@ -7,7 +7,7 @@ export function Panel({ title, caption, action, children }: { title?: string; ca
         <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
           <div>
             {title && <h2 className="text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white">{title}</h2>}
-            {caption && <p className="text-xs text-zinc-400 dark:text-zinc-500">{caption}</p>}
+            {caption && <p className="text-xs text-zinc-500 dark:text-zinc-400">{caption}</p>}
           </div>
           {action}
         </div>
@@ -22,7 +22,7 @@ export function Stat({ label, value, note, valueClass }: { label: string; value:
     <div>
       <p className="text-xs text-zinc-500 dark:text-zinc-400">{label}</p>
       <p className={`mt-0.5 text-2xl font-extrabold tracking-tight ${valueClass ?? 'text-zinc-900 dark:text-zinc-50'}`}>{value}</p>
-      {note && <p className="text-[11px] text-zinc-400 dark:text-zinc-500">{note}</p>}
+      {note && <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{note}</p>}
     </div>
   )
 }

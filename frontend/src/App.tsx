@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './components/auth/ProtectedRoute'
 import { AppShell } from './components/layout/AppShell'
@@ -29,7 +30,7 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ 
 const TrustPage = lazy(() => import('./pages/TrustPage').then((m) => ({ default: m.TrustPage })))
 
 function PageFallback() {
-  return <p className="p-6 text-sm text-zinc-400 dark:text-zinc-500">Loading…</p>
+  return <p className="p-6 text-sm text-zinc-500 dark:text-zinc-400">Loading…</p>
 }
 
 function App() {
@@ -87,6 +88,7 @@ function App() {
                   />
                   <Route path="/agents" element={<AgentsPage />} />
                   <Route path="/trust" element={<TrustPage />} />
+                  <Route path="*" element={<NotFoundPage />} />
                 </Route>
               </Routes>
             </Suspense>

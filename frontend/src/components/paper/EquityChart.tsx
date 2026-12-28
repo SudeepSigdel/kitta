@@ -51,7 +51,7 @@ export function EquityChart({ points, startingCash }: { points: PaperEquityPoint
 
   if (points.length === 0) {
     return (
-      <p className="py-10 text-center text-xs text-zinc-400 dark:text-zinc-500">
+      <p className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
         Your equity curve starts after the first daily settlement (around 6 PM Nepal time on trading days).
       </p>
     )

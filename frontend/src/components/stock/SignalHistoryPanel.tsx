@@ -25,7 +25,7 @@ export function SignalHistoryPanel({
     return (
       <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
         <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Signal history</p>
-        <p className="mt-2 text-xs text-zinc-400 dark:text-zinc-500">
+        <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
           Confidence history builds up as this stock is viewed on different days. Check back tomorrow to see a trend.
         </p>
       </div>
@@ -57,7 +57,7 @@ export function SignalHistoryPanel({
         <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Signal history</p>
         <TrendIndicator direction={direction} />
       </div>
-      <p className="mt-0.5 text-[11px] text-zinc-400 dark:text-zinc-500">
+      <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
         Tracked from signals viewed in this browser, one entry per day.
       </p>
       <div className="mt-3 h-32">

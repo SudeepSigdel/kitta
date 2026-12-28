@@ -29,7 +29,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-sm flex-col justify-center p-4 sm:p-6">
+    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center p-4 sm:p-6">
       <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Log in</h1>
       <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
         Access your watchlist and portfolio from any device.
@@ -68,7 +68,7 @@ export function LoginPage() {
         </button>
       </form>
 
-      <div className="my-4 flex items-center gap-2 text-xs text-zinc-400 dark:text-zinc-500">
+      <div className="my-4 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
         <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
         or
         <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
@@ -87,6 +87,6 @@ export function LoginPage() {
           Sign up
         </Link>
       </p>
-    </div>
+    </main>
   )
 }

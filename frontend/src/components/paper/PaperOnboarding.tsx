@@ -63,7 +63,7 @@ export function PaperOnboarding({ onCreate }: { onCreate: () => Promise<unknown>
         >
           {busy ? 'Opening…' : 'Open my paper account'}
         </button>
-        <span className="text-xs text-zinc-400 dark:text-zinc-500">You can reset it any time.</span>
+        <span className="text-xs text-zinc-500 dark:text-zinc-400">You can reset it any time.</span>
         {error && <span className="text-xs text-rose-600 dark:text-rose-400">{error}</span>}
       </div>
     </div>

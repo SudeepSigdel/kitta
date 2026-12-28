@@ -26,7 +26,7 @@ function MoverList({ title, rows, metric }: { title: string; rows: MarketQuote[]
           <li key={q.symbol}>
             <Link to={`/stocks/${q.symbol}`} className="flex items-center justify-between gap-2 rounded px-1 py-1.5 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800/60">
               <span className="font-medium text-zinc-800 dark:text-zinc-200">{q.symbol}</span>
-              <span className="text-zinc-400 dark:text-zinc-500">{formatPrice(q.price)}</span>
+              <span className="text-zinc-500 dark:text-zinc-400">{formatPrice(q.price)}</span>
               <span className={`w-20 text-right font-medium ${changeClass(q.change_pct)}`}>{metric(q)}</span>
             </Link>
           </li>
@@ -74,7 +74,7 @@ export function OverviewView() {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-zinc-400 dark:text-zinc-500">
+      <p className="text-xs text-zinc-500 dark:text-zinc-400">
         {data.market_open ? 'Market open' : 'Market closed'} · session of {formatDate(data.session_date)}
         {data.source === 'nepse' ? ' · from NEPSE' : ' · from Merolagani (backup)'}
         {data.stale && ' · the source is not responding, showing the last saved values'}
@@ -145,7 +145,7 @@ export function OverviewView() {
               <li key={s.sector} className="text-xs">
                 <div className="flex justify-between gap-2">
                   <span className="truncate text-zinc-700 dark:text-zinc-300">{s.sector}</span>
-                  <span className="shrink-0 text-zinc-400 dark:text-zinc-500">{formatCompactMoney(s.turnover)}</span>
+                  <span className="shrink-0 text-zinc-500 dark:text-zinc-400">{formatCompactMoney(s.turnover)}</span>
                 </div>
                 <div className="mt-1 h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800">
                   <div className="h-full rounded-full bg-blue-500" style={{ width: `${((s.turnover ?? 0) / topSector) * 100}%` }} />
@@ -158,7 +158,7 @@ export function OverviewView() {
         <Panel title="Most active brokers" caption="Value bought and sold this session">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="text-left text-zinc-400 dark:text-zinc-500">
+              <thead className="text-left text-zinc-500 dark:text-zinc-400">
                 <tr>
                   <th className="pb-1 font-medium">Broker</th>
                   <th className="pb-1 text-right font-medium">Bought</th>
@@ -170,7 +170,7 @@ export function OverviewView() {
                   <tr key={b.broker} className="border-t border-zinc-100 dark:border-zinc-800/60">
                     <td className="py-1.5 pr-2 text-zinc-700 dark:text-zinc-300">
                       <span className="font-medium">{b.broker}</span>{' '}
-                      <span className="text-zinc-400 dark:text-zinc-500">{b.name}</span>
+                      <span className="text-zinc-500 dark:text-zinc-400">{b.name}</span>
                     </td>
                     <td className="whitespace-nowrap py-1.5 text-right text-emerald-600 dark:text-emerald-400">{formatCompactMoney(b.bought)}</td>
                     <td className="whitespace-nowrap py-1.5 pl-3 text-right text-rose-600 dark:text-rose-400">{formatCompactMoney(b.sold)}</td>

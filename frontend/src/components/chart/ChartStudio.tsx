@@ -53,6 +53,8 @@ export function ChartStudio({ symbol, onSymbol, embedded = false }: Props) {
   const [search, setSearch] = useState('')
   const [engaged, setEngaged] = useState(!embedded)
   const chartArea = useRef<HTMLDivElement>(null)
+  // Full screen, the symbol is the page's heading; inside another page it is not.
+  const Title = embedded ? 'span' : 'h1'
 
   // Inside a page, the wheel and swipes belong to the page until the chart is
   // clicked or tapped; otherwise scrolling past it would zoom it instead.
@@ -133,7 +135,7 @@ export function ChartStudio({ symbol, onSymbol, embedded = false }: Props) {
           </Link>
         )}
         <form onSubmit={open} className="flex items-center gap-2">
-          <span className="text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white">{symbol}</span>
+          <Title className="text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white">{symbol}</Title>
           <input
             list="chart-symbols"
             value={search}
@@ -201,7 +203,7 @@ export function ChartStudio({ symbol, onSymbol, embedded = false }: Props) {
           )}
           <Workspace ref={workspace} symbol={symbol} settings={settings} dark={isDark} magnet={magnet} onEmpty={setEmpty} />
           {empty && (
-            <p className="absolute inset-x-6 top-1/3 text-center text-sm text-zinc-500">
+            <p className="absolute inset-x-6 top-1/3 text-center text-sm text-zinc-500 dark:text-zinc-400">
               {intraday ? `No minute-by-minute prices for ${symbol} yet. Try 1D.` : `No price history for ${symbol}.`}
             </p>
           )}
@@ -275,7 +277,7 @@ export function ChartStudio({ symbol, onSymbol, embedded = false }: Props) {
       </div>
 
       <div className="flex items-center gap-1 border-t border-zinc-100 px-2 py-1 dark:border-zinc-800">
-        <span className="mr-1 text-xs text-zinc-500">Show</span>
+        <span className="mr-1 text-xs text-zinc-500 dark:text-zinc-400">Show</span>
         {RANGES.map((range) => (
           <button
             key={range.label}

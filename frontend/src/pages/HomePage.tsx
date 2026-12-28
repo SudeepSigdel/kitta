@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ChangePill, pillTone } from '../components/market/ChangePill'
+import { ModelCaveat } from '../components/market/ModelCaveat'
 import { LazyChart } from '../components/chart/LazyChart'
 import { Panel } from '../components/market/Panel'
 import { SectorHeatmap } from '../components/market/SectorHeatmap'
@@ -22,7 +23,7 @@ function Row({ symbol, note, price, change }: { symbol: string; note?: string; p
       <Link to={`/stocks/${symbol}`} className="flex items-center gap-3 py-2.5">
         <span className="min-w-0 flex-1">
           <span className="block font-bold text-zinc-900 dark:text-white">{symbol}</span>
-          {note && <span className="block text-xs text-zinc-500">{note}</span>}
+          {note && <span className="block text-xs text-zinc-500 dark:text-zinc-400">{note}</span>}
         </span>
         <span className="font-medium text-zinc-900 dark:text-zinc-100">{formatPrice(price)}</span>
         <ChangePill value={change} />
@@ -63,7 +64,7 @@ export function HomePage() {
     <div className="mx-auto max-w-[1200px] space-y-10 p-4 sm:p-6">
       <div className="grid items-start gap-10 lg:grid-cols-[3fr_2fr]">
         <section className="min-w-0">
-          <h1 className="text-sm text-zinc-500">
+          <h1 className="text-sm text-zinc-500 dark:text-zinc-400">
             NEPSE{overview && `, ${overview.market_open ? 'trading now' : `closed ${formatDate(overview.session_date)}`}`}
           </h1>
           <p className="text-6xl font-extrabold tracking-tighter text-zinc-900 dark:text-white sm:text-7xl">{formatPrice(latest?.c)}</p>
@@ -73,7 +74,7 @@ export function HomePage() {
                 {change > 0 ? '+' : ''}{change.toFixed(2)} ({formatPercent((change / previous.c) * 100, { signed: true, digits: 2 })})
               </span>
             )}
-            {overview && <span className="text-sm text-zinc-500">Turnover {formatCompactMoney(overview.totals.turnover)}</span>}
+            {overview && <span className="text-sm text-zinc-500 dark:text-zinc-400">Turnover {formatCompactMoney(overview.totals.turnover)}</span>}
           </p>
           {up + down > 0 && (
             <div className="mt-4 flex gap-1 text-sm font-bold text-white">
@@ -95,7 +96,7 @@ export function HomePage() {
               </ul>
             </>
           ) : (
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
               Import your Meroshare WACC report to see what your shares are worth after fees and tax. It stays on this device.
             </p>
           )}
@@ -113,21 +114,22 @@ export function HomePage() {
 
       <Panel title="Model picks" action={<Link to="/signals" className={linkClass}>All signals</Link>}>
         <StaleSignals signalDate={stocks[0]?.date} />
+        <ModelCaveat />
         {ideas.length ? (
           <ul className="grid gap-x-10 md:grid-cols-2">
             {ideas.map((s) => (
               <li key={s.symbol} className="border-b border-zinc-100 dark:border-zinc-800">
                 <Link to={`/stocks/${s.symbol}`} className="flex items-center justify-between py-2.5">
                   <span className="font-bold text-zinc-900 dark:text-white">{s.symbol}</span>
-                  <span className="text-sm text-zinc-500">{formatConfidence(s.confidence)} confidence</span>
+                  <span className="text-sm text-zinc-500 dark:text-zinc-400">model score {formatConfidence(s.confidence)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-zinc-500">No share clears the buy threshold today.</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">No share clears the buy threshold today.</p>
         )}
-        <p className="mt-3 text-xs text-zinc-500">
+        <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
           These signals are only a little better than chance. <Link to="/trust" className="underline underline-offset-2">See how they have done</Link>.
         </p>
       </Panel>

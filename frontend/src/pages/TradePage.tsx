@@ -48,23 +48,23 @@ function QuoteCard({ quote }: { quote: Quote }) {
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
         <div>
-          <dt className="text-zinc-400 dark:text-zinc-500">Prev close</dt>
+          <dt className="text-zinc-500 dark:text-zinc-400">Prev close</dt>
           <dd className="tabular-nums text-zinc-700 dark:text-zinc-300">{formatPrice(quote.prev_close)}</dd>
         </div>
         <div>
-          <dt className="text-zinc-400 dark:text-zinc-500">Day range</dt>
+          <dt className="text-zinc-500 dark:text-zinc-400">Day range</dt>
           <dd className="tabular-nums text-zinc-700 dark:text-zinc-300">
             {formatPrice(quote.day_low)} – {formatPrice(quote.day_high)}
           </dd>
         </div>
         <div className="col-span-2">
-          <dt className="text-zinc-400 dark:text-zinc-500">±10% circuit band {quote.market_open ? 'today' : 'next session'}</dt>
+          <dt className="text-zinc-500 dark:text-zinc-400">±10% circuit band {quote.market_open ? 'today' : 'next session'}</dt>
           <dd className="tabular-nums text-zinc-700 dark:text-zinc-300">
             {formatPrice(quote.circuit_low)} – {formatPrice(quote.circuit_high)}
           </dd>
         </div>
       </dl>
-      <p className="mt-2 text-[11px] text-zinc-400 dark:text-zinc-500">
+      <p className="mt-2 text-[11px] text-zinc-500 dark:text-zinc-400">
         {quote.market_open && quote.source === 'live'
           ? 'Market is open: market orders fill immediately at the live price.'
           : quote.market_open
@@ -80,7 +80,7 @@ function ModelPanel({ symbol }: { symbol: string }) {
   const { data: signal, error } = usePolling(() => fetchSignal(symbol), [symbol])
   if (error || !signal) {
     return (
-      <p className="text-xs text-zinc-400 dark:text-zinc-500">
+      <p className="text-xs text-zinc-500 dark:text-zinc-400">
         No model signal for {symbol} (it may be too new or too thinly traded for the model).
       </p>
     )
@@ -93,7 +93,7 @@ function ModelPanel({ symbol }: { symbol: string }) {
         {signal.sell_confidence !== null && <span>· Sell confidence {formatConfidence(signal.sell_confidence)}</span>}
       </div>
       <p>{signal.description}</p>
-      <p className="text-[11px] text-zinc-400 dark:text-zinc-500">
+      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
         A second opinion to learn from, not an instruction. Compare it with your own reasoning.
       </p>
     </div>
@@ -254,7 +254,7 @@ export function TradePage() {
       ) : quoteError ? (
         <p className="text-sm text-rose-600 dark:text-rose-400">No price data for {symbol}. Check the symbol.</p>
       ) : !quote ? (
-        <p className="text-sm text-zinc-400">Loading quote…</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">Loading quote…</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-5">
           <div className="space-y-4 md:col-span-3">
@@ -322,7 +322,7 @@ export function TradePage() {
 
             {fees && (
               <div className="rounded-md bg-zinc-50 p-2.5 dark:bg-zinc-800/60">
-                <p className="mb-1.5 text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
+                <p className="mb-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                   Estimated costs at {formatPrice(previewPrice)}
                 </p>
                 <FeeBreakdownCard fees={fees} />

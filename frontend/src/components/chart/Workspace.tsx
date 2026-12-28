@@ -103,6 +103,10 @@ export const Workspace = forwardRef<WorkspaceHandle, Props>(function Workspace(
     const instance = init(element, { timezone: 'Asia/Kathmandu' })
     if (!instance) return
     chart.current = instance
+    const focusable = element.querySelector<HTMLElement>('[tabindex="1"]')
+    focusable?.setAttribute('tabindex', '0')
+    focusable?.setAttribute('role', 'application')
+    focusable?.setAttribute('aria-label', `${symbol} price chart`)
     let timer: number | undefined
     let gone = false
 

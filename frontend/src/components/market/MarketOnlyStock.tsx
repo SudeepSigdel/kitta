@@ -27,7 +27,7 @@ export function MarketOnlyStock({ company, bars }: { company: Company; bars: Bar
             </span>
           )}
         </div>
-        <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
+        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
           {company.session_date && `Session of ${formatDate(company.session_date)} · `}
           No model signal for this security: it is too new or too thinly traded to score.
         </p>

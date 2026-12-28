@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { ModelCaveat } from '../components/market/ModelCaveat'
 import { StaleSignals } from '../components/market/StaleSignals'
 import { ActionBoard } from '../components/dashboard/ActionBoard'
 import { MarketPulseStrip } from '../components/dashboard/MarketPulseStrip'
@@ -50,6 +51,7 @@ export function DashboardPage() {
       </div>
 
       <StaleSignals signalDate={stocks.reduce((latest, s) => (s.date > latest ? s.date : latest), '') || undefined} />
+      <ModelCaveat />
 
       <MarketPulseStrip stocks={stocks} loading={loading && stocks.length === 0} />
 

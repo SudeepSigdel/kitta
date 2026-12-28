@@ -6,32 +6,19 @@ export function Tooltip({ label, children }: { label: string; children?: ReactNo
 
   return (
     <span className="relative inline-flex">
-      {/* Span, not button: this renders inside SortableHeader's <button> in
-          StockTable.tsx, and nested buttons are invalid HTML. */}
-      <span
-        role="button"
-        tabIndex={0}
-        className="inline-flex items-center text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300"
+      <button
+        type="button"
+        className="inline-flex items-center text-zinc-500 hover:text-zinc-600 dark:text-zinc-400 dark:hover:text-zinc-300"
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        onClick={(e) => {
-          e.preventDefault()
-          e.stopPropagation()
-          setOpen((o) => !o)
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            e.stopPropagation()
-            setOpen((o) => !o)
-          }
-        }}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
         aria-label={label}
       >
         {children ?? <Info className="h-3.5 w-3.5" />}
-      </span>
+      </button>
       {open && (
         <span
           role="tooltip"

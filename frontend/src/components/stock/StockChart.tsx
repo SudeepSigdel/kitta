@@ -260,7 +260,7 @@ export function StockChart({ detail, loadingMore, hasMore, onLoadMore }: StockCh
             { color: CHART_COLORS.macdSignal, label: 'Signal' },
           ]}
         />
-        {loadingMore && <span className="text-[11px] text-zinc-400 dark:text-zinc-500">Loading older history…</span>}
+        {loadingMore && <span className="text-[11px] text-zinc-500 dark:text-zinc-400">Loading older history…</span>}
       </div>
       <div ref={containerRef} className="h-[560px] w-full" />
     </div>

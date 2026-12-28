@@ -15,7 +15,7 @@ import { formatDate, formatMoney, formatPercent, formatPrice } from '../lib/form
 import type { PaperOrder } from '../types'
 
 const cardClass = 'border-t border-zinc-200 pt-3 dark:border-zinc-800'
-const thClass = 'px-2 py-1.5 text-left text-[11px] font-medium text-zinc-400 dark:text-zinc-500'
+const thClass = 'px-2 py-1.5 text-left text-[11px] font-medium text-zinc-500 dark:text-zinc-400'
 const tdClass = 'px-2 py-1.5 tabular-nums text-zinc-700 dark:text-zinc-300'
 
 function pnlTone(value: number | null | undefined) {
@@ -26,7 +26,7 @@ function pnlTone(value: number | null | undefined) {
 function Stat({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
     <div>
-      <p className="text-[11px] text-zinc-400 dark:text-zinc-500">{label}</p>
+      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{label}</p>
       <p className={`text-base font-semibold tabular-nums ${tone ?? 'text-zinc-900 dark:text-zinc-50'}`}>{value}</p>
     </div>
   )
@@ -36,8 +36,8 @@ const STATUS_STYLES: Record<PaperOrder['status'], string> = {
   filled: 'text-emerald-600 dark:text-emerald-400',
   pending: 'text-sky-600 dark:text-sky-400',
   rejected: 'text-rose-600 dark:text-rose-400',
-  cancelled: 'text-zinc-400 dark:text-zinc-500',
-  expired: 'text-zinc-400 dark:text-zinc-500',
+  cancelled: 'text-zinc-500 dark:text-zinc-400',
+  expired: 'text-zinc-500 dark:text-zinc-400',
 }
 
 function OrderRow({ order, onCancel }: { order: PaperOrder; onCancel: (id: number) => void }) {
@@ -173,7 +173,7 @@ export function PaperPortfolioPage() {
           <div className={cardClass}>
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Equity curve</h2>
-              <span className="text-[11px] text-zinc-400 dark:text-zinc-500">Dashed line: starting cash {formatMoney(account.starting_cash)}</span>
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">Dashed line: starting cash {formatMoney(account.starting_cash)}</span>
             </div>
             <EquityChart points={equity ?? []} startingCash={account.starting_cash} />
           </div>
@@ -181,7 +181,7 @@ export function PaperPortfolioPage() {
           <div className={cardClass}>
             <h2 className="mb-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">Positions</h2>
             {account.positions.length === 0 ? (
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 No open positions. <Link to="/trade" className="underline">Place your first order</Link>.
               </p>
             ) : (
@@ -230,7 +230,7 @@ export function PaperPortfolioPage() {
           <div className={cardClass}>
             <h2 className="mb-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">Orders</h2>
             {orders.length === 0 ? (
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">No orders yet.</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">No orders yet.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -254,7 +254,7 @@ export function PaperPortfolioPage() {
           </div>
 
           <div className="flex justify-end">
-            <button onClick={reset} className="text-xs font-medium text-zinc-400 hover:text-rose-600 dark:text-zinc-500">
+            <button onClick={reset} className="text-xs font-medium text-zinc-500 hover:text-rose-600 dark:text-zinc-400">
               Reset this account
             </button>
           </div>
@@ -266,7 +266,7 @@ export function PaperPortfolioPage() {
           <Trophy className="h-4 w-4 text-amber-500" /> Leaderboard
         </h2>
         {!board || board.length === 0 ? (
-          <p className="text-xs text-zinc-400 dark:text-zinc-500">No traders yet.</p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">No traders yet.</p>
         ) : (
           <table className="w-full text-sm">
             <thead>

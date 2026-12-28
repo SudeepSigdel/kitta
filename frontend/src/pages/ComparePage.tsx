@@ -147,7 +147,7 @@ export function ComparePage() {
               <tbody>
                 {rows.map(([label, value]) => (
                   <tr key={label} className="border-t border-zinc-100 dark:border-zinc-800/60">
-                    <th scope="row" className="py-1.5 text-left font-normal text-zinc-400 dark:text-zinc-500">{label}</th>
+                    <th scope="row" className="py-1.5 text-left font-normal text-zinc-500 dark:text-zinc-400">{label}</th>
                     {stocks.map((s) => <td key={s} className="py-1.5 pl-3 text-right text-zinc-700 dark:text-zinc-300">{value(companies[s])}</td>)}
                   </tr>
                 ))}

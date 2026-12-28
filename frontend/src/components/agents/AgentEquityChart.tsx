@@ -81,7 +81,7 @@ export function AgentEquityChart({ agents, startingCash }: { agents: AgentEntry[
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-        <span className="text-zinc-400 dark:text-zinc-500">{hover ? hover.date : 'Latest'}</span>
+        <span className="text-zinc-500 dark:text-zinc-400">{hover ? hover.date : 'Latest'}</span>
         {agents.map((a) => (
           <span key={a.name} className="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300">
             <span

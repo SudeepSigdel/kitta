@@ -76,7 +76,7 @@ function AverageCost() {
           </Fields>
         ))}
       </div>
-      <button type="button" onClick={() => setLots((all) => [...all, { qty: '', price: '' }])} className="mt-2 text-xs font-medium text-blue-600 dark:text-blue-400">
+      <button type="button" onClick={() => setLots((all) => [...all, { qty: '', price: '' }])} className="mt-2 text-xs font-medium text-blue-700 dark:text-blue-400">
         Add a purchase
       </button>
       {qty > 0 && (

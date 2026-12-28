@@ -10,7 +10,7 @@ const SHEET: NavItem[] = [...PRIMARY.filter((item) => IN_SHEET.has(item.to)), ..
 
 const tabClass = (active: boolean) =>
   `flex flex-1 flex-col items-center gap-0.5 py-1.5 text-xs font-semibold ${
-    active ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-500 dark:text-zinc-400'
+    active ? 'text-blue-700 dark:text-blue-400' : 'text-zinc-500 dark:text-zinc-400'
   }`
 
 export function BottomNav() {

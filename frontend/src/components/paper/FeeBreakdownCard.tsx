@@ -6,7 +6,7 @@ function Row({ label, value, hint, strong }: { label: string; value: number; hin
     <div className={`flex items-baseline justify-between gap-3 ${strong ? 'font-semibold text-zinc-900 dark:text-zinc-50' : ''}`}>
       <span>
         {label}
-        {hint && <span className="ml-1 text-[11px] text-zinc-400 dark:text-zinc-500">{hint}</span>}
+        {hint && <span className="ml-1 text-[11px] text-zinc-500 dark:text-zinc-400">{hint}</span>}
       </span>
       <span className="tabular-nums">{formatMoney(value)}</span>
     </div>

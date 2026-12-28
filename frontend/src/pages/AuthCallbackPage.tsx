@@ -31,7 +31,7 @@ export function AuthCallbackPage() {
           <p className="text-sm text-rose-500">Google sign-in failed. Please try again.</p>
         </>
       ) : (
-        <p className="text-sm text-zinc-400 dark:text-zinc-500">Signing you in…</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">Signing you in…</p>
       )}
     </div>
   )

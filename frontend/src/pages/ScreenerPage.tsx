@@ -142,11 +142,11 @@ export function ScreenerPage() {
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
-          <label className="text-[11px] text-zinc-400 dark:text-zinc-500">
+          <label className="text-[11px] text-zinc-500 dark:text-zinc-400">
             Symbol
             <input className={inputClass} value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
-          <label className="text-[11px] text-zinc-400 dark:text-zinc-500">
+          <label className="text-[11px] text-zinc-500 dark:text-zinc-400">
             Sector
             <select className={inputClass} value={sector} onChange={(e) => setSector(e.target.value)}>
               <option value="">All sectors</option>
@@ -154,7 +154,7 @@ export function ScreenerPage() {
             </select>
           </label>
           {CUSTOM.map(({ key, label }) => (
-            <fieldset key={key} className="text-[11px] text-zinc-400 dark:text-zinc-500">
+            <fieldset key={key} className="text-[11px] text-zinc-500 dark:text-zinc-400">
               <legend>{label}</legend>
               <div className="flex gap-1">
                 {(['min', 'max'] as const).map((bound) => (
@@ -194,7 +194,7 @@ export function ScreenerPage() {
           ) : (
             <div className="thin-scrollbar max-h-[70vh] overflow-auto border-t border-zinc-200 pt-3 dark:border-zinc-800">
               <table className="w-full whitespace-nowrap text-xs">
-                <thead className="sticky top-0 z-10 bg-white text-zinc-400 dark:bg-zinc-900 dark:text-zinc-500">
+                <thead className="sticky top-0 z-10 bg-white text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
                   <tr>
                     <th className="sticky left-0 bg-white px-3 py-2 text-left font-medium dark:bg-zinc-900">
                       <button type="button" onClick={() => sortBy('symbol')}>Symbol</button>

@@ -6,7 +6,7 @@ import { Panel } from './Panel'
 
 // Full colour at a 3% average move.
 const shade = (change: number) => {
-  const strength = 0.18 + Math.min(Math.abs(change) / 3, 1) * 0.6
+  const strength = 0.15 + Math.min(Math.abs(change) / 3, 1) * 0.45
   return change >= 0 ? `rgba(16, 185, 129, ${strength})` : `rgba(244, 63, 94, ${strength})`
 }
 
@@ -34,7 +34,7 @@ export function SectorHeatmap({ quotes }: { quotes: MarketQuote[] }) {
           <li key={t.sector} className="rounded-md p-2.5" style={{ backgroundColor: shade(t.change) }}>
             <p className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-50" title={t.sector}>{t.sector}</p>
             <p className="text-base font-semibold text-zinc-900 dark:text-zinc-50">{formatPercent(t.change, { signed: true, digits: 2 })}</p>
-            <p className="text-[11px] text-zinc-700 dark:text-zinc-300">{formatCompactMoney(t.turnover)}</p>
+            <p className="text-[11px] text-zinc-800 dark:text-zinc-100">{formatCompactMoney(t.turnover)}</p>
           </li>
         ))}
       </ul>

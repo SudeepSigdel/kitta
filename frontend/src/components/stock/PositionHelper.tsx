@@ -11,7 +11,7 @@ function Metric({ label, value, tone }: { label: string; value: string; tone?: '
         : 'text-zinc-800 dark:text-zinc-200'
   return (
     <div>
-      <p className="text-[11px] text-zinc-400 dark:text-zinc-500">{label}</p>
+      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{label}</p>
       <p className={`text-sm font-medium tabular-nums ${toneClass}`}>{value}</p>
     </div>
   )
@@ -50,7 +50,7 @@ export function PositionHelper({
   return (
     <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Position helper</p>
-      <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">Check exit guidance for a position you already hold.</p>
+      <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Check exit guidance for a position you already hold.</p>
 
       <form onSubmit={handleSubmit} className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <label className="flex flex-col gap-1 text-xs text-zinc-500 dark:text-zinc-400">

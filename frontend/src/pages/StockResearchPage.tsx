@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ModelCaveat } from '../components/market/ModelCaveat'
 import { useMemo } from 'react'
 import { CompanyPanel } from '../components/market/CompanyPanel'
 import { MarketOnlyStock } from '../components/market/MarketOnlyStock'
@@ -91,7 +92,7 @@ export function StockResearchPage() {
         Open full chart and drawing tools
       </Link>
 
-      <p className="-mt-3 text-xs text-zinc-400 dark:text-zinc-500">
+      <p className="-mt-3 text-xs text-zinc-500 dark:text-zinc-400">
         Signal last checked {formatRelativeTime(lastUpdated)} · data as of {signal.date}
       </p>
 
@@ -118,8 +119,9 @@ export function StockResearchPage() {
       </div>
 
       <PositionHelper symbol={upperSymbol} currentPrice={price} currentBuyConfidence={signal.buy_confidence} />
+        <ModelCaveat />
 
-      {detailLoading && <p className="text-xs text-zinc-400 dark:text-zinc-500">Refreshing chart data…</p>}
+      {detailLoading && <p className="text-xs text-zinc-500 dark:text-zinc-400">Refreshing chart data…</p>}
     </div>
   )
 }

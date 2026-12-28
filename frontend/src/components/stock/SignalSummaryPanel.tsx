@@ -26,11 +26,11 @@ export function SignalSummaryPanel({ signal }: { signal: SignalDetail }) {
 
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <p className="mb-1.5 text-xs font-semibold text-zinc-400 dark:text-zinc-500">
+          <p className="mb-1.5 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
             Supporting factors
           </p>
           {supporting.length === 0 ? (
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">No specific bullish triggers active.</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">No specific bullish triggers active.</p>
           ) : (
             <ul className="space-y-1.5">
               {supporting.map((f) => (
@@ -38,7 +38,7 @@ export function SignalSummaryPanel({ signal }: { signal: SignalDetail }) {
                   <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-emerald-500" />
                   <span>
                     {f.label}
-                    {f.detail && <span className="text-zinc-400 dark:text-zinc-500"> — {f.detail}</span>}
+                    {f.detail && <span className="text-zinc-500 dark:text-zinc-400"> — {f.detail}</span>}
                   </span>
                 </li>
               ))}
@@ -46,11 +46,11 @@ export function SignalSummaryPanel({ signal }: { signal: SignalDetail }) {
           )}
         </div>
         <div>
-          <p className="mb-1.5 text-xs font-semibold text-zinc-400 dark:text-zinc-500">
+          <p className="mb-1.5 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
             Warning factors
           </p>
           {warnings.length === 0 ? (
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">No elevated risk factors detected.</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">No elevated risk factors detected.</p>
           ) : (
             <ul className="space-y-1.5">
               {warnings.map((f) => (
@@ -58,7 +58,7 @@ export function SignalSummaryPanel({ signal }: { signal: SignalDetail }) {
                   <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-rose-500" />
                   <span>
                     {f.label}
-                    {f.detail && <span className="text-zinc-400 dark:text-zinc-500"> — {f.detail}</span>}
+                    {f.detail && <span className="text-zinc-500 dark:text-zinc-400"> — {f.detail}</span>}
                   </span>
                 </li>
               ))}

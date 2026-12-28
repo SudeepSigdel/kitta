@@ -83,7 +83,7 @@ export function VersusCard({ account }: { account: PaperAccount }) {
               />
             </div>
             <span className="text-right tabular-nums text-zinc-900 dark:text-zinc-100">{formatPercent(row.value, { signed: true, digits: 2 })}</span>
-            <span className="col-span-3 -mt-1.5 pl-[1.1rem] text-[11px] text-zinc-400 dark:text-zinc-500">
+            <span className="col-span-3 -mt-1.5 pl-[1.1rem] text-[11px] text-zinc-500 dark:text-zinc-400">
               since {formatDate(row.since)}
               {row.note ? ` · ${row.note}` : ''}
             </span>

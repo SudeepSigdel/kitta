@@ -12,7 +12,7 @@ function Metric({ label, value, tone }: { label: string; value: string; tone?: '
     tone === 'buy' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'sell' ? 'text-rose-600 dark:text-rose-400' : 'text-zinc-800 dark:text-zinc-200'
   return (
     <div>
-      <p className="text-[11px] text-zinc-400 dark:text-zinc-500">{label}</p>
+      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{label}</p>
       <p className={`text-sm font-medium tabular-nums ${toneClass}`}>{value}</p>
     </div>
   )
@@ -135,21 +135,21 @@ export function PortfolioPage() {
                     <Link to={`/stocks/${holding.symbol}`} className="text-sm font-semibold text-zinc-900 hover:underline dark:text-zinc-100">
                       {holding.symbol}
                     </Link>
-                    <p className="text-xs text-zinc-400 dark:text-zinc-500">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
                       Entered {formatDate(holding.entryDate)} at {formatPrice(holding.entryPrice)}
                       {holding.quantity ? ` · ${holding.quantity} shares` : ''}
                     </p>
                   </div>
                   <button
                     onClick={() => removeHolding(holding.id)}
-                    className="text-xs font-medium text-zinc-400 hover:text-rose-600 dark:text-zinc-500 dark:hover:text-rose-400"
+                    className="text-xs font-medium text-zinc-500 hover:text-rose-600 dark:text-zinc-400 dark:hover:text-rose-400"
                   >
                     Remove
                   </button>
                 </div>
 
                 {!stock ? (
-                  <p className="mt-3 text-xs text-zinc-400 dark:text-zinc-500">
+                  <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
                     Not in the current model-ready universe — exit guidance unavailable.
                   </p>
                 ) : (

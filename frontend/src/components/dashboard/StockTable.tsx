@@ -31,15 +31,18 @@ function SortableHeader({
   tooltip?: string
 }) {
   return (
-    <th className="px-3 py-2 text-right font-medium">
+    <th
+      aria-sort={active ? (direction === 'desc' ? 'descending' : 'ascending') : undefined}
+      className="whitespace-nowrap px-3 py-2 text-right font-medium"
+    >
       <button
         onClick={() => onSort(sortKey)}
         className="inline-flex items-center gap-1 whitespace-nowrap text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
       >
         {label}
-        {tooltip && <Tooltip label={tooltip} />}
         {active && (direction === 'desc' ? <ChevronDown className="h-3 w-3" /> : <ChevronUp className="h-3 w-3" />)}
       </button>
+      {tooltip && <Tooltip label={tooltip} />}
     </th>
   )
 }
@@ -177,7 +180,7 @@ export function StockTable({
                   {stock.rsi === null ? '—' : stock.rsi.toFixed(1)}
                   {zone !== 'neutral' && (
                     <span
-                      className={`ml-1 text-[11px] ${zone === 'oversold' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}
+                      className={`ml-1 text-[11px] ${zone === 'oversold' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}
                     >
                       {zone === 'oversold' ? 'oversold' : 'overbought'}
                     </span>
@@ -193,7 +196,7 @@ export function StockTable({
           })}
         </tbody>
       </table>
-      <div className="border-t border-zinc-100 px-3 py-1.5 text-xs text-zinc-400 dark:border-zinc-800 dark:text-zinc-500">
+      <div className="border-t border-zinc-100 px-3 py-1.5 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
         {sorted.length} stock{sorted.length === 1 ? '' : 's'}
       </div>
     </div>

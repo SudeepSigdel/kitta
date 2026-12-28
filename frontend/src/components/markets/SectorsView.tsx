@@ -44,7 +44,7 @@ export function SectorsView() {
   }, [stocks, selected])
 
   if (loading && stocks.length === 0) {
-    return <p className="text-sm text-zinc-400 dark:text-zinc-500">Loading sector data…</p>
+    return <p className="text-sm text-zinc-500 dark:text-zinc-400">Loading sector data…</p>
   }
 
   return (
@@ -76,7 +76,7 @@ export function SectorsView() {
                 <td className="px-3 py-2 text-right text-xs tabular-nums">
                   <span className="text-emerald-600 dark:text-emerald-400">{row.buy}</span>
                   {' / '}
-                  <span className="text-amber-600 dark:text-amber-400">{row.watch}</span>
+                  <span className="text-amber-700 dark:text-amber-400">{row.watch}</span>
                   {' / '}
                   <span className="text-rose-600 dark:text-rose-400">{row.sellRisk}</span>
                 </td>
@@ -91,7 +91,7 @@ export function SectorsView() {
           <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
             {selected ?? 'Select a sector'}
           </p>
-          <p className="text-[11px] text-zinc-400 dark:text-zinc-500">
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
             {selected ? `${selectedStocks.length} stocks, ranked by buy confidence` : 'Click a row to see its stocks'}
           </p>
         </div>
@@ -105,7 +105,7 @@ export function SectorsView() {
                 >
                   <span className="flex items-baseline gap-2">
                     <span className="font-medium text-zinc-800 dark:text-zinc-200">{stock.symbol}</span>
-                    <span className="tabular-nums text-zinc-400 dark:text-zinc-500">{formatPrice(stock.close)}</span>
+                    <span className="tabular-nums text-zinc-500 dark:text-zinc-400">{formatPrice(stock.close)}</span>
                   </span>
                   <SignalBadge verdict={stock.verdict} />
                 </Link>
