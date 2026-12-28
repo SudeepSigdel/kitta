@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ChangePill, pillTone } from '../components/market/ChangePill'
-import { IndexChart } from '../components/market/IndexChart'
+import { LazyChart } from '../components/chart/LazyChart'
 import { Panel } from '../components/market/Panel'
 import { SectorHeatmap } from '../components/market/SectorHeatmap'
 import { StaleSignals } from '../components/market/StaleSignals'
@@ -75,10 +75,6 @@ export function HomePage() {
             )}
             {overview && <span className="text-sm text-zinc-500">Turnover {formatCompactMoney(overview.totals.turnover)}</span>}
           </p>
-          <div className="mt-4">
-            <IndexChart bars={overview?.index ?? []} />
-            <Link to="/chart/NEPSE" className={`${linkClass} mt-2 inline-block`}>Open full chart</Link>
-          </div>
           {up + down > 0 && (
             <div className="mt-4 flex gap-1 text-sm font-bold text-white">
               <span className="whitespace-nowrap rounded-md bg-emerald-600 px-2.5 py-1" style={{ flexGrow: up }}>{up} up</span>
@@ -105,6 +101,8 @@ export function HomePage() {
           )}
         </Panel>
       </div>
+
+      <LazyChart />
 
       <div className="grid gap-10 md:grid-cols-2">
         <Movers title="Rising" rows={moved.slice(0, 6)} />
