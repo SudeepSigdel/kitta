@@ -229,7 +229,7 @@ export function TrustPage() {
           Do not trade on this model. We tested models built the same way as the ones here on years they had not seen,
           2024 to September 2026. Picking between stocks on any one day, they did no better than a coin flip.
         </p>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" role="region" aria-label="Test results table" tabIndex={0}>
           <table className="w-full min-w-[26rem] text-left text-sm">
             <caption className="sr-only">Test results for 2024 to 2026 with 95% ranges</caption>
             <thead>
