@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom'
+import { AlertWatcher } from '../market/AlertWatcher'
 import { StalePrices } from '../market/StalePrices'
 import { BottomNav } from './BottomNav'
 import { TopBar } from './TopBar'
@@ -14,6 +15,7 @@ export function AppShell() {
       </a>
       <TopBar />
       <StalePrices />
+      <AlertWatcher />
       <main id="content" tabIndex={-1} className="min-w-0 flex-1 pb-20 md:pb-6">
         <Outlet />
       </main>

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { AlertPanel } from '../components/market/AlertPanel'
 import { ModelCaveat } from '../components/market/ModelCaveat'
 import { useMemo } from 'react'
 import { CompanyPanel } from '../components/market/CompanyPanel'
@@ -55,7 +56,12 @@ export function StockResearchPage() {
   }, [baseline, upperSymbol, signal])
 
   if (failed && company && history?.symbol === upperSymbol) {
-    return <MarketOnlyStock company={company} bars={history.bars} />
+    return (
+      <>
+        <MarketOnlyStock company={company} bars={history.bars} />
+        <div className="mx-auto max-w-5xl px-4 pb-6 sm:px-6"><AlertPanel symbol={upperSymbol} /></div>
+      </>
+    )
   }
 
   if (signalError || detailError) {
@@ -110,6 +116,8 @@ export function StockResearchPage() {
           onLoadMore={loadMoreDetail}
         />
       </div>
+
+      <AlertPanel symbol={upperSymbol} />
 
       {company && <CompanyPanel company={company} />}
 

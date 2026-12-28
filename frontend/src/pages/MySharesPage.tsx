@@ -97,14 +97,7 @@ export function MySharesPage() {
                 label="Profit if sold now"
                 value={formatMoney(totals.profit, { signed: true })}
                 valueClass={changeClass(totals.profit)}
-                note={`After fees and ${rates.short * 100}% short-term tax`}
-              />
-            </div>
-            <div className="mt-4">
-              <RatesPicker
-                rates={rates}
-                onChange={setRates}
-                compare={{ label: 'Profit if sold now', value: (other) => valueShares(shares, snapshot?.quotes ?? [], other).totals.profit }}
+                note={`After fees and ${rates.short * 100}% short-term tax (rate unconfirmed)`}
               />
             </div>
           </Panel>
@@ -114,7 +107,7 @@ export function MySharesPage() {
               <thead className="text-zinc-500 dark:text-zinc-400">
                 <tr>
                   {['Symbol', 'Kitta', 'WACC', 'Price', 'Today', 'Worth', 'Profit', ''].map((h, i) => (
-                    <th key={h || 'remove'} className={`px-2 py-2 font-medium sm:px-3 ${i ? 'text-right' : 'text-left'} ${PHONE_HIDDEN.has(h) ? 'hidden sm:table-cell' : ''}`}>{h}</th>
+                    <th key={h || 'remove'} className={`px-2 py-2 font-medium sm:px-3 ${i ? 'text-right' : 'text-left'} ${PHONE_HIDDEN.has(h) ? 'hidden sm:table-cell' : ''}`}>{h || <span className="sr-only">Remove</span>}</th>
                   ))}
                 </tr>
               </thead>
@@ -141,6 +134,12 @@ export function MySharesPage() {
               </tbody>
             </table>
           </div>
+
+          <RatesPicker
+            rates={rates}
+            onChange={setRates}
+            compare={{ label: 'Profit if sold now', value: (other) => valueShares(shares, snapshot?.quotes ?? [], other).totals.profit }}
+          />
 
           {bySector.size > 0 && (
             <Panel title="Where your money is" caption="Share of today's value by sector">
