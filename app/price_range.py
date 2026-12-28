@@ -44,7 +44,7 @@ class RangeModel:
         history = history.tail(400).reset_index(drop=True)
         if history.empty:
             return None
-        row = pd.concat([history, volatilities(history)[SIMPLE]], axis=1).iloc[[-1]]
+        row = history.assign(**volatilities(history)[SIMPLE]).iloc[[-1]]
         inputs = row.reindex(columns=self.meta["inputs"]).astype(float)
         if not np.isfinite(inputs.to_numpy()).all():
             return None
