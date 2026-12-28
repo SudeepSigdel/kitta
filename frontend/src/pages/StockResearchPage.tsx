@@ -4,6 +4,7 @@ import { AlertPanel } from '../components/market/AlertPanel'
 import { CompanyPanel } from '../components/market/CompanyPanel'
 import { HistoryChart } from '../components/market/HistoryChart'
 import { Panel, Stat } from '../components/market/Panel'
+import { TypicalRange } from '../components/market/TypicalRange'
 import { ModelExperiment } from '../components/stock/ModelExperiment'
 import { ErrorState } from '../components/ui/ErrorState'
 import { Skeleton } from '../components/ui/Skeleton'
@@ -104,6 +105,7 @@ export function StockResearchPage() {
         </Panel>
       )}
 
+      <TypicalRange symbol={upper} session={company.session_date} />
       <CompanyPanel company={company} />
       <AlertPanel symbol={upper} />
       <ModelExperiment key={upper} symbol={upper} price={price} />

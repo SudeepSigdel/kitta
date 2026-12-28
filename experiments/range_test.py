@@ -5,25 +5,10 @@ import pandas as pd
 from xgboost import XGBRegressor
 
 import honest_baseline as base
+from app.price_range import SIMPLE, volatilities
 
 LEVELS = (0.1, 0.9)
-SIMPLE = ["last 20 days", "EWMA 0.94", "last 250 days"]
 MODEL = "XGBoost"
-FLOOR = 0.002  # a daily volatility below this is a stock that did not trade
-
-
-def volatilities(full: pd.DataFrame) -> pd.DataFrame:
-    """Each simple method's volatility, from returns up to and including each day."""
-    daily = full.groupby("Symbol")["Close"].pct_change()
-    # An adjustment or bad print is not volatility.
-    daily = daily.where(daily.abs() <= base.circuit_gap(full["Date"]) + 0.005)
-    grouped = daily.groupby(full["Symbol"])
-    out = full[["Date", "Symbol"]].copy()
-    out[SIMPLE[0]] = grouped.transform(lambda s: s.rolling(20, min_periods=15).std())
-    out[SIMPLE[1]] = grouped.transform(lambda s: np.sqrt((s ** 2).ewm(alpha=0.06, min_periods=15).mean()))
-    out[SIMPLE[2]] = grouped.transform(lambda s: s.rolling(250, min_periods=60).std())
-    out[SIMPLE] = out[SIMPLE].clip(lower=FLOOR)
-    return out
 
 
 def pinball(actual, predicted, level):

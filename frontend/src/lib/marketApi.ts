@@ -134,3 +134,14 @@ export interface DataStatus {
 /** The server answers 503 when it is behind, with the same body. */
 export const fetchStatus = async () =>
   (await api.get<DataStatus>('/api/status', { validateStatus: (code) => code === 200 || code === 503 })).data
+
+export interface PriceRange {
+  symbol: string
+  as_of: string
+  days: number
+  close: number
+  low: number
+  high: number
+}
+
+export const fetchRange = async (symbol: string) => (await api.get<PriceRange>(`/api/range/${encodeURIComponent(symbol)}`)).data

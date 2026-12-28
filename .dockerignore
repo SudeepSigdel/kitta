@@ -21,6 +21,8 @@
 !data/processed/models/model_latest_rf.pkl
 !data/processed/models/model_latest_rf_sell.pkl
 !data/processed/models/model_latest_relative.pkl
+!data/processed/models/range_model.json
+!data/processed/models/range_meta.json
 !data/processed/fold_metrics.csv
 !data/processed/fold_metrics_sell.csv
 !data/processed/fold_metrics_rf.csv
