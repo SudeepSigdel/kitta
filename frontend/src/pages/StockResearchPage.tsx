@@ -1,135 +1,112 @@
-import { Link } from 'react-router-dom'
-import { AlertPanel } from '../components/market/AlertPanel'
-import { ModelCaveat } from '../components/market/ModelCaveat'
 import { useMemo } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { AlertPanel } from '../components/market/AlertPanel'
 import { CompanyPanel } from '../components/market/CompanyPanel'
-import { MarketOnlyStock } from '../components/market/MarketOnlyStock'
-import { StaleSignals } from '../components/market/StaleSignals'
-import { useParams } from 'react-router-dom'
-import { ModelContextPanel } from '../components/stock/ModelContextPanel'
-import { PositionHelper } from '../components/stock/PositionHelper'
-import { SignalHistoryPanel } from '../components/stock/SignalHistoryPanel'
-import { SignalSummaryPanel } from '../components/stock/SignalSummaryPanel'
-import { StockChart } from '../components/stock/StockChart'
-import { StockHeader } from '../components/stock/StockHeader'
+import { HistoryChart } from '../components/market/HistoryChart'
+import { Panel, Stat } from '../components/market/Panel'
+import { ModelExperiment } from '../components/stock/ModelExperiment'
 import { ErrorState } from '../components/ui/ErrorState'
 import { Skeleton } from '../components/ui/Skeleton'
-import { trendFromDelta } from '../components/ui/TrendIndicator'
-import { useStocksContext } from '../context/StocksContext'
-import { useConfidenceBaseline } from '../hooks/useConfidenceBaseline'
+import { WatchlistStarButton } from '../components/ui/WatchlistStarButton'
 import { usePolling } from '../hooks/usePolling'
-import { useSignal } from '../hooks/useSignal'
-import { useStockChartHistory } from '../hooks/useStockChartHistory'
-import { formatRelativeTime } from '../lib/format'
+import { formatDate, formatPrice } from '../lib/format'
+import { formatDayChange, beyondDailyLimit } from '../lib/limits'
 import { fetchCompany, fetchHistory } from '../lib/marketApi'
+import { changeClass, formatCompactMoney, formatCount } from '../lib/marketFormat'
 
 export function StockResearchPage() {
   const { symbol = '' } = useParams<{ symbol: string }>()
-  const upperSymbol = symbol.toUpperCase()
-  const { family, stocks } = useStocksContext()
-  const baseline = useConfidenceBaseline(stocks)
-  const sector = useMemo(() => stocks.find((s) => s.symbol === upperSymbol)?.sector, [stocks, upperSymbol])
+  const upper = symbol.toUpperCase()
 
-  const {
-    detail,
-    loading: detailLoading,
-    loadingMore: detailLoadingMore,
-    hasMore: detailHasMore,
-    error: detailError,
-    loadMore: loadMoreDetail,
-    refresh: refreshDetail,
-  } = useStockChartHistory(upperSymbol)
-  const { signal, error: signalError, lastUpdated, refresh: refreshSignal } = useSignal(upperSymbol, family)
+  const { data: companyData, error, refresh } = usePolling(() => fetchCompany(upper), [upper], 60_000)
+  const { data: historyData, error: historyError } = usePolling(() => fetchHistory(upper, 730), [upper])
+  // The previous symbol's data stays in state until the new one arrives.
+  const company = companyData?.symbol === upper ? companyData : null
+  const history = historyData?.symbol === upper ? historyData : null
 
-  const { data: companyData } = usePolling(() => fetchCompany(upperSymbol), [upperSymbol], 60_000)
-  // The previous symbol's company stays in state until the new one arrives.
-  const company = companyData?.symbol === upperSymbol ? companyData : null
-  const failed = Boolean(signalError || detailError)
-  const { data: history } = usePolling(
-    () => (failed ? fetchHistory(upperSymbol, 730) : Promise.resolve(null)),
-    [upperSymbol, failed]
+  const bars = history?.bars
+  const series = useMemo(
+    () => [{ label: upper, color: '#ff5a1f', points: (bars ?? []).map((b) => ({ time: b.t, value: b.c, volume: b.v })) }],
+    [upper, bars]
   )
 
-  const trend = useMemo(() => {
-    const delta = baseline[upperSymbol] !== undefined && signal ? signal.buy_confidence - baseline[upperSymbol] : null
-    return trendFromDelta(delta)
-  }, [baseline, upperSymbol, signal])
-
-  if (failed && company && history?.symbol === upperSymbol) {
-    return (
-      <>
-        <MarketOnlyStock company={company} bars={history.bars} />
-        <div className="mx-auto max-w-5xl px-4 pb-6 sm:px-6"><AlertPanel symbol={upperSymbol} /></div>
-      </>
-    )
-  }
-
-  if (signalError || detailError) {
-    return (
-      <div className="mx-auto max-w-5xl p-4 sm:p-6">
-        <ErrorState
-          message={signalError ?? detailError ?? 'Failed to load stock data'}
-          onRetry={() => {
-            refreshDetail()
-            refreshSignal()
-          }}
-        />
-      </div>
-    )
-  }
-
-  if (!signal || !detail) {
+  if (!company) {
     return (
       <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-40 w-full" />
-        <Skeleton className="h-64 w-full" />
+        {error ? (
+          <ErrorState message={`Could not load ${upper}. ${error}`} onRetry={refresh} />
+        ) : (
+          <>
+            <Skeleton className="h-10 w-64" />
+            <Skeleton className="h-64 w-full" />
+          </>
+        )}
       </div>
     )
   }
 
-  // The header shows today's price; the signal below keeps the date it was computed on.
-  const price = company?.quote?.price ?? signal.close
+  const quote = company.quote
+  const price = quote?.price ?? bars?.[bars.length - 1]?.c ?? null
+  const change = quote?.change != null && !beyondDailyLimit(quote.change_pct) ? quote.change : null
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
-      <StockHeader symbol={upperSymbol} close={price} verdict={signal.verdict} trend={trend} sector={sector} />
-      <Link to={`/chart/${upperSymbol}`} className="inline-block text-sm font-bold text-blue-700 dark:text-blue-400">
-        Open full chart and drawing tools
-      </Link>
+      <header className="space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">{upper}</h1>
+          <WatchlistStarButton symbol={upper} />
+          {company.fundamentals?.sector && <span className="text-sm text-zinc-600 dark:text-zinc-400">{company.fundamentals.sector}</span>}
+          <Link to={`/trade?symbol=${upper}`} className="ml-auto rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-bold text-white dark:bg-white dark:text-zinc-900">
+            Paper trade
+          </Link>
+        </div>
+        <p className="flex flex-wrap items-baseline gap-x-3">
+          <span className="text-4xl font-bold text-zinc-900 dark:text-zinc-50">
+            <span className="mr-1 text-lg font-medium">Rs</span>
+            {formatPrice(price)}
+          </span>
+          {quote && (
+            <span className={`text-lg font-bold ${change === null ? 'text-zinc-600 dark:text-zinc-400' : changeClass(quote.change_pct)}`}>
+              {change !== null && `${change > 0 ? '+' : ''}${formatPrice(change)} `}({formatDayChange(quote.change_pct, 2)})
+            </span>
+          )}
+        </p>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          {quote && company.session_date
+            ? `As of ${formatDate(company.session_date)}`
+            : bars?.length
+              ? `Did not trade in the latest session. Last price ${formatDate(bars[bars.length - 1].t)}.`
+              : 'Did not trade in the latest session.'}
+        </p>
+      </header>
 
-      <p className="-mt-3 text-xs text-zinc-500 dark:text-zinc-400">
-        Signal last checked {formatRelativeTime(lastUpdated)} · data as of {signal.date}
-      </p>
+      <Panel
+        title="Price history"
+        action={<Link to={`/chart/${upper}`} className="text-sm font-bold text-blue-700 dark:text-blue-400">Full chart, indicators and drawing</Link>}
+      >
+        {history ? (
+          bars && bars.length > 1 ? <HistoryChart series={series} height={300} /> : <p className="text-sm text-zinc-600 dark:text-zinc-400">No price history yet.</p>
+        ) : historyError ? (
+          <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">The price history could not be loaded.</p>
+        ) : (
+          <Skeleton className="h-[300px] w-full" />
+        )}
+      </Panel>
 
-      <StaleSignals signalDate={signal.date} />
+      {quote && (
+        <Panel>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <Stat label="Open" value={formatPrice(quote.open)} />
+            <Stat label="High / low" value={`${formatPrice(quote.high)} / ${formatPrice(quote.low)}`} />
+            <Stat label="Volume" value={formatCount(quote.volume)} />
+            <Stat label="Turnover" value={formatCompactMoney(quote.turnover)} />
+          </div>
+        </Panel>
+      )}
 
-      <SignalSummaryPanel signal={signal} />
-
-      <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
-        <p className="mb-3 text-sm font-medium text-zinc-700 dark:text-zinc-300">Price &amp; indicators</p>
-        <StockChart
-          key={upperSymbol}
-          detail={detail}
-          loadingMore={detailLoadingMore}
-          hasMore={detailHasMore}
-          onLoadMore={loadMoreDetail}
-        />
-      </div>
-
-      <AlertPanel symbol={upperSymbol} />
-
-      {company && <CompanyPanel company={company} />}
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <SignalHistoryPanel symbol={upperSymbol} confidence={signal.buy_confidence} verdict={signal.verdict} date={signal.date} />
-        <ModelContextPanel signal={signal} />
-      </div>
-
-      <PositionHelper symbol={upperSymbol} currentPrice={price} currentBuyConfidence={signal.buy_confidence} />
-        <ModelCaveat />
-
-      {detailLoading && <p className="text-xs text-zinc-500 dark:text-zinc-400">Refreshing chart data…</p>}
+      <CompanyPanel company={company} />
+      <AlertPanel symbol={upper} />
+      <ModelExperiment key={upper} symbol={upper} price={price} />
     </div>
   )
 }

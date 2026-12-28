@@ -132,6 +132,6 @@ const VERDICT_SUMMARY: Record<string, string> = {
 }
 
 export function verdictSummary(verdict: string | null | undefined): string {
-  if (!verdict) return 'Not enough data for a model reading.'
-  return VERDICT_SUMMARY[verdict] ?? 'The model does not lean either way.'
+  if (!verdict || !VERDICT_SUMMARY[verdict]) return 'No model reading is available.'
+  return VERDICT_SUMMARY[verdict]
 }

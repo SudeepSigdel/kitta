@@ -10,6 +10,9 @@ describe('nothing the model says reads as advice', () => {
     expect(verdictLabel(code)).not.toMatch(ADVICE)
     expect(verdictSummary(code)).not.toMatch(ADVICE)
   })
+  it('does not invent a lean for a code it does not know', () => {
+    expect(verdictSummary('Moderate buy signal')).toBe('No model reading is available.')
+  })
   it('filter tabs', () => {
     for (const tab of FILTER_TABS) expect(tab.label).not.toMatch(ADVICE)
   })
