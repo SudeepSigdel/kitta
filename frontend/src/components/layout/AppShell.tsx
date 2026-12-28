@@ -5,8 +5,14 @@ import { TopBar } from './TopBar'
 export function AppShell() {
   return (
     <div className="flex min-h-screen flex-col bg-white dark:bg-zinc-950">
+      <a
+        href="#content"
+        className="sr-only z-50 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-bold text-white focus:not-sr-only focus:absolute focus:left-2 focus:top-2"
+      >
+        Skip to content
+      </a>
       <TopBar />
-      <main className="min-w-0 flex-1 pb-20 md:pb-6">
+      <main id="content" tabIndex={-1} className="min-w-0 flex-1 pb-20 md:pb-6">
         <Outlet />
       </main>
       <footer className="hidden border-t border-zinc-200 px-6 py-4 text-center text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400 md:block">
