@@ -1,3 +1,6 @@
+import { BackupPanel } from '../components/market/BackupPanel'
+import { DividendTracker, loadEvents, storeEvents } from '../components/market/DividendTracker'
+import type { ShareEvent } from '../lib/shareEvents'
 import { Trash2, Upload } from 'lucide-react'
 import { Glossary } from '../components/ui/Glossary'
 import { formatDayChange } from '../lib/limits'
@@ -23,11 +26,17 @@ export function MySharesPage() {
   const [shares, setShares] = useState(loadShares)
   const [message, setMessage] = useState<string | null>(null)
   const [form, setForm] = useState({ symbol: '', qty: '', wacc: '' })
+  const [events, setEvents] = useState(loadEvents)
   const snapshot = useQuotes()
 
   const save = (next: OwnedShare[]) => {
     setShares(next)
     if (!storeShares(next)) setMessage('This browser would not save your holdings, so they will be gone after a reload.')
+  }
+
+  const saveEvents = (next: ShareEvent[]) => {
+    setEvents(next)
+    storeEvents(next)
   }
 
   const merge = (incoming: OwnedShare[]) => {
@@ -59,6 +68,13 @@ export function MySharesPage() {
 
   const bySector = new Map<string, number>()
   priced.forEach((r) => bySector.set(r.quote?.sector ?? 'Other', (bySector.get(r.quote?.sector ?? 'Other') ?? 0) + (r.value ?? 0)))
+
+  const extras = (
+    <>
+      <DividendTracker shares={shares} events={events} onEvents={saveEvents} onHolding={(holding) => merge([holding])} />
+      <BackupPanel shares={shares} events={events} onRestore={(backup) => { save(backup.shares); saveEvents(backup.events) }} />
+    </>
+  )
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
@@ -165,6 +181,7 @@ export function MySharesPage() {
           )}
         </>
       )}
+      {extras}
     </div>
   )
 }
