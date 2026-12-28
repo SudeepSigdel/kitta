@@ -243,8 +243,8 @@ export function TrustPage() {
               {TESTS.map((t) => (
                 <tr key={t.name} className="border-b border-zinc-100 dark:border-zinc-800">
                   <th scope="row" className="py-2 pr-3 font-medium">{t.name}</th>
-                  <td className="py-2 pr-3 tabular-nums">{t.skill}</td>
-                  <td className="py-2 tabular-nums">{t.net}</td>
+                  <td className="py-2 pr-3 proportional-nums">{t.skill}</td>
+                  <td className="py-2 proportional-nums">{t.net}</td>
                 </tr>
               ))}
             </tbody>

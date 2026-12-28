@@ -29,7 +29,7 @@ export function StockHeader({
         <WatchlistStarButton symbol={symbol} />
       </div>
       <div className="flex items-center gap-3">
-        <span className="text-xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">{formatPrice(close)}</span>
+        <span className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">{formatPrice(close)}</span>
         <SignalBadge verdict={verdict} />
         <TrendIndicator direction={trend} />
         <Link
