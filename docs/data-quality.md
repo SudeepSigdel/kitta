@@ -24,6 +24,10 @@
   Technical indicators are then recomputed on the cleaned prices. Counts are written to `data/processed/report/data_quality.json`. `PRICE_REPAIR=0` turns the step off for comparisons.
 - `--full-refresh` on the scraper, or the `refetch_prices` workflow input, rebuilds every raw CSV from Merolagani's timestamped history.
 
+These counts were made with a 10% limit throughout. The limit has been 15% since 20 April 2026;
+the cleaner now follows the date, and data built before this fix has real 10-15% moves
+adjusted away until the pipeline is rerun from raw prices.
+
 After cleaning, 0 rows fall on non-trading days and 0 close-to-close moves exceed the circuit (223,602 of 225,152 rows kept).
 
 ## Effect on the model (ablation)

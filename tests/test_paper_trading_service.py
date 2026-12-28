@@ -74,7 +74,7 @@ def _service(clock, live=True, live_rows=LIVE_ROWS):
 def test_eod_quote_uses_latest_close_as_next_session_band():
     quote = PriceFeed(_repo()).get_quote("nabil")
     assert (quote.source, quote.price, quote.prev_close) == ("eod", 500.0, 490.0)
-    assert (quote.circuit_low, quote.circuit_high) == (450.0, 550.0)
+    assert (quote.circuit_low, quote.circuit_high) == (425.0, 575.0)
     assert PriceFeed(_repo()).get_quote("NOPE") is None
 
 
@@ -150,7 +150,7 @@ def test_order_outside_hours_waits_then_settles_at_close(db_session, user):
 
     order = service.place_order(db_session, account, "NABIL", "buy", "market", 20)
     assert order.status == "pending"
-    assert order.reserved_cash > 20 * 550  # reserved at the circuit ceiling incl. fees
+    assert order.reserved_cash > 20 * 575  # reserved at the circuit ceiling incl. fees
     assert service.available_cash(account) == pytest.approx(100_000 - order.reserved_cash)
     assert account.cash == 100_000
 

@@ -22,6 +22,8 @@ Run: python experiments/honest_baseline.py [stress]
 
 from pathlib import Path
 
+import sys
+
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestClassifier
@@ -32,13 +34,14 @@ from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from app.trading.price_quality import circuit_gap  # noqa: E402
 HORIZON = 10
 ROUND_TRIP_COST = 0.01  # commission, SEBON fee and DP charge, both sides
 SELECT_UNTIL = 2023
 FIRST_TEST_YEAR = 2018
 TOP_SHARE = 0.10
-# A move beyond the 10% daily circuit is a bonus/rights adjustment, a new listing or bad data.
-CIRCUIT = 0.11
+# A move beyond the daily circuit (10%, 15% from 20 April 2026) is an adjustment, a new listing or bad data.
 
 FEATURES = [
     "RSI_dist_50", "MACD_hist", "MACD_hist_slope_3", "EMA_cross", "Price_vs_SMA20",
@@ -65,7 +68,7 @@ def load() -> pd.DataFrame:
     # not something a holder gained or lost. "clean" screens days t+1..t+10 (bought
     # at t); "clean_late" screens t+2..t+11 (bought at t+1).
     daily = df.groupby("Symbol")["Close"].pct_change()
-    broken = (daily.abs() > CIRCUIT).astype(float)
+    broken = (daily.abs() > circuit_gap(df["Date"]) + 0.005).astype(float)
     for column, first_day in (("clean_outcome", 1), ("clean_late", 2)):
         ahead = broken.groupby(df["Symbol"]).transform(
             lambda s: s[::-1].rolling(HORIZON, min_periods=1).max()[::-1].shift(-first_day)

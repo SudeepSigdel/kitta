@@ -1,4 +1,5 @@
 import { ArrowLeftRight } from 'lucide-react'
+import { DAILY_LIMIT_PERCENT } from '../lib/limits'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { FeeBreakdownCard } from '../components/paper/FeeBreakdownCard'
@@ -58,7 +59,7 @@ function QuoteCard({ quote }: { quote: Quote }) {
           </dd>
         </div>
         <div className="col-span-2">
-          <dt className="text-zinc-500 dark:text-zinc-400">±10% circuit band {quote.market_open ? 'today' : 'next session'}</dt>
+          <dt className="text-zinc-500 dark:text-zinc-400">±{DAILY_LIMIT_PERCENT}% circuit band {quote.market_open ? 'today' : 'next session'}</dt>
           <dd className="tabular-nums text-zinc-700 dark:text-zinc-300">
             {formatPrice(quote.circuit_low)} – {formatPrice(quote.circuit_high)}
           </dd>

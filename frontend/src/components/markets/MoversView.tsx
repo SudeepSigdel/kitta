@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { beyondDailyLimit } from '../../lib/limits'
 import { useStocksContext } from '../../context/StocksContext'
 import { formatPercent, formatPrice } from '../../lib/format'
 import type { Stock } from '../../types'
@@ -57,7 +58,7 @@ function formatTurnover(value: number | null): string {
 export function MoversView() {
   const { stocks, loading } = useStocksContext()
 
-  const withChange = stocks.filter((s) => s.change_pct !== null)
+  const withChange = stocks.filter((s) => s.change_pct !== null && !beyondDailyLimit(s.change_pct))
   const gainers = [...withChange].sort((a, b) => (b.change_pct ?? 0) - (a.change_pct ?? 0)).slice(0, 10)
   const losers = [...withChange].sort((a, b) => (a.change_pct ?? 0) - (b.change_pct ?? 0)).slice(0, 10)
 

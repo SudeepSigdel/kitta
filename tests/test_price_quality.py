@@ -4,7 +4,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from app.trading.price_quality import clean_prices, drop_price_spikes, repair_misdated_rows
+from datetime import date
+
+from app.trading.rules import circuit_band
+from app.trading.price_quality import adjust_for_corporate_actions, clean_prices, drop_price_spikes, repair_misdated_rows
 
 
 def series(symbol, rows):
@@ -71,3 +74,19 @@ def test_rows_without_date_or_price_are_dropped_not_crashing():
                                       {"Symbol": "AAA", "Date": pd.Timestamp("2026-06-03"), "Close": 0.0, "Volume": 1.0}])])
     out, report = clean_prices(df)
     assert report["unusable_rows_dropped"] == 2 and len(out) == 2
+
+
+def test_a_real_move_after_the_limit_widened_is_not_adjusted_away():
+    def closes(start):
+        dates = pd.bdate_range(start, periods=3)
+        return pd.DataFrame({"Symbol": "AAA", "Date": dates, "Close": [100.0, 86.0, 86.0]})
+
+    before, gaps_before = adjust_for_corporate_actions(closes("2026-03-02"))
+    after, gaps_after = adjust_for_corporate_actions(closes("2026-05-04"))
+    assert (gaps_before, gaps_after) == (1, 0)
+    assert after["Close"].tolist() == [100.0, 86.0, 86.0]
+
+
+def test_circuit_band_follows_the_date():
+    assert circuit_band(500.0, date(2026, 4, 17)) == (450.0, 550.0)
+    assert circuit_band(500.0, date(2026, 4, 20)) == (425.0, 575.0)

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { beyondDailyLimit } from '../../lib/limits'
 import { formatPercent } from '../../lib/format'
 import type { MarketQuote } from '../../lib/marketApi'
 import { formatCompactMoney } from '../../lib/marketFormat'
@@ -15,7 +16,7 @@ export function SectorHeatmap({ quotes }: { quotes: MarketQuote[] }) {
   const tiles = useMemo(() => {
     const sectors = new Map<string, { turnover: number; weighted: number }>()
     for (const q of quotes) {
-      if (!q.sector || q.change_pct === null || !q.turnover) continue
+      if (!q.sector || q.change_pct === null || beyondDailyLimit(q.change_pct) || !q.turnover) continue
       const s = sectors.get(q.sector) ?? { turnover: 0, weighted: 0 }
       s.turnover += q.turnover
       s.weighted += q.change_pct * q.turnover

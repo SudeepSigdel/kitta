@@ -1,7 +1,7 @@
 """NEPSE market rules applied to simulated orders."""
 
 from dataclasses import dataclass
-from datetime import datetime, time
+from datetime import date, datetime, time
 from typing import Optional
 from zoneinfo import ZoneInfo
 
@@ -10,7 +10,12 @@ from app.trading.calendar import is_trading_weekday
 NEPAL_TZ = ZoneInfo("Asia/Kathmandu")
 MARKET_OPEN = time(11, 0)
 MARKET_CLOSE = time(15, 0)
-CIRCUIT_LIMIT = 0.10  # daily price band around the previous close
+# Daily price band around the previous close. Widened from 10% on 20 April 2026:
+# https://www.sharesansar.com/newsdetail/nepse-new-rules-alert-stock-limits-upgraded-to-15-starting-today-market-to-suspend-at-8-index-change-2026-04-20
+# https://en.himalpress.com/share-prices-can-now-increase-or-fall-by-up-to-15/
+WIDER_LIMIT_FROM = date(2026, 4, 20)
+OLD_CIRCUIT_LIMIT = 0.10
+CIRCUIT_LIMIT = 0.15
 MIN_BUY_QTY = 10  # board lot; sells may be any whole quantity held (odd-lot exits)
 
 SIDES = ("buy", "sell")
@@ -27,8 +32,13 @@ def is_market_open(now: Optional[datetime] = None) -> bool:
     return is_trading_weekday(now.date()) and MARKET_OPEN <= now.time() < MARKET_CLOSE
 
 
-def circuit_band(prev_close: float) -> tuple[float, float]:
-    return round(prev_close * (1 - CIRCUIT_LIMIT), 2), round(prev_close * (1 + CIRCUIT_LIMIT), 2)
+def daily_limit(day: date) -> float:
+    return CIRCUIT_LIMIT if day >= WIDER_LIMIT_FROM else OLD_CIRCUIT_LIMIT
+
+
+def circuit_band(prev_close: float, day: Optional[date] = None) -> tuple[float, float]:
+    limit = daily_limit(day or nepal_now().date())
+    return round(prev_close * (1 - limit), 2), round(prev_close * (1 + limit), 2)
 
 
 @dataclass(frozen=True)

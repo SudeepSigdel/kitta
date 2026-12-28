@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, Download } from 'lucide-react'
+import { formatDayChange } from '../lib/limits'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Panel } from '../components/market/Panel'
@@ -17,7 +18,7 @@ const num = (digits: number) => (v: number | null | undefined) => (v === null ||
 
 const COLUMNS: Array<{ key: Key; label: string; format: (v: any) => string; colored?: boolean }> = [
   { key: 'price', label: 'Price', format: formatPrice },
-  { key: 'change_pct', label: 'Today', format: pct, colored: true },
+  { key: 'change_pct', label: 'Today', format: formatDayChange, colored: true },
   { key: 'turnover', label: 'Turnover', format: formatCompactMoney },
   { key: 'return_1w', label: '1W', format: pct, colored: true },
   { key: 'return_1m', label: '1M', format: pct, colored: true },

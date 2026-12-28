@@ -13,7 +13,7 @@ MODEL = "XGBoost, beats the day"
 def prepare(df: pd.DataFrame, full: pd.DataFrame, horizon: int) -> pd.DataFrame:
     """Next-day-fill returns over `horizon` days, with their own clean-window screen."""
     close = full.groupby("Symbol")["Close"]
-    broken = (close.pct_change().abs() > base.CIRCUIT).astype(float)
+    broken = (close.pct_change().abs() > base.circuit_gap(full["Date"]) + 0.005).astype(float)
     ahead = broken.groupby(full["Symbol"]).transform(
         lambda s: s[::-1].rolling(horizon, min_periods=1).max()[::-1].shift(-2))
     outcome = full[["Date", "Symbol"]].copy()

@@ -143,8 +143,8 @@ def _check(**overrides):
         ({"qty": 5}, "minimum buy lot"),
         ({"side": "sell", "qty": 20, "held_qty": 10}, "short selling"),
         ({"order_type": "limit", "limit_price": None}, "limit price"),
-        ({"order_type": "limit", "limit_price": 560.0}, "circuit band"),
-        ({"order_type": "limit", "limit_price": 440.0}, "circuit band"),
+        ({"order_type": "limit", "limit_price": 580.0}, "circuit band"),
+        ({"order_type": "limit", "limit_price": 420.0}, "circuit band"),
         ({"estimated_buy_total": 20_000.0}, "Not enough cash"),
     ],
 )
@@ -158,7 +158,7 @@ def test_validate_order_accepts_valid_orders():
     assert _check().ok
     assert _check(order_type="limit", limit_price=545.0).ok
     assert _check(side="sell", qty=3, held_qty=3, estimated_buy_total=0).ok  # odd-lot exit
-    assert rules.circuit_band(500.0) == (450.0, 550.0)
+    assert rules.circuit_band(500.0) == (425.0, 575.0)
 
 def test_a_full_year_is_still_short_term():
     assert fees.sell_proceeds(600.0, 100, 500.0, 365).cgt_rate == fees.CGT_SHORT_TERM_RATE

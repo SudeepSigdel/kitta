@@ -46,7 +46,7 @@ Combined, they produce a 5-level verdict: **BUY → MODERATE → HOLD → WEAK_S
 - **Exit discipline**: time-based / stop-loss / signal-decay exit guidance for tracked positions
 - **Paper trading** (educational, virtual money): practise buying and selling any listed NEPSE equity on real prices.
   Costs match NEPSE's: tiered broker commission, SEBON fee, DP charge, and 7.5%/5% capital gains tax. Orders follow
-  the ±10% circuit band and the 10-share lot and can't short-sell. Market orders fill at live prices during market
+  the ±15% circuit band and the 10-share lot and can't short-sell. Market orders fill at live prices during market
   hours when `NEPSE_API_URL` points at a [NepseAPI-Unofficial](https://github.com/SudeepSigdel/NepseAPI-Unofficial)
   server. Otherwise they queue and fill at the next session's close in the daily pipeline
   (`automation/settle_paper_trades.py`). The pages include itemized fee previews, an equity curve and a leaderboard

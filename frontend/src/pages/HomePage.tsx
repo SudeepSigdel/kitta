@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { beyondDailyLimit } from '../lib/limits'
 import { Link } from 'react-router-dom'
 import { ChangePill, pillTone } from '../components/market/ChangePill'
 import { LazyChart } from '../components/chart/LazyChart'
@@ -50,7 +51,7 @@ export function HomePage() {
   const [previous, latest] = overview?.index.slice(-2) ?? []
   const change = latest && previous ? latest.c - previous.c : null
 
-  const moved = quotes.filter((q) => q.change_pct !== null).sort((a, b) => (b.change_pct as number) - (a.change_pct as number))
+  const moved = quotes.filter((q) => q.change_pct !== null && !beyondDailyLimit(q.change_pct)).sort((a, b) => (b.change_pct as number) - (a.change_pct as number))
   const up = moved.filter((q) => (q.change_pct as number) > 0).length
   const down = moved.filter((q) => (q.change_pct as number) < 0).length
 

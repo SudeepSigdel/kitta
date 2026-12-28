@@ -1,4 +1,5 @@
 import { Trash2, Upload } from 'lucide-react'
+import { formatDayChange } from '../lib/limits'
 import { RatesPicker } from '../components/market/RatesPicker'
 import { useCgtRates } from '../hooks/useCgtRates'
 import { useState, type ChangeEvent, type FormEvent } from 'react'
@@ -6,7 +7,7 @@ import { Link } from 'react-router-dom'
 import { Panel, Stat } from '../components/market/Panel'
 import { EmptyState } from '../components/ui/EmptyState'
 import { useQuotes } from '../hooks/useQuotes'
-import { formatDate, formatMoney, formatPercent, formatPrice } from '../lib/format'
+import { formatDate, formatMoney, formatPrice } from '../lib/format'
 import { changeClass, formatCount } from '../lib/marketFormat'
 import { parseHoldings, type OwnedShare } from '../lib/meroshare'
 import { loadShares, storeShares, valueShares } from '../lib/myShares'
@@ -121,7 +122,7 @@ export function MySharesPage() {
                     <td className="hidden px-3 py-2 text-right sm:table-cell">{formatCount(r.qty)}</td>
                     <td className="hidden px-3 py-2 text-right sm:table-cell">{r.wacc.toFixed(2)}</td>
                     <td className="hidden px-3 py-2 text-right sm:table-cell">{formatPrice(r.quote?.price)}</td>
-                    <td className={`px-2 py-2 text-right sm:px-3 ${changeClass(r.quote?.change_pct)}`}>{formatPercent(r.quote?.change_pct, { signed: true })}</td>
+                    <td className={`px-2 py-2 text-right sm:px-3 ${changeClass(r.quote?.change_pct)}`}>{formatDayChange(r.quote?.change_pct)}</td>
                     <td className="px-2 py-2 text-right sm:px-3">{formatMoney(r.value)}</td>
                     <td className={`px-2 py-2 text-right sm:px-3 ${changeClass(r.profit)}`}>{formatMoney(r.profit, { signed: true })}</td>
                     <td className="px-2 py-2 text-right sm:px-3">

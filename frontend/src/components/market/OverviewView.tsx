@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { beyondDailyLimit } from '../../lib/limits'
 import { Link } from 'react-router-dom'
 import { usePolling } from '../../hooks/usePolling'
 import { useQuotes } from '../../hooks/useQuotes'
@@ -51,7 +52,7 @@ export function OverviewView() {
   )
 
   const movers = useMemo(() => {
-    const quotes = (snapshot?.quotes ?? []).filter((q) => q.change_pct !== null)
+    const quotes = (snapshot?.quotes ?? []).filter((q) => q.change_pct !== null && !beyondDailyLimit(q.change_pct))
     const by = (score: (q: MarketQuote) => number) => [...quotes].sort((a, b) => score(b) - score(a)).slice(0, 8)
     return {
       gainers: by((q) => q.change_pct ?? 0),

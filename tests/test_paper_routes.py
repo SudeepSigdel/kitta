@@ -69,7 +69,7 @@ def test_validation_and_ownership(client):
 
 def test_quote_fee_preview_and_leaderboard(client):
     quote = client.get("/api/paper/quote/NABIL").json()
-    assert quote["source"] == "eod" and quote["circuit_high"] == 550.0
+    assert quote["source"] == "eod" and quote["circuit_high"] == 575.0
     assert client.get("/api/paper/quote/NOPE").status_code == 404
 
     fees = client.post("/api/paper/fee-preview", json={"side": "buy", "price": 500, "qty": 100}).json()

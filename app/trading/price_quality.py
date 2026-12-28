@@ -9,7 +9,7 @@ Problems found in the scraped history, and the fix for each, in order:
    AND volume on a date and on its swapped date) plus rows on days NEPSE
    doesn't trade. Duplicates keep the copy that fits its neighbours; off-
    calendar rows move to their swapped date when they fit there, else drop.
-2. Single-row spikes: a move beyond the ±10% circuit that immediately
+2. Single-row spikes: a move beyond the daily circuit that immediately
    reverses is a bad print, not a trade.
 3. Bonus / right-share adjustments: a persistent gap beyond the circuit is a
    corporate action in unadjusted data, so earlier prices are back-adjusted.
@@ -19,9 +19,19 @@ import numpy as np
 import pandas as pd
 
 from app.trading.calendar import is_trading_weekday
+from app.trading.rules import CIRCUIT_LIMIT, OLD_CIRCUIT_LIMIT, WIDER_LIMIT_FROM
 
-CIRCUIT_GAP = 0.105  # a hair above NEPSE's ±10% daily limit
-_LOG_GAP = float(np.log1p(CIRCUIT_GAP))
+GAP_MARGIN = 0.005  # a hair above the daily limit, for rounding
+
+
+def circuit_gap(dates: pd.Series) -> pd.Series:
+    """The largest move that can be a real trade, on each date."""
+    wider = dates >= pd.Timestamp(WIDER_LIMIT_FROM)
+    return pd.Series(np.where(wider, CIRCUIT_LIMIT, OLD_CIRCUIT_LIMIT) + GAP_MARGIN, index=dates.index)
+
+
+def _log_gap(dates: pd.Series) -> pd.Series:
+    return np.log1p(circuit_gap(dates))
 PRICE_COLUMNS = ("Open", "High", "Low", "Close")
 
 
@@ -90,7 +100,8 @@ def repair_misdated_rows(frame: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
                 g = by_symbol.get(row["Symbol"])
                 before = g[g["Date"] < target]["Close"].tail(1) if g is not None else pd.Series(dtype=float)
                 after = g[g["Date"] > target]["Close"].head(1) if g is not None else pd.Series(dtype=float)
-                fits = all(abs(np.log(row["Close"] / p)) <= _LOG_GAP for p in list(before) + list(after) if p > 0)
+                limit = _log_gap(pd.Series([target])).iloc[0]
+                fits = all(abs(np.log(row["Close"] / p)) <= limit for p in list(before) + list(after) if p > 0)
                 if fits:
                     relocate[idx] = target
                     present.add((row["Symbol"], target))
@@ -115,11 +126,12 @@ def drop_price_spikes(frame: pd.DataFrame, max_passes: int = 3) -> tuple[pd.Data
         move_in = log_close - grouped.shift(1)
         move_out = grouped.shift(-1) - log_close
         round_trip = grouped.shift(-1) - grouped.shift(1)
+        limit = _log_gap(df["Date"])
         spike = (
-            (move_in.abs() > _LOG_GAP)
-            & (move_out.abs() > _LOG_GAP)
+            (move_in.abs() > limit)
+            & (move_out.abs() > limit)
             & (np.sign(move_in) != np.sign(move_out))
-            & (round_trip.abs() <= _LOG_GAP)
+            & (round_trip.abs() <= limit)
         )
         if not spike.any():
             break
@@ -128,7 +140,7 @@ def drop_price_spikes(frame: pd.DataFrame, max_passes: int = 3) -> tuple[pd.Data
     return df, removed
 
 
-def adjust_for_corporate_actions(frame: pd.DataFrame, gap: float = CIRCUIT_GAP) -> tuple[pd.DataFrame, int]:
+def adjust_for_corporate_actions(frame: pd.DataFrame, gap: float | None = None) -> tuple[pd.DataFrame, int]:
     """
     Back-adjust prices so impossible overnight gaps don't read as crashes or
     windfalls. Each gap's ratio rescales all earlier prices of that symbol
@@ -137,7 +149,7 @@ def adjust_for_corporate_actions(frame: pd.DataFrame, gap: float = CIRCUIT_GAP) 
     """
     df = frame.sort_values(["Symbol", "Date"]).copy()
     ratio = df["Close"] / df.groupby("Symbol")["Close"].shift(1)
-    is_gap = (ratio - 1).abs() > gap
+    is_gap = (ratio - 1).abs() > (circuit_gap(df["Date"]) if gap is None else gap)
     step = ratio.where(is_gap, 1.0).fillna(1.0)
     # factor for row i = product of gap ratios strictly after i (within the symbol)
     later = step.groupby(df["Symbol"]).transform(lambda s: s[::-1].cumprod()[::-1].shift(-1, fill_value=1.0))

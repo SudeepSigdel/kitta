@@ -1,3 +1,5 @@
+import { beyondDailyLimit } from './limits'
+
 /** Price alerts kept on this device and checked while Kitta is open. */
 export interface PriceAlert {
   symbol: string
@@ -15,8 +17,9 @@ export const reached = (alert: PriceAlert, price: number) =>
   alert.direction === 'above' ? price >= alert.price : price <= alert.price
 
 /** Marks alerts whose price has been reached. `fired` holds only the ones that are new. */
-export function checkAlerts(alerts: PriceAlert[], quotes: Array<{ symbol: string; price: number }>, now: number) {
-  const prices = new Map(quotes.map((q) => [q.symbol, q.price]))
+export function checkAlerts(alerts: PriceAlert[], quotes: Array<{ symbol: string; price: number; change_pct?: number | null }>, now: number) {
+  // An adjusted price has not "fallen" to anyone's target, so it is left out.
+  const prices = new Map(quotes.filter((q) => !beyondDailyLimit(q.change_pct)).map((q) => [q.symbol, q.price]))
   const fired: PriceAlert[] = []
   const next = alerts.map((alert) => {
     const price = prices.get(alert.symbol)

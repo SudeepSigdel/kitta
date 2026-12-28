@@ -109,7 +109,7 @@ def main() -> None:
                 "quality_report": quality,
                 "explanation": "Prices are cleaned before use (app/trading/price_quality.py): day/month-swapped "
                 "duplicate rows and off-calendar rows removed, single-day bad prints dropped, and moves beyond "
-                "NEPSE's ±10% circuit treated as bonus/right-share adjustments with earlier prices back-adjusted.",
+                "the daily circuit (10%, 15% from 20 April 2026) treated as bonus/right-share adjustments with earlier prices back-adjusted.",
             },
             "method": {
                 "fills": "Orders decided after a session's close fill at the next session's close.",

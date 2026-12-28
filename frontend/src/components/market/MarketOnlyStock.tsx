@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
+import { formatDayChange } from '../../lib/limits'
 import { useMemo } from 'react'
-import { formatDate, formatPercent, formatPrice } from '../../lib/format'
+import { formatDate, formatPrice } from '../../lib/format'
 import type { Bar, Company } from '../../lib/marketApi'
 import { changeClass, formatCompactMoney, formatCount } from '../../lib/marketFormat'
 import { CompanyPanel } from './CompanyPanel'
@@ -23,7 +24,7 @@ export function MarketOnlyStock({ company, bars }: { company: Company; bars: Bar
           <span className="text-2xl text-zinc-900 dark:text-zinc-50">{formatPrice(quote?.price ?? bars[bars.length - 1]?.c)}</span>
           {quote && (
             <span className={`text-sm font-medium ${changeClass(quote.change_pct)}`}>
-              {formatPercent(quote.change_pct, { signed: true, digits: 2 })}
+              {formatDayChange(quote.change_pct, 2)}
             </span>
           )}
         </div>

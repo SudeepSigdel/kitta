@@ -1,6 +1,7 @@
 import type { MarketQuote } from './marketApi'
 import type { OwnedShare } from './meroshare'
 import { DEFAULT_CGT, sellProceeds, type CgtRates } from './nepseMath'
+import { beyondDailyLimit } from './limits'
 
 const STORAGE_KEY = 'my-shares'
 
@@ -34,7 +35,7 @@ export function valueShares(shares: OwnedShare[], quotes: MarketQuote[], rates: 
       quote,
       cost: share.wacc * share.qty,
       value: quote ? quote.price * share.qty : null,
-      today: quote?.change != null ? quote.change * share.qty : null,
+      today: quote?.change != null && !beyondDailyLimit(quote.change_pct) ? quote.change * share.qty : null,
       profit: sale?.profit ?? null,
     }
   })
