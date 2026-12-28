@@ -33,8 +33,12 @@ def volatilities(full: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+# Kept with the code: a server's data/ folder is its own and would hide a file committed there.
+MODEL_DIR = Path(__file__).parent / "range_model"
+
+
 class RangeModel:
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path = MODEL_DIR):
         self.meta = json.loads((directory / "range_meta.json").read_text())
         self.model = XGBRegressor()
         self.model.load_model(directory / "range_model.json")

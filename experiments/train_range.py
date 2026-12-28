@@ -7,7 +7,7 @@ import pandas as pd
 from xgboost import XGBRegressor
 
 import honest_baseline as base
-from app.price_range import SIMPLE, volatilities
+from app.price_range import MODEL_DIR, SIMPLE, volatilities
 
 
 def main() -> None:
@@ -26,7 +26,7 @@ def main() -> None:
     size = np.exp(model.predict(data[inputs]))
     multipliers = (data["Fwd_ret_10d"] / size).quantile([0.1, 0.9]).tolist()
 
-    out = base.ROOT / "data" / "processed" / "models"
+    out = MODEL_DIR
     out.mkdir(parents=True, exist_ok=True)
     model.save_model(out / "range_model.json")
     (out / "range_meta.json").write_text(json.dumps(

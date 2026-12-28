@@ -15,10 +15,8 @@ logger = get_logger(__name__)
 
 @lru_cache(maxsize=1)
 def get_range_model() -> RangeModel | None:
-    from app.config import settings
-
     try:
-        return RangeModel(settings.model_dir)
+        return RangeModel()
     except Exception as e:  # a missing or unreadable model only hides the panel
         logger.error("Range model not loaded: %s", e)
         return None
