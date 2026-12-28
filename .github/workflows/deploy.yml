@@ -85,6 +85,6 @@ jobs:
 
           # Images are built on the VM, so it works on ARM as well as x86.
           ssh -i ~/.ssh/deploy_key "$SSH_USER@$SSH_HOST" \
-            "cd ~/Nepse-Signal-Desk && git pull --ff-only && \
-             docker compose -f docker-compose.oracle.yml up -d --build backend worker nepseapi && \
+            "cd ~/kitta && git pull --ff-only && \
+             docker compose -f docker-compose.oracle.yml up -d --build backend worker history nepseapi && \
              docker image prune -f"

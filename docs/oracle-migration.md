@@ -1,5 +1,10 @@
 # Moving production from the Azure VM to the Oracle VM
 
+**Current state (December 2026):** the API runs on Oracle and is published by a
+Cloudflare Tunnel (`--profile tunnel`, config in `TUNNEL_DIR`) as
+`kitta-api.sudeepsigdel.com.np`, with `fyp-api` kept as an alias. No inbound ports
+are open, so the Caddy steps below apply only to a VM without a tunnel.
+
 Do these in order. The new frontend calls endpoints the old Azure backend does
 not have, so **switch the backend before merging to `main`** (Cloudflare builds
 the frontend from `main`).
