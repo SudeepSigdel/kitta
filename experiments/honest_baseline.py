@@ -9,8 +9,11 @@ Judged on three things, not on pooled AUC alone:
   day_auc  ranking skill within a single day (pooled AUC also rewards guessing
            whether the whole market rose, which a stock picker cannot use)
   excess   mean 10-day return of the daily top tenth minus the average stock
-  net      what a holder of that top tenth, rebalanced every 10 days, earned over
-           the average stock after paying to trade
+  net      excess minus the cost of replacing the names that changed since the last
+           rebalance, averaged over all ten possible rebalance schedules
+
+Every figure is relative to the average stock on the same days. "After costs"
+does not mean money made: the average stock itself may have fallen.
 
 Years up to 2023 are for choosing; 2024 onwards is read once, to confirm.
 
@@ -58,22 +61,31 @@ def load() -> pd.DataFrame:
     df["Date"] = pd.to_datetime(df["Date"])
     df = df.sort_values(["Symbol", "Date"]).reset_index(drop=True)
 
-    # Drop rows whose outcome window contains an impossible daily move: that
-    # "return" is an accounting event, not something a holder gained or lost.
+    # A window containing an impossible daily move measures an accounting event,
+    # not something a holder gained or lost. "clean" screens days t+1..t+10 (bought
+    # at t); "clean_late" screens t+2..t+11 (bought at t+1).
     daily = df.groupby("Symbol")["Close"].pct_change()
     broken = (daily.abs() > CIRCUIT).astype(float)
-    ahead = broken.groupby(df["Symbol"]).transform(
-        lambda s: s[::-1].rolling(HORIZON, min_periods=1).max()[::-1].shift(-1)
-    )
-    df["clean_outcome"] = ahead.fillna(0) == 0
+    for column, first_day in (("clean_outcome", 1), ("clean_late", 2)):
+        ahead = broken.groupby(df["Symbol"]).transform(
+            lambda s: s[::-1].rolling(HORIZON, min_periods=1).max()[::-1].shift(-first_day)
+        )
+        df[column] = ahead.fillna(0) == 0
+
+    close = df.groupby("Symbol")["Close"]
+    # Signal after today's close, buy at tomorrow's: the first price anyone can get.
+    df["late"] = close.shift(-(HORIZON + 1)) / close.shift(-1) - 1
+    # A stock locked at the upper circuit has no sellers to buy from.
+    df["locked"] = close.shift(-1) / df["Close"] - 1 > 0.095
 
     df = df.dropna(subset=FEATURES + ["Fwd_ret_10d"])
     df = df[np.isfinite(df[FEATURES]).all(axis=1)]
-    day_mean = df.groupby("Date")["Fwd_ret_10d"].transform("mean")
+    # The day's average is taken over usable rows only, so adjustments cannot skew it.
+    day_mean = df["Fwd_ret_10d"].where(df["clean_outcome"]).groupby(df["Date"]).transform("mean")
     df["excess"] = df["Fwd_ret_10d"] - day_mean
     ranked = df.groupby("Date")[FEATURES].rank(pct=True)
     df[[f"{c}_rank" for c in FEATURES]] = ranked.to_numpy()
-    df["excess_rank"] = df.groupby("Date")["excess"].rank(pct=True)
+    df["excess_rank"] = df["excess"].where(df["clean_outcome"]).groupby(df["Date"]).rank(pct=True)
     return df
 
 
@@ -101,9 +113,9 @@ def out_of_sample_scores(df: pd.DataFrame) -> pd.DataFrame:
     out = []
     for year in range(FIRST_TEST_YEAR, df["Date"].dt.year.max() + 1):
         train_mask = (df["Date"] < pd.Timestamp(year - 1, 12, 1)) & df["clean_outcome"]
-        test_mask = (df["Date"].dt.year == year) & df["clean_outcome"]
+        test_mask = df["Date"].dt.year == year
         train, test = df[train_mask], df[test_mask]
-        scored = test[["Date", "Symbol", "Fwd_ret_10d", "excess"]].copy()
+        scored = test[["Date", "Symbol", "Fwd_ret_10d", "excess", "clean_outcome", "clean_late", "late", "locked"]].copy()
         for name, (column, sign) in RULES.items():
             scored[name] = sign * test[column]
         for name, (features, kind, factory) in models().items():
@@ -133,31 +145,38 @@ def evaluate(scored: pd.DataFrame, name: str) -> dict:
     daily_excess = top.groupby("Date")["excess"].mean()
 
     beat = (s["excess"] > 0).astype(int)
-    day_auc = [roc_auc_score(beat.loc[g.index], g[name]) for _, g in s.groupby("Date")
-               if beat.loc[g.index].nunique() == 2]
+    day_auc = pd.Series({date: roc_auc_score(beat.loc[g.index], g[name]) for date, g in s.groupby("Date")
+                         if beat.loc[g.index].nunique() == 2}).sort_index()
 
-    # Trade every HORIZON days and pay only for the names that actually change.
-    dates = np.sort(s["Date"].unique())[::HORIZON]
-    held: set = set()
-    net = []
-    for date in dates:
-        picks = set(top.loc[top["Date"] == date, "Symbol"])
-        if not picks:
-            continue
-        turnover = len(picks - held) / len(picks)
-        net.append(daily_excess.loc[date] - turnover * ROUND_TRIP_COST)
-        held = picks
+    # Each date is compared with the holdings HORIZON trading days before it, so the
+    # series covers every rebalance schedule at once.
+    picks = top.groupby("Date")["Symbol"].agg(set).sort_index()
+    previous = picks.shift(HORIZON)
+    turnover = pd.Series(
+        [1.0 if not isinstance(old, set) else len(new - old) / len(new) for new, old in zip(picks, previous)],
+        index=picks.index,
+    )
+    net = daily_excess - turnover * ROUND_TRIP_COST
+    schedules = [net.iloc[offset::HORIZON].mean() * 100 for offset in range(HORIZON)]
 
     low, high = block_interval(daily_excess)
+    auc_low, auc_high = block_interval(day_auc)
+    net_low, net_high = block_interval(net)
     years = daily_excess.groupby(daily_excess.index.year).mean()
     return {
         "name": name,
-        "day_auc": float(np.mean(day_auc)),
+        "day_auc": float(day_auc.mean()),
+        "auc_low": float(auc_low),
+        "auc_high": float(auc_high),
         "pooled_auc": float(roc_auc_score((s["Fwd_ret_10d"] > ROUND_TRIP_COST), s[name])),
         "excess_pct": float(daily_excess.mean() * 100),
         "excess_low": float(low * 100),
         "excess_high": float(high * 100),
-        "net_pct": float(np.mean(net) * 100),
+        "net_pct": float(net.mean() * 100),
+        "net_low": float(net_low * 100),
+        "net_high": float(net_high * 100),
+        "schedule_min": float(min(schedules)),
+        "schedule_max": float(max(schedules)),
         "years_positive": f"{int((years > 0).sum())}/{len(years)}",
     }
 
@@ -165,8 +184,9 @@ def evaluate(scored: pd.DataFrame, name: str) -> dict:
 def main() -> None:
     df = load()
     print(f"{len(df):,} rows, {df['Symbol'].nunique()} stocks, "
-          f"{(~df['clean_outcome']).mean():.1%} excluded for impossible moves")
+          f"{int((~df['clean_outcome']).sum()):,} excluded for impossible moves")
     scored = out_of_sample_scores(df)
+    scored = scored[scored["clean_outcome"]]
     names = list(RULES) + list(models())
 
     tables = []
@@ -181,29 +201,25 @@ def main() -> None:
 
 def stress() -> None:
     """Would the winner survive how a person actually trades?"""
-    df = load()
-    close = df.groupby("Symbol")["Close"]
-    scored = out_of_sample_scores(df)
-    extra = df[["Date", "Symbol"]].copy()
-    # Signal after today's close, buy at tomorrow's: the first price anyone can get.
-    extra["late"] = close.shift(-(HORIZON + 1)) / close.shift(-1) - 1
-    # A stock locked at the upper circuit has no sellers to buy from.
-    extra["locked"] = close.shift(-1) / df["Close"] - 1 > 0.095
-    scored = scored.merge(extra, on=["Date", "Symbol"], how="left")
-
-    late = scored.dropna(subset=["late"]).copy()
+    scored = out_of_sample_scores(load())
+    same_day = scored[scored["clean_outcome"]]
+    late = scored[scored["clean_late"]].dropna(subset=["late"]).copy()
     late["Fwd_ret_10d"] = late["late"]
     late["excess"] = late["late"] - late.groupby("Date")["late"].transform("mean")
+    # The average stays the whole market's; only what could be bought is narrowed.
     buyable = late[~late["locked"].astype(bool)].copy()
 
     names = ["rule: 10-day momentum", "current: random forest, up >1%", "XGBoost, beats the day"]
-    for title, table in (("same-day close", scored), ("next-day close", late),
+    results = []
+    for title, table in (("same-day close", same_day), ("next-day close", late),
                          ("next-day close, not locked at circuit", buyable)):
         for period, mask in (("2018-2023", table["Date"].dt.year <= SELECT_UNTIL),
                              ("2024-2026", table["Date"].dt.year > SELECT_UNTIL)):
             rows = pd.DataFrame([evaluate(table[mask], n) for n in names])
             print(f"\n{title}, {period}\n" + rows.drop(columns="pooled_auc").to_string(
                 index=False, float_format="{:.3f}".format))
+            results.append(rows.assign(fill=title, period=period))
+    pd.concat(results).to_csv(ROOT / "experiments" / "honest_baseline_stress.csv", index=False)
 
 
 if __name__ == "__main__":

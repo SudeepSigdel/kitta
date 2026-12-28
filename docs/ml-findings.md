@@ -1,6 +1,7 @@
 # Does the model beat a simple rule? (29 December 2026)
 
-Script: `python experiments/honest_baseline.py` and `... stress`.
+Script: `python experiments/honest_baseline.py` and `... stress`; numbers in the
+matching `.csv` files.
 100 stocks, 220,608 rows, 2012 to September 2026. One model per test year, trained
 only on earlier years with a 30-day gap. Choices read on 2018-2023, confirmed on
 2024-2026. Costs assumed: 1% per round trip. Capital gains tax is not included,
@@ -10,23 +11,36 @@ so real results would be worse than shown.
 
 No model is good enough to promise anyone money. Nothing was swapped in.
 
-| 2024-2026, top tenth of stocks each day | rank skill within a day (0.5 = none) | after costs, per 10 days |
-|---|---|---|
-| Served model (random forest), same-day price | 0.494 | -0.22% |
-| Best candidate (XGBoost "beats the day"), same-day price | 0.536 | +0.18% |
-| Best candidate, bought next day | 0.526 | +0.12% |
-| Best candidate, next day, locked-circuit stocks skipped | 0.525 | -0.29% |
+"After costs" below means **compared with the average stock on the same days**,
+not money made: the average stock can itself fall. Net figures average all ten
+possible rebalance schedules. Brackets are 95% intervals from resampling blocks
+of 30 days.
 
-- The served models' published AUC pools all days together, which credits them
-  for moves of the whole market. Within a single day they rank stocks no better
-  than chance in 2024-2026.
-- The candidate that ranks stocks against each other is a real, small improvement
-  in ranking (above the momentum and reversal rules in both periods), but the
-  money disappears under realistic buying.
+| 2024-2026 (top tenth of stocks each day) | rank skill within a day (0.5 = none) | after costs, per 10 days | across the 10 schedules |
+|---|---|---|---|
+| Random forest, as served | 0.494 (0.473 to 0.511) | -0.48% (-0.99 to +0.02) | -1.02 to -0.05 |
+| XGBoost, as served | 0.498 (0.483 to 0.513) | -0.55% (-0.99 to -0.10) | -0.89 to -0.06 |
+| XGBoost "beats the day" | 0.534 (0.510 to 0.554) | -0.43% (-0.82 to -0.13) | -0.94 to 0.00 |
+| Rule: 10-day momentum | 0.479 (0.457 to 0.498) | -1.42% (-2.10 to -0.65) | -1.87 to -1.02 |
+| XGBoost "beats the day", next-day fill, locked stocks skipped | 0.521 (0.501 to 0.538) | -0.49% (-0.88 to -0.19) | -1.00 to -0.13 |
+
+- The served model types rank stocks within a day no better than chance in
+  2024-2026. Their published AUC pools all days, which credits them for moves of
+  the whole market.
+- "Beats the day" ranks slightly better than chance in both periods, but loses
+  to the average stock once trading costs are paid. In 2018-2023 its net figure
+  was -0.10% (-0.48 to +0.36): not distinguishable from zero.
 - Both sentiment features are zero in every row. They do nothing.
-- The confidence intervals on the Model Trust page resampled single rows. Outcomes
-  overlap for 10 days and move together across stocks, so those intervals were far
-  too narrow.
+- The confidence intervals the training scripts compute resample single rows,
+  which is far too narrow for overlapping, same-day-correlated outcomes.
+
+### Correction
+
+The first version of this file reported +0.18% after costs for "beats the day".
+That came from a single rebalance schedule that happened to be the best of ten;
+the average is -0.43%. It was checked against the old loop and five random seeds
+(-0.41% to -0.47%). The same revision also takes each day's average from usable
+rows only and screens the right days for next-day fills (10 rows are affected).
 
 ## Limits of this test
 
