@@ -1,7 +1,8 @@
 # Releasing the `overnight` branch
 
-Nothing here has been run. `main` is at `32782b4323c7cdde573e02acfdecbcf22a36eeb`;
-keep that for rolling back.
+Nothing here has been run. When this was written, `main` was at
+`32782b4b323c7cdde573e02acfdecbcf22a36eeb`. The server may be on a different
+commit: record its own in step 2 and roll back to that.
 
 ## What changes
 
@@ -25,12 +26,28 @@ keep that for rolling back.
 1. **Merge `overnight` into `main` and push.** This publishes the website
    (Cloudflare Pages). It does **not** update the server: the deploy step in
    `deploy.yml` skips because the Oracle secrets are not set. The new website works
-   with the old server; the range panel stays hidden until step 3.
-2. **On the Oracle VM, back up the data:**
-   `cp -a /srv/nepse/data/processed ~/processed-before-release`
-3. **Update the server:**
-   `cd ~/kitta && git fetch --depth 1 origin main && git reset --hard origin/main && docker compose -f docker-compose.oracle.yml up -d --build backend worker history nepseapi`
-4. **After the 18:00 update**, the data has been re-cleaned with the correct limit
+   with the old server; the range panel stays hidden until step 4.
+2. **On the Oracle VM, record where it stands.** `cd ~/kitta`, then:
+   - `git status`: if it lists changed files, stop. `git reset --hard` in step 3
+     would erase them. Save them first (`git diff > ~/server-local-changes.patch`).
+   - `git rev-parse HEAD`: write this down. It is what you roll back to.
+   - `grep STATE_DIR .env`: the data folder. No line means `/srv/nepse`, which the
+     commands below assume.
+3. **Back up.**
+   ```bash
+   mkdir -p ~/before-release
+   cp -a /srv/nepse/data /srv/nepse/outputs .env ~/before-release/
+   # Accounts, holdings, watchlists and paper trading live in the database named in .env
+   url=$(grep '^DATABASE_URL=' .env | cut -d= -f2- | tr -d "\"'" | sed 's/^postgresql+[a-z0-9]*:/postgresql:/')
+   docker run --rm postgres:17 pg_dump "$url" > ~/before-release/database.sql
+   ls -lh ~/before-release/database.sql   # an empty file means the dump failed
+   ```
+   `before-release/.env` holds secrets; keep it on the server. The price-history
+   database (TimescaleDB) is not backed up: this release does not change how it is
+   written, and it can be reloaded from source.
+4. **Update the server:**
+   `git fetch --depth 1 origin main && git reset --hard origin/main && docker compose -f docker-compose.oracle.yml up -d --build backend worker history nepseapi`
+5. **After the 18:00 update**, the data has been re-cleaned with the correct limit
    and the models retrained. Check `docker compose -f docker-compose.oracle.yml logs worker`
    for "pipeline finished with exit code 0".
 
@@ -47,11 +64,18 @@ keep that for rolling back.
 
 - **Website:** in Cloudflare Pages, roll back to the previous deployment; or
   `git revert` the merge and push.
-- **Server:** on the VM,
-  `cd ~/kitta && git fetch --depth 1 origin 32782b4323c7cdde573e02acfdecbcf22a36eeb && git reset --hard FETCH_HEAD`,
-  then the same `docker compose ... up -d --build` command.
-- **Data:** stop the worker, copy `~/processed-before-release` back over
-  `/srv/nepse/data/processed`, start it. Otherwise the next run overwrites it anyway.
+- **Server:** on the VM, with the commit you wrote down in step 2:
+  `cd ~/kitta && git reset --hard <that commit> && docker compose -f docker-compose.oracle.yml up -d --build backend worker history nepseapi`
+  No database or dependency changes are in this release, so none need undoing.
+- **Data:** `docker compose -f docker-compose.oracle.yml stop worker`, copy
+  `~/before-release/data/processed` back over `/srv/nepse/data/processed`, then
+  `... start worker`. The next nightly run rebuilds it anyway.
+- **Database:** restore `database.sql` only if accounts or trades were damaged; it
+  discards everything done since the backup.
+- **Mixed versions are fine both ways.** The new website works with the old server
+  (no range panel). The old website was run locally against the new server, signed
+  out and in: pages loaded without failed requests. Its trade screen still says
+  "±10%" above a band that is now 15%.
 
 ## Open questions
 
