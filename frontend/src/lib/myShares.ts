@@ -41,5 +41,6 @@ export function valueShares(shares: OwnedShare[], quotes: MarketQuote[], rates: 
   })
   const priced = rows.filter((r) => r.value !== null)
   const sum = (key: 'cost' | 'value' | 'today' | 'profit') => priced.reduce((n, r) => n + (r[key] ?? 0), 0)
-  return { rows, totals: { cost: sum('cost'), value: sum('value'), today: sum('today'), profit: sum('profit') } }
+  // With no price for anything, a total of zero would be a lie; callers show a dash.
+  return { rows, priced: priced.length, totals: { cost: sum('cost'), value: sum('value'), today: sum('today'), profit: sum('profit') } }
 }

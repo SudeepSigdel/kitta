@@ -63,7 +63,8 @@ export function MySharesPage() {
   }
 
   const [rates, setRates] = useCgtRates()
-  const { rows, totals } = valueShares(shares, snapshot?.quotes ?? [], rates)
+  const { rows, totals, priced: pricedCount } = valueShares(shares, snapshot?.quotes ?? [], rates)
+  const money = (value: number, signed = false) => (pricedCount ? formatMoney(value, { signed }) : '—')
   const priced = rows.filter((r) => r.value !== null)
 
   const bySector = new Map<string, number>()
@@ -111,12 +112,12 @@ export function MySharesPage() {
         <>
           <Panel caption={undefined}>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <Stat label="Worth today" value={formatMoney(totals.value)} note={snapshot ? `Prices of ${formatDate(snapshot.session_date)}` : 'Loading prices'} />
-              <Stat label="Invested" value={formatMoney(totals.cost)} />
-              <Stat label="Today" value={formatMoney(totals.today, { signed: true })} valueClass={changeClass(totals.today)} />
+              <Stat label="Worth today" value={money(totals.value)} note={snapshot ? `Prices of ${formatDate(snapshot.session_date)}` : 'Loading prices'} />
+              <Stat label="Invested" value={money(totals.cost)} />
+              <Stat label="Today" value={money(totals.today, true)} valueClass={changeClass(totals.today)} />
               <Stat
                 label="Profit if sold now"
-                value={formatMoney(totals.profit, { signed: true })}
+                value={money(totals.profit, true)}
                 valueClass={changeClass(totals.profit)}
                 note={`After fees and ${rates.short * 100}% short-term tax (rate unconfirmed)`}
               />

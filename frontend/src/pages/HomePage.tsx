@@ -90,7 +90,11 @@ export function HomePage() {
         </section>
 
         <Panel title="Yours" action={<Link to="/my-shares" className={linkClass}>{shares.length ? 'See all' : 'Add shares'}</Link>}>
-          {shares.length ? (
+          {shares.length && !mine.priced ? (
+            <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
+              Waiting for prices before showing what your {shares.length === 1 ? 'share is' : 'shares are'} worth.
+            </p>
+          ) : shares.length ? (
             <>
               <p className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">{formatMoney(mine.totals.value)}</p>
               <p className={`text-sm font-bold ${changeClass(mine.totals.today)}`}>{formatMoney(mine.totals.today, { signed: true })} today</p>
