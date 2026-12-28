@@ -179,10 +179,10 @@ function ThresholdTable({ rows }: { rows: ThresholdRow[] }) {
 
 // From experiments/honest_baseline.py, run on data to 29 September 2026.
 const TESTS = [
-  { name: 'Random forest (used here)', skill: '0.49 (0.47 to 0.51)', net: '-0.48% (-0.99 to +0.02)' },
-  { name: 'XGBoost (used here)', skill: '0.50 (0.48 to 0.51)', net: '-0.55% (-0.99 to -0.10)' },
-  { name: 'Newer ranking model', skill: '0.53 (0.51 to 0.55)', net: '-0.43% (-0.82 to -0.13)' },
-  { name: 'Buy what rose over 10 days', skill: '0.48 (0.46 to 0.50)', net: '-1.42% (-2.10 to -0.65)' },
+  { name: 'Random forest (used here)', skill: '0.49 (0.47 to 0.51)', net: '-0.62% (-1.13 to -0.11)' },
+  { name: 'XGBoost (used here)', skill: '0.50 (0.48 to 0.51)', net: '-0.54% (-0.92 to -0.11)' },
+  { name: 'Newer ranking model', skill: '0.54 (0.51 to 0.56)', net: '-0.44% (-0.85 to -0.11)' },
+  { name: 'Buy what rose over 10 days', skill: '0.48 (0.46 to 0.50)', net: '-1.46% (-2.16 to -0.69)' },
 ]
 
 export function TrustPage() {

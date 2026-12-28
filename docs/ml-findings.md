@@ -64,3 +64,23 @@ Plan: `horizon-test-plan.md`. Script: `experiments/horizon_test.py`. **Both fail
 
 Longer holding did not rescue the idea. No further model variants are planned on
 this data; the next honest evidence would be paper trading forward.
+
+## Rerun after the daily-limit fix (29 December 2026)
+
+The price cleaner had assumed a 10% daily limit for all dates, so real moves of
+10-15% since 20 April 2026 were "adjusted" away (58 of them). Rebuilt from raw
+prices in a scratch copy and reran both tests. **The figures below replace the
+2024-2026 numbers above; no conclusion changed.** CSVs in `experiments/` are from
+this run. The stress test was not rerun.
+
+| 2024-2026, 10 days | rank skill | after costs per 10 days |
+|---|---|---|
+| Random forest (served) | 0.49 (0.47 to 0.51) | -0.62% (-1.13 to -0.11) |
+| XGBoost (served) | 0.50 (0.48 to 0.51) | -0.54% (-0.92 to -0.11) |
+| XGBoost, beats the day | 0.54 (0.51 to 0.56) | -0.44% (-0.85 to -0.11) |
+| 10-day momentum rule | 0.48 (0.46 to 0.50) | -1.46% (-2.16 to -0.69) |
+
+20 days: -0.64% (-1.47 to +0.12), fail. 60 days: -1.69% (-3.17 to -0.30), fail.
+
+The processed data committed in the repo, and the models trained on it, were
+**not** regenerated: the pipeline has to be rerun from raw prices for that.
