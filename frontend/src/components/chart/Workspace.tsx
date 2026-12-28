@@ -155,6 +155,9 @@ export const Workspace = forwardRef<WorkspaceHandle, Props>(function Workspace(
       },
       overlay: { line: { color: '#ff5a1f' } },
     })
+    // On a narrow screen the readout would cover the candles: show it only while touching.
+    const showRule = window.innerWidth < 640 ? 'follow_cross' : 'always'
+    instance.setStyles({ candle: { tooltip: { showRule } }, indicator: { tooltip: { showRule } } })
     instance.overrideYAxis({ paneId: 'candle_pane', name: settings.logScale ? 'logarithm' : 'normal' })
   }, [dark, settings.type, settings.logScale, seriesKey])
 
