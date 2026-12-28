@@ -24,8 +24,9 @@ export function CompanyPanel({ company }: { company: Company }) {
         <Stat label="P/E" value={fixed(pe, 1)} />
         <Stat label="Book value" value={fixed(f.book_value)} />
         <Stat label="P/BV" value={fixed(pbv)} />
-        <Stat label="Dividend" value={f.dividend_pct === null ? '—' : `${fixed(f.dividend_pct)}%`} note={f.dividend_period ?? undefined} />
-        <Stat label="1-year yield" value={f.year_yield_pct === null ? '—' : `${fixed(f.year_yield_pct)}%`} />
+        <Stat label="Cash dividend" value={f.dividend_pct === null ? '—' : `${fixed(f.dividend_pct)}%`} note={f.dividend_period ?? undefined} />
+        <Stat label="Bonus shares" value={f.bonus_pct == null ? '—' : `${fixed(f.bonus_pct)}%`} note={f.bonus_period ?? undefined} />
+        <Stat label="1-year price change" value={f.year_yield_pct === null ? '—' : `${fixed(f.year_yield_pct)}%`} />
         <Stat label="120 / 180-day avg" value={`${formatPrice(f.avg_120d)} / ${formatPrice(f.avg_180d)}`} />
       </div>
 
@@ -44,7 +45,7 @@ export function CompanyPanel({ company }: { company: Company }) {
 
       {!!f.dividends?.length && (
         <details className="mt-4 text-xs text-zinc-500 dark:text-zinc-400">
-          <summary className="cursor-pointer font-medium">Dividend and bonus history</summary>
+          <summary className="cursor-pointer font-medium">Cash dividend history</summary>
           <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-4">
             {f.dividends.map((d, i) => (
               <li key={i} className="flex justify-between gap-2">

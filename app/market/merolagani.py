@@ -200,6 +200,12 @@ def parse_company(page: str) -> dict:
     if band:
         high, low = _num(band.group(1)), _num(band.group(2))
 
+    # The bonus row sits after the dividend history's own table, outside `section`.
+    bonus = re.search(r">\s*% Bonus\s*(?:</a>)?\s*</th>\s*<td[^>]*>(.*?)</td>", page, re.S)
+    bonus_text = _text(bonus.group(1)) if bonus else ""
+    bonus_pct = re.match(r"([\d.]+)", bonus_text)
+    bonus_year = re.search(r"\(FY:\s*([^)]*)\)", bonus_text)
+
     if not fields.get("Sector"):
         raise ValueError("company page is missing its sector")
 
@@ -222,7 +228,9 @@ def parse_company(page: str) -> dict:
         "pbv": value("PBV"),
         "dividend_pct": value("% Dividend"),
         "dividend_period": period("% Dividend"),
-        "dividends": dividends[:30],
+        "dividends": dividends[:30],  # cash dividends only
+        "bonus_pct": _num(bonus_pct.group(1)) if bonus_pct else None,
+        "bonus_period": bonus_year.group(1).strip() if bonus_year else None,
     }
 
 

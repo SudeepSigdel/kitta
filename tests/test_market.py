@@ -290,3 +290,13 @@ def test_rate_limits_follow_the_visitor_behind_a_proxy(monkeypatch):
     assert rate_limit.client_address(request) == "172.20.0.5"
     monkeypatch.setattr(rate_limit.settings, "client_ip_header", "CF-Connecting-IP")
     assert rate_limit.client_address(request) == "203.0.113.9"
+
+
+def test_latest_bonus_is_read_from_outside_the_dividend_table():
+    page = COMPANY_PAGE + (
+        '<tr><th><a href="#bonus-panel">% Bonus </a></th>'
+        '<td> 5.00 <span> (FY:082-083)</span> </td></tr>'
+    )
+    parsed = merolagani.parse_company(page)
+    assert (parsed["bonus_pct"], parsed["bonus_period"]) == (5.0, "082-083")
+    assert merolagani.parse_company(COMPANY_PAGE)["bonus_pct"] is None

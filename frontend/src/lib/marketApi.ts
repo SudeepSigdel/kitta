@@ -54,6 +54,8 @@ export interface Fundamentals {
   avg_120d: number | null
   avg_180d: number | null
   year_yield_pct: number | null
+  bonus_pct?: number | null
+  bonus_period?: string | null
   eps: number | null
   eps_period: string | null
   pe: number | null

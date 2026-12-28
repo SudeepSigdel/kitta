@@ -11,5 +11,7 @@ export const GLOSSARY: Record<string, string> = {
   'Market cap': 'The price of all the company’s shares together. 1 arba is 100 crore rupees.',
   Turnover: 'Rupees traded in the session. 1 arba is 100 crore rupees.',
   'Volume ×': 'Shares traded today compared with this stock’s own recent average. 2 means twice the usual.',
-  'Dividend': 'What the company last gave shareholders, as a percentage of the Rs 100 face value, not of the price.',
+  Dividend: 'The cash the company last gave per share, as a percentage of the Rs 100 face value, not of the price. 10% is Rs 10 a share, before tax.',
+  'Cash dividend': 'The cash the company last gave per share, as a percentage of the Rs 100 face value, not of the price. 10% is Rs 10 a share, before tax.',
+  'Bonus shares': 'Free shares given to holders, as a percentage of the shares they had. 5% is 5 new shares for every 100.',
 }
