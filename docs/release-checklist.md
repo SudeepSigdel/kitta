@@ -11,6 +11,10 @@ commit: record its own in step 2 and roll back to that.
 - **Stock page:** price, change, date and chart first; model closed at the end.
 - **New:** price alerts (while the app is open), typical 10-day range, stale-price
   notice, choosable capital gains rate, explanations of market words.
+- **My shares:** record dividends, bonus and rights; download and restore a backup.
+- **Speed:** price shown first; last figures kept on the device and marked with their date.
+- **Range log:** the nightly job records each range and scores it ten sessions later
+  (`/srv/nepse/data/history/range_scores.csv`).
 - **Model wording:** experiment, no percentages or buy/sell advice; corrected test table.
 - **Fixes:** contrast, keyboard, headings, not-found page, "Unrated" on stock pages.
 
@@ -59,6 +63,9 @@ commit: record its own in step 2 and roll back to that.
 - During market hours: prices move; no out-of-date banner; `/trade` shows a 15% band.
 - On a real phone: set a price alert and allow notifications; swipe past the home chart.
 - Sign in with Google.
+- In My shares: download a backup, change something, restore it.
+- Open the site twice on a phone: the second visit should be quicker (asset files are kept).
+- After the first nightly run: the worker log says `range forecasts logged: ...`.
 
 ## Rolling back
 
@@ -86,6 +93,10 @@ commit: record its own in step 2 and roll back to that.
 
 ## Known limits
 
+- Dividend tracking has no book-close dates and only the latest bonus, so the holder
+  confirms each entry. Bonus and right share costs are estimates.
+- On a simulated slow connection (400 ms, 400 kbit/s) the first price took about
+  3.1 to 3.2 s; the 90 KB app download is what remains.
 - A price adjustment where the exchange resets the base price and the move stays
   within 15% cannot be told apart from trading.
 - The range model was tested once on 2024-2026; watch how often prices fall inside

@@ -16,7 +16,8 @@ def pinball(actual, predicted, level):
     return np.maximum(level * error, (level - 1) * error)
 
 
-def main() -> None:
+def score() -> pd.DataFrame:
+    """Every out-of-sample forecast, one row per stock and day, with each method's result."""
     df = base.load()
     full = pd.read_parquet(base.ROOT / "data" / "processed" / "all_stocks_features.parquet",
                            columns=["Date", "Symbol", "Close"])
@@ -44,8 +45,11 @@ def main() -> None:
             test[f"inside:{name}"] = (actual >= low) & (actual <= high)
             test[f"width:{name}"] = high - low
         scored.append(test)
-    scored = pd.concat(scored, ignore_index=True)
+    return pd.concat(scored, ignore_index=True)
 
+
+def main() -> None:
+    scored = score()
     year = scored["Date"].dt.year
     periods = {"2018-2023": year <= base.SELECT_UNTIL, "2024-2026": year > base.SELECT_UNTIL}
     daily = {p: scored[m].groupby("Date")[[f"loss:{n}" for n in SIMPLE + [MODEL]]].mean() for p, m in periods.items()}

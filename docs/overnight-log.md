@@ -48,3 +48,22 @@
   each): home shows a price after about 5 to 6.5 s, a stock page after about 7 s.
   Not improved in any measurable way.
 - `docs/release-checklist.md` written; nothing in it has been run.
+
+## Fourth batch
+
+- Checklist: rollback commit was mistyped; now copied from git, records the server's
+  own commit, backs up the database. Old website run against the new server: works.
+- Speed, five alternating cold runs each, simulated 400 ms and 400 kbit/s: home
+  6.0 s to 3.2 s, stock page 4.8 s to 3.05 s (medians, time to first price). Part of
+  the old figure was my own regression (the chart library in the first download).
+  Asset caching added for return visits; not measurable locally.
+- Bonus shares were never read from the company page; now the latest one is.
+  "1-year yield" is a price change and says so.
+- My shares: dividend, bonus and rights entries; backup and restore. A holding
+  changes only after the holder confirms a before and after.
+- Holdings no longer read "Rs 0.00" while prices are missing.
+- Range forecasts are logged nightly and scored when due.
+
+Checks still owed (held for a shared-machine memory window): restore from a good
+backup file in a browser; the zero-total fix on screen; a fresh build; the full
+accessibility pass; `experiments/range_coverage.py` (retrains the model).
