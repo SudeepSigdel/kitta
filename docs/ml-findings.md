@@ -52,3 +52,15 @@ them, so treat it as a check and not as a clean holdout.
 
 Longer horizons (20 to 60 days) to shrink the cost drag, fundamentals as
 features, and dropping the confidence percentages in favour of a plain ranking.
+
+## 20 and 60 days (pre-specified, run once)
+
+Plan: `horizon-test-plan.md`. Script: `experiments/horizon_test.py`. **Both failed.**
+
+| XGBoost "beats the day", 2024-2026 | rank skill | after costs, per holding period |
+|---|---|---|
+| 20 days | 0.517 (0.492 to 0.535) | -0.66% (-1.45 to +0.08) |
+| 60 days | 0.496 (0.467 to 0.524) | -1.65% (-2.97 to -0.33) |
+
+Longer holding did not rescue the idea. No further model variants are planned on
+this data; the next honest evidence would be paper trading forward.
