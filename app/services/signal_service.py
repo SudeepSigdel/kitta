@@ -305,66 +305,23 @@ class SignalService:
         }
 
     def get_verdict(self, buy_confidence: float, sell_confidence: Optional[float] = None) -> Tuple[str, str, str]:
-        """Get verdict (text), color, and description based on buy and sell confidences.
+        """Verdict code, color and a description that reports the score without advising.
 
-        5-level signal system:
-        - buy_conf >= 0.65: BUY (green) — Strong buy opportunity
-        - buy_conf >= 0.55: MODERATE (orange) — Some buy potential
-        - sell_conf >= 0.65: SELL (red) — High downside risk
-        - sell_conf >= 0.55: WEAK_SELL (yellow) — Some downside risk
-        - else: HOLD (gray) — No clear signal
-
-        Important: Model outputs probabilities.
-        - BUY confidence: P(stock goes up >1% in 10 days)
-        - SELL confidence: P(stock drops >1% in 10 days)
+        BUY / SELL mean the model leans strongly up / down, MODERATE / WEAK_SELL lean
+        slightly, HOLD / AVOID do not lean. The scores have not beaten chance out of
+        sample (docs/ml-findings.md), so the text never tells anyone what to do.
         """
-        if buy_confidence >= THRESHOLD_HIGH:
-            verdict = "Strong buy signal"
-            color = "green"
-            description = ("Stock shows strong upward momentum 📈. More buyers than sellers. "
-                          "Our AI thinks this stock will likely go up in the next 10 days. "
-                          "This is a good time to consider buying. "
-                          "Remember: Check company news first and set a stop-loss 5-10% below to limit losses.")
-
-        elif buy_confidence >= THRESHOLD_MEDIUM:
-            verdict = "Moderate buy signal"
-            color = "orange"
-            description = ("Stock shows some bullish signs 📊, but not strong enough for a confident buy. "
-                          "Wait for a better entry price (a 5% dip) or more confirmation signals. "
-                          "If you buy now, use a smaller position size.")
-
-        elif sell_confidence and sell_confidence >= THRESHOLD_HIGH:
-            verdict = "Sell signal"
-            color = "red"
-            description = ("Stock shows bearish signals 📉 with HIGH downside risk. More sellers than buyers. "
-                          "Our AI predicts this stock will likely drop >1% in the next 10 days. "
-                          "This is NOT a good time to buy. "
-                          "If you already own it, consider selling into strength (during rallies). "
-                          "Otherwise, stay away and look for better opportunities.")
-
-        elif sell_confidence and sell_confidence >= THRESHOLD_MEDIUM:
-            verdict = "Weak sell signal"
-            color = "yellow"
-            description = ("Stock shows some bearish signs ⚠️ with SOME downside risk. "
-                          "Our AI predicts a modest chance (>55%) the stock will drop in the next 10 days. "
-                          "Risky to buy now. If you own it, consider taking some profits. "
-                          "Better to wait for more bullish confirmation.")
-
-        elif buy_confidence >= THRESHOLD_LOW:
-            verdict = "Weak signal"
-            color = "gray"
-            description = ("We can't see a clear reason to buy this stock right now ⚪. "
-                          "This stock is in a holding pattern with no strong momentum either direction. "
-                          "Better opportunities might appear later. "
-                          "If you already own it, hold or consider taking some profits.")
-
-        else:
-            verdict = "Avoid for now"
-            color = "red"
-            description = ("Stock shows neutral to bearish signals. "
-                          "Neither a strong buy nor a strong sell opportunity. "
-                          "Better to wait for clearer signals or look elsewhere.")
-
+        verdict = self.verdict_code(buy_confidence, sell_confidence)
+        color, lean = {
+            "BUY": ("green", "leans up"),
+            "MODERATE": ("orange", "leans slightly up"),
+            "SELL": ("red", "leans down"),
+            "WEAK_SELL": ("yellow", "leans slightly down"),
+            "HOLD": ("gray", "does not lean either way"),
+            "AVOID": ("gray", "does not lean either way"),
+        }[verdict]
+        description = (f"The experimental model {lean} for the next 10 trading days. "
+                       "In testing it did not reliably beat chance, so this is not a reason to trade.")
         return verdict, color, description
 
     def get_signal(self, symbol: str, family: Optional[str] = None) -> Optional[Dict]:

@@ -112,17 +112,17 @@ export function StockTable({
             <SortableHeader label="Close" sortKey="close" active={sortKey === 'close'} direction={direction} onSort={handleSort} />
             <th className="px-3 py-2 text-left font-medium">
               <span className="inline-flex items-center gap-1">
-                Buy confidence
-                <Tooltip label="Model-estimated probability the stock rises more than 1% over the next 10 trading days." />
+                Up score
+                <Tooltip label="How strongly the model leans up over 10 trading days. Not a chance of success." />
               </span>
             </th>
             <th className="px-3 py-2 text-left font-medium">
               <span className="inline-flex items-center gap-1">
-                Sell confidence
-                <Tooltip label="Model-estimated probability the stock falls more than 1% over the next 10 trading days." />
+                Down score
+                <Tooltip label="How strongly the model leans down over 10 trading days. Not a chance of success." />
               </span>
             </th>
-            <th className="px-3 py-2 text-left font-medium">Verdict</th>
+            <th className="px-3 py-2 text-left font-medium">Model lean</th>
             <th className="px-3 py-2 text-left font-medium">Trend</th>
             <SortableHeader
               label="RSI"

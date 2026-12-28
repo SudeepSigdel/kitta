@@ -38,9 +38,9 @@ export function DashboardPage() {
     <div className="mx-auto max-w-[1400px] space-y-5 p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Signals</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Model experiment</h1>
           <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-            The model's reading of each liquid share. Treat it as one input, not a decision.
+            What the model makes of each liquid share. It is here to be watched, not followed.
           </p>
         </div>
         <Segmented

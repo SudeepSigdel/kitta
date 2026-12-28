@@ -1,19 +1,15 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ChangePill, pillTone } from '../components/market/ChangePill'
-import { ModelCaveat } from '../components/market/ModelCaveat'
 import { LazyChart } from '../components/chart/LazyChart'
 import { Panel } from '../components/market/Panel'
 import { SectorHeatmap } from '../components/market/SectorHeatmap'
-import { StaleSignals } from '../components/market/StaleSignals'
-import { useStocksContext } from '../context/StocksContext'
 import { usePolling } from '../hooks/usePolling'
 import { useQuotes } from '../hooks/useQuotes'
-import { formatConfidence, formatDate, formatMoney, formatPercent, formatPrice } from '../lib/format'
+import { formatDate, formatMoney, formatPercent, formatPrice } from '../lib/format'
 import { fetchOverview, type MarketQuote } from '../lib/marketApi'
 import { changeClass, formatCompactMoney, formatCount } from '../lib/marketFormat'
 import { loadShares, valueShares } from '../lib/myShares'
-import { verdictGroup } from '../lib/verdict'
 
 const linkClass = 'text-sm font-bold text-blue-700 hover:underline dark:text-blue-400'
 
@@ -47,7 +43,6 @@ function Movers({ title, rows }: { title: string; rows: MarketQuote[] }): ReactN
 export function HomePage() {
   const snapshot = useQuotes()
   const { data: overview } = usePolling(fetchOverview, [], 60_000)
-  const { stocks } = useStocksContext()
   const [shares] = useState(loadShares)
 
   const quotes = snapshot?.quotes ?? []
@@ -58,7 +53,6 @@ export function HomePage() {
   const moved = quotes.filter((q) => q.change_pct !== null).sort((a, b) => (b.change_pct as number) - (a.change_pct as number))
   const up = moved.filter((q) => (q.change_pct as number) > 0).length
   const down = moved.filter((q) => (q.change_pct as number) < 0).length
-  const ideas = stocks.filter((s) => verdictGroup(s.verdict) === 'buy').slice(0, 4)
 
   return (
     <div className="mx-auto max-w-[1200px] space-y-10 p-4 sm:p-6">
@@ -112,27 +106,10 @@ export function HomePage() {
 
       <SectorHeatmap quotes={quotes} />
 
-      <Panel title="Model picks" action={<Link to="/signals" className={linkClass}>All signals</Link>}>
-        <StaleSignals signalDate={stocks[0]?.date} />
-        <ModelCaveat />
-        {ideas.length ? (
-          <ul className="grid gap-x-10 md:grid-cols-2">
-            {ideas.map((s) => (
-              <li key={s.symbol} className="border-b border-zinc-100 dark:border-zinc-800">
-                <Link to={`/stocks/${s.symbol}`} className="flex items-center justify-between py-2.5">
-                  <span className="font-bold text-zinc-900 dark:text-white">{s.symbol}</span>
-                  <span className="text-sm text-zinc-500 dark:text-zinc-400">model score {formatConfidence(s.confidence)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">No share clears the buy threshold today.</p>
-        )}
-        <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
-          These signals are only a little better than chance. <Link to="/trust" className="underline underline-offset-2">See how they have done</Link>.
-        </p>
-      </Panel>
+      <p className="border-t border-zinc-100 pt-4 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+        Kitta also runs an experimental prediction model. It has not reliably beaten chance.{' '}
+        <Link to="/signals" className="font-bold text-blue-700 underline dark:text-blue-400">Look at the experiment</Link>
+      </p>
     </div>
   )
 }

@@ -26,7 +26,7 @@ export function WatchlistPage() {
       <div>
         <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Watchlist</h1>
         <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-          Symbols you're personally tracking, with today's verdict and confidence movement.
+          Symbols you're personally tracking, with what the experimental model makes of them today.
         </p>
       </div>
 
@@ -45,8 +45,8 @@ export function WatchlistPage() {
               <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
                 <th className="px-3 py-2 text-left font-medium">Symbol</th>
                 <th className="px-3 py-2 text-right font-medium">Close</th>
-                <th className="px-3 py-2 text-left font-medium">Buy confidence</th>
-                <th className="px-3 py-2 text-left font-medium">Verdict</th>
+                <th className="px-3 py-2 text-left font-medium">Up score</th>
+                <th className="px-3 py-2 text-left font-medium">Model lean</th>
                 <th className="px-3 py-2 text-left font-medium">Change today</th>
                 <th className="px-3 py-2 text-left font-medium">Alert</th>
                 <th className="px-3 py-2 text-right font-medium">
@@ -82,7 +82,7 @@ export function WatchlistPage() {
                       {isRisk ? (
                         <span className="text-rose-600 dark:text-rose-400">Downside risk elevated</span>
                       ) : isWeakening ? (
-                        <span className="text-amber-700 dark:text-amber-400">Confidence weakening</span>
+                        <span className="text-amber-700 dark:text-amber-400">Score falling</span>
                       ) : (
                         <span className="text-zinc-300 dark:text-zinc-600">—</span>
                       )}

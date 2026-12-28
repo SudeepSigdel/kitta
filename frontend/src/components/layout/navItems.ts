@@ -20,7 +20,6 @@ export const PRIMARY: NavItem[] = [
   { to: '/chart/NEPSE', label: 'Charts', icon: CandlestickChart },
   { to: '/my-shares', label: 'My shares', short: 'Mine', icon: PieChart },
   { to: '/screener', label: 'Screener', icon: SlidersHorizontal },
-  { to: '/signals', label: 'Signals', icon: Sparkles },
 ]
 
 export const MORE: NavItem[] = [
@@ -30,5 +29,6 @@ export const MORE: NavItem[] = [
   { to: '/paper', label: 'Paper trading', icon: Wallet },
   { to: '/portfolio', label: 'Exit tracker', icon: Briefcase },
   { to: '/agents', label: 'Trading bots', icon: Bot },
-  { to: '/trust', label: 'How good are the signals?', icon: ShieldCheck },
+  { to: '/signals', label: 'Model experiment', icon: Sparkles },
+  { to: '/trust', label: 'How good is the model?', icon: ShieldCheck },
 ]

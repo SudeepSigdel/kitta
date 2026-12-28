@@ -10,15 +10,14 @@ export function SignalSummaryPanel({ signal }: { signal: SignalDetail }) {
   return (
     <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <ConfidenceMeter label="Buy confidence" value={signal.buy_confidence} tone="buy" />
-        <ConfidenceMeter label="Sell confidence" value={signal.sell_confidence} tone="sell" />
-        <ConfidenceMeter label="Relative strength" value={signal.relative_strength} />
+        <ConfidenceMeter label="Up score" value={signal.buy_confidence} tone="buy" />
+        <ConfidenceMeter label="Down score" value={signal.sell_confidence} tone="sell" />
+        <ConfidenceMeter label="Against other stocks" value={signal.relative_strength} />
       </div>
 
       {signal.relative_strength_note && (
         <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
-          Relative strength: {signal.relative_strength_note} This compares the stock with the NEPSE universe and is
-          not a profit signal.
+          Against other stocks: how the model ranks it against the average share. A stock can rank high and still fall.
         </p>
       )}
 
@@ -27,10 +26,10 @@ export function SignalSummaryPanel({ signal }: { signal: SignalDetail }) {
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <p className="mb-1.5 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-            Supporting factors
+            Pointing up
           </p>
           {supporting.length === 0 ? (
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">No specific bullish triggers active.</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">Nothing in particular.</p>
           ) : (
             <ul className="space-y-1.5">
               {supporting.map((f) => (
@@ -47,10 +46,10 @@ export function SignalSummaryPanel({ signal }: { signal: SignalDetail }) {
         </div>
         <div>
           <p className="mb-1.5 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-            Warning factors
+            Pointing down
           </p>
           {warnings.length === 0 ? (
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">No elevated risk factors detected.</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">Nothing in particular.</p>
           ) : (
             <ul className="space-y-1.5">
               {warnings.map((f) => (

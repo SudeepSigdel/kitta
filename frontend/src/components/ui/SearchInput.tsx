@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStocksContext } from '../../context/StocksContext'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { useQuotes } from '../../hooks/useQuotes'
-import { formatConfidence, formatPrice } from '../../lib/format'
+import { formatScore, formatPrice } from '../../lib/format'
 import { getVerdictMeta } from '../../lib/verdict'
 
 export function SearchInput() {
@@ -103,7 +103,7 @@ export function SearchInput() {
                   <span className="tabular-nums">{formatPrice(stock.price)}</span>
                   {meta && (
                     <span className={`rounded px-1.5 py-0.5 font-medium ${meta.text} ${meta.bg}`}>
-                      {formatConfidence(stock.signal?.confidence)}
+                      {formatScore(stock.signal?.confidence)}
                     </span>
                   )}
                 </span>

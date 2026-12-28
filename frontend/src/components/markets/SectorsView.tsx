@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStocksContext } from '../../context/StocksContext'
-import { formatConfidence, formatPrice } from '../../lib/format'
+import { formatScore, formatPrice } from '../../lib/format'
 import { verdictGroup } from '../../lib/verdict'
 import { SignalBadge } from '../ui/SignalBadge'
 
@@ -55,8 +55,8 @@ export function SectorsView() {
             <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
               <th className="px-3 py-2 text-left font-medium">Sector</th>
               <th className="px-3 py-2 text-right font-medium">Stocks</th>
-              <th className="px-3 py-2 text-right font-medium">Avg. confidence</th>
-              <th className="px-3 py-2 text-right font-medium">Buy / Watch / Risk</th>
+              <th className="px-3 py-2 text-right font-medium">Typical up score</th>
+              <th className="px-3 py-2 text-right font-medium">Up / slightly / down</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
@@ -71,7 +71,7 @@ export function SectorsView() {
                 <td className="px-3 py-2 font-medium text-zinc-900 dark:text-zinc-100">{row.sector}</td>
                 <td className="px-3 py-2 text-right tabular-nums text-zinc-600 dark:text-zinc-400">{row.count}</td>
                 <td className="px-3 py-2 text-right tabular-nums text-zinc-700 dark:text-zinc-300">
-                  {formatConfidence(row.avgConfidence)}
+                  {formatScore(row.avgConfidence)}
                 </td>
                 <td className="px-3 py-2 text-right text-xs tabular-nums">
                   <span className="text-emerald-600 dark:text-emerald-400">{row.buy}</span>
@@ -92,7 +92,7 @@ export function SectorsView() {
             {selected ?? 'Select a sector'}
           </p>
           <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-            {selected ? `${selectedStocks.length} stocks, ranked by buy confidence` : 'Click a row to see its stocks'}
+            {selected ? `${selectedStocks.length} stocks, ranked by up score` : 'Click a row to see its stocks'}
           </p>
         </div>
         {selected && (

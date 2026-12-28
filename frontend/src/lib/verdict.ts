@@ -13,7 +13,7 @@ export interface VerdictMeta {
 // BUY=green, MODERATE=orange, SELL=red, WEAK_SELL=yellow, HOLD=gray, AVOID=red(muted).
 const VERDICT_META: Record<string, VerdictMeta> = {
   BUY: {
-    label: 'Buy',
+    label: 'Leans up',
     group: 'buy',
     text: 'text-emerald-700 dark:text-emerald-400',
     bg: 'bg-emerald-50 dark:bg-emerald-500/10',
@@ -21,7 +21,7 @@ const VERDICT_META: Record<string, VerdictMeta> = {
     dot: 'bg-emerald-600 dark:bg-emerald-400',
   },
   MODERATE: {
-    label: 'Moderate',
+    label: 'Slightly up',
     group: 'watch',
     text: 'text-amber-700 dark:text-amber-400',
     bg: 'bg-amber-50 dark:bg-amber-500/10',
@@ -29,7 +29,7 @@ const VERDICT_META: Record<string, VerdictMeta> = {
     dot: 'bg-amber-600 dark:bg-amber-400',
   },
   HOLD: {
-    label: 'Hold',
+    label: 'No lean',
     group: 'hold',
     text: 'text-zinc-600 dark:text-zinc-400',
     bg: 'bg-zinc-100 dark:bg-zinc-800/60',
@@ -37,7 +37,7 @@ const VERDICT_META: Record<string, VerdictMeta> = {
     dot: 'bg-zinc-500 dark:bg-zinc-500',
   },
   AVOID: {
-    label: 'Avoid',
+    label: 'No lean',
     group: 'hold',
     text: 'text-zinc-600 dark:text-zinc-400',
     bg: 'bg-zinc-100 dark:bg-zinc-800/60',
@@ -45,7 +45,7 @@ const VERDICT_META: Record<string, VerdictMeta> = {
     dot: 'bg-zinc-500 dark:bg-zinc-500',
   },
   WEAK_SELL: {
-    label: 'Weak sell',
+    label: 'Slightly down',
     group: 'sell_risk',
     text: 'text-rose-600 dark:text-rose-400',
     bg: 'bg-rose-50 dark:bg-rose-500/10',
@@ -53,7 +53,7 @@ const VERDICT_META: Record<string, VerdictMeta> = {
     dot: 'bg-rose-500 dark:bg-rose-400',
   },
   SELL: {
-    label: 'Sell risk',
+    label: 'Leans down',
     group: 'sell_risk',
     text: 'text-rose-800 dark:text-rose-300',
     bg: 'bg-rose-100 dark:bg-rose-500/20',
@@ -82,10 +82,10 @@ export function verdictGroup(verdict: string | null | undefined): SignalGroup {
 
 export const FILTER_TABS: Array<{ value: 'all' | SignalGroup | 'watchlist'; label: string }> = [
   { value: 'all', label: 'All' },
-  { value: 'buy', label: 'Buy' },
-  { value: 'watch', label: 'Watch' },
-  { value: 'hold', label: 'Hold' },
-  { value: 'sell_risk', label: 'Sell risk' },
+  { value: 'buy', label: 'Leans up' },
+  { value: 'watch', label: 'Slightly up' },
+  { value: 'hold', label: 'No lean' },
+  { value: 'sell_risk', label: 'Leans down' },
   { value: 'watchlist', label: 'Watchlist' },
 ]
 
@@ -121,17 +121,17 @@ export function verdictLabel(verdict: string | null | undefined): string {
 
 export const VERDICT_TYPES: Verdict[] = ['BUY', 'MODERATE', 'HOLD', 'WEAK_SELL', 'SELL', 'AVOID']
 
-// Sober, plain-language summaries — deliberately avoids "AI says" / hype phrasing.
+// What the score says, never what to do about it.
 const VERDICT_SUMMARY: Record<string, string> = {
-  BUY: 'Strong upward signal with high model confidence.',
-  MODERATE: 'A building signal. Worth watching for confirmation before acting.',
-  HOLD: 'No clear edge in either direction right now.',
-  AVOID: 'No clear edge, and conditions lean unfavorable.',
-  WEAK_SELL: 'Downside risk is elevated, though not at high confidence.',
-  SELL: 'High-confidence downside risk.',
+  BUY: 'The model leans up.',
+  MODERATE: 'The model leans slightly up.',
+  HOLD: 'The model does not lean either way.',
+  AVOID: 'The model does not lean either way.',
+  WEAK_SELL: 'The model leans slightly down.',
+  SELL: 'The model leans down.',
 }
 
 export function verdictSummary(verdict: string | null | undefined): string {
-  if (!verdict) return 'Insufficient data for a signal.'
-  return VERDICT_SUMMARY[verdict] ?? 'No clear edge in either direction right now.'
+  if (!verdict) return 'Not enough data for a model reading.'
+  return VERDICT_SUMMARY[verdict] ?? 'The model does not lean either way.'
 }

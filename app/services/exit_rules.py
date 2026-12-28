@@ -137,7 +137,7 @@ class ExitRulesService:
         if current_buy_conf <= self.min_buy_conf:
             return ExitSignal(
                 should_exit=True,
-                reason=f"Buy signal weakened: confidence {current_buy_conf:.2f} <= threshold {self.min_buy_conf:.2f}",
+                reason=f"Model score fell to {current_buy_conf:.2f}, at or under your limit of {self.min_buy_conf:.2f}",
                 reason_type="signal_decay",
                 days_held=days_held,
                 exit_return_pct=self._calculate_return(entry_price, current_price)
@@ -189,7 +189,7 @@ class ExitRulesService:
         if current_price < stop_loss_price * 1.02:  # Within 2% of stop
             risks.append(f"⚠️ Close to stop-loss ({distance_to_stop:.1f}% away)")
         if current_buy_conf < self.min_buy_conf:
-            risks.append(f"📉 Buy signal weakening (confidence: {current_buy_conf:.2f})")
+            risks.append(f"Model score is falling ({current_buy_conf:.2f})")
         
         return {
             "days_held": days_held,

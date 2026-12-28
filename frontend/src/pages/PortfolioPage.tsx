@@ -48,7 +48,7 @@ export function PortfolioPage() {
       <div>
         <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Portfolio</h1>
         <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-          Track positions you hold and get exit discipline guidance based on model signals.
+          Track positions you hold and get exit discipline guidance from holding time, your stop-loss and the experimental model.
         </p>
       </div>
 
@@ -117,7 +117,7 @@ export function PortfolioPage() {
         <EmptyState
           icon={Briefcase}
           title="No holdings tracked yet"
-          description="Add a position above to get exit guidance based on time, stop-loss, and signal decay."
+          description="Add a position above to get exit guidance based on time, stop-loss, and the model score."
         />
       ) : (
         <div className="space-y-3">
@@ -180,7 +180,7 @@ export function PortfolioPage() {
                         }`}
                       >
                         <p className="font-medium">
-                          {status.should_exit ? status.reason ?? 'Exit criteria met' : status.risks.length > 0 ? 'Signal weakening' : 'Position looks stable'}
+                          {status.should_exit ? status.reason ?? 'Exit criteria met' : status.risks.length > 0 ? 'Score falling' : 'Position looks stable'}
                         </p>
                         {status.risks.length > 0 && (
                           <ul className="mt-1 space-y-0.5">

@@ -3,8 +3,8 @@ import { NavLink } from 'react-router-dom'
 import { MoreMenu } from './MoreMenu'
 import { MORE, PRIMARY, type NavItem } from './navItems'
 
-// Screener and signals move into the sheet on phones; four tabs plus "More" fit comfortably.
-const IN_SHEET = new Set(['/screener', '/signals'])
+// The screener moves into the sheet on phones; four tabs plus "More" fit comfortably.
+const IN_SHEET = new Set(['/screener'])
 const TABS = PRIMARY.filter((item) => !IN_SHEET.has(item.to))
 const SHEET: NavItem[] = [...PRIMARY.filter((item) => IN_SHEET.has(item.to)), ...MORE]
 

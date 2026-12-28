@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { formatConfidence } from '../../lib/format'
+import { formatScore } from '../../lib/format'
 import { verdictGroup } from '../../lib/verdict'
 import type { Stock } from '../../types'
 
@@ -34,10 +34,10 @@ export function MarketPulseStrip({ stocks, loading }: { stocks: Stock[]; loading
   return (
     <div className="grid grid-cols-2 border-t border-zinc-200 pt-3 dark:border-zinc-800 sm:flex">
       <Tile label="Stocks scanned" value={loading || !stats ? '—' : String(stats.scanned)} />
-      <Tile label="Strong buy" value={loading || !stats ? '—' : String(stats.strongBuy)} tone="buy" />
-      <Tile label="Watch" value={loading || !stats ? '—' : String(stats.watch)} tone="watch" />
-      <Tile label="Sell risk" value={loading || !stats ? '—' : String(stats.sellRisk)} tone="sell" />
-      <Tile label="Avg. confidence" value={loading || !stats ? '—' : formatConfidence(stats.avgConfidence)} />
+      <Tile label="Leans up" value={loading || !stats ? '—' : String(stats.strongBuy)} tone="buy" />
+      <Tile label="Slightly up" value={loading || !stats ? '—' : String(stats.watch)} tone="watch" />
+      <Tile label="Leans down" value={loading || !stats ? '—' : String(stats.sellRisk)} tone="sell" />
+      <Tile label="Typical score" value={loading || !stats ? '—' : formatScore(stats.avgConfidence)} />
     </div>
   )
 }

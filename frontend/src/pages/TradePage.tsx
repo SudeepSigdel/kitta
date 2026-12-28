@@ -11,7 +11,7 @@ import { useFeePreview } from '../hooks/useFeePreview'
 import { usePaperAccounts } from '../hooks/usePaperAccounts'
 import { usePolling } from '../hooks/usePolling'
 import { apiErrorMessage, fetchQuote, fetchSignal, placePaperOrder } from '../lib/api'
-import { formatConfidence, formatMoney, formatPrice } from '../lib/format'
+import { formatScore, formatMoney, formatPrice } from '../lib/format'
 import type { FeePreviewRequest, OrderSide, OrderType, PaperOrder, Quote } from '../types'
 
 const inputClass =
@@ -89,8 +89,8 @@ function ModelPanel({ symbol }: { symbol: string }) {
     <div className="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
       <div className="flex items-center gap-2">
         <SignalBadge verdict={signal.verdict} />
-        <span>Buy confidence {formatConfidence(signal.buy_confidence)}</span>
-        {signal.sell_confidence !== null && <span>· Sell confidence {formatConfidence(signal.sell_confidence)}</span>}
+        <span>Up score {formatScore(signal.buy_confidence)}</span>
+        {signal.sell_confidence !== null && <span>· Down score {formatScore(signal.sell_confidence)}</span>}
       </div>
       <p>{signal.description}</p>
       <p className="text-[11px] text-zinc-500 dark:text-zinc-400">

@@ -10,9 +10,10 @@ export function formatPercent(value: number | null | undefined, opts: { signed?:
   return `${sign}${value.toFixed(digits)}%`
 }
 
-export function formatConfidence(value: number | null | undefined): string {
+/** A model score in words. A percentage reads as a chance of success, which it has not proved to be. */
+export function formatScore(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
-  return `${Math.round(value * 100)}%`
+  return value >= 0.55 ? 'High' : value >= 0.45 ? 'Middle' : 'Low'
 }
 
 export function formatDate(value: string | null | undefined): string {

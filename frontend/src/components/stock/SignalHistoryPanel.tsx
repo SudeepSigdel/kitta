@@ -24,9 +24,9 @@ export function SignalHistoryPanel({
   if (entries.length < 2) {
     return (
       <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
-        <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Signal history</p>
+        <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Model score over time</p>
         <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-          Confidence history builds up as this stock is viewed on different days. Check back tomorrow to see a trend.
+          The history builds up as you view this stock on different days.
         </p>
       </div>
     )
@@ -39,7 +39,7 @@ export function SignalHistoryPanel({
     labels: entries.map((e) => formatDateShort(e.date)),
     datasets: [
       {
-        label: 'Confidence',
+        label: 'Up score',
         data: entries.map((e) => Math.round(e.confidence * 100)),
         borderColor: '#2563eb',
         backgroundColor: 'rgba(37, 99, 235, 0.08)',
@@ -54,14 +54,14 @@ export function SignalHistoryPanel({
   return (
     <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Signal history</p>
+        <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Model score over time</p>
         <TrendIndicator direction={direction} />
       </div>
       <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-        Tracked from signals viewed in this browser, one entry per day.
+        Kept in this browser, one entry per day.
       </p>
       <div className="mt-3 h-32">
-        <Line data={chartData} options={baseChartOptions(isDark, { min: 0, max: 100 })} />
+        <Line data={chartData} aria-label="Up score on the days you viewed this stock" options={baseChartOptions(isDark, { min: 0, max: 100 })} />
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {entries.slice(-14).map((e) => (

@@ -34,12 +34,11 @@ export function getWarningFactors(signal: SignalDetail): SignalFactor[] {
     factors.push({ label: 'MACD trending bearish' })
   }
   if (signal.indicators.volume_note === 'low volume') {
-    factors.push({ label: 'Low trading volume', detail: 'Signal may be less reliable on thin trading.' })
+    factors.push({ label: 'Low trading volume', detail: 'Thin trading makes any reading less reliable.' })
   }
   if (signal.sell_confidence !== null && signal.sell_confidence >= 0.45) {
     factors.push({
-      label: 'Elevated downside risk detected',
-      detail: `Sell-risk confidence ${Math.round(signal.sell_confidence * 100)}%.`,
+      label: 'The model down score is not low',
     })
   }
 

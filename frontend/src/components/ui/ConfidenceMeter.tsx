@@ -1,3 +1,5 @@
+import { formatScore } from '../../lib/format'
+
 export type MeterTone = 'buy' | 'sell' | 'neutral'
 
 const FILL_CLASS: Record<MeterTone, string> = {
@@ -25,7 +27,7 @@ export function ConfidenceMeter({
         <div className="mb-1 flex items-center justify-between text-xs">
           <span className="text-zinc-500 dark:text-zinc-400">{label}</span>
           <span className="font-medium tabular-nums text-zinc-700 dark:text-zinc-300">
-            {value === null || value === undefined ? '—' : `${pct}%`}
+            {formatScore(value)}
           </span>
         </div>
       )}

@@ -106,7 +106,7 @@ function CalibrationChart({ section }: { section: ModelSection }) {
   return (
     <div>
       <div className="h-48">
-        <Bar data={data} options={options} aria-label="How often each confidence level came true, compared with what the model stated." />
+        <Bar data={data} options={options} aria-label="How often each score level came true, compared with the score." />
       </div>
       <div className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-zinc-500 dark:text-zinc-400 sm:grid-cols-4">
         {section.calibration.map((b) => (
@@ -154,7 +154,7 @@ function ThresholdTable({ rows }: { rows: ThresholdRow[] }) {
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-            <th className="px-3 py-2 text-left font-medium">Confidence threshold</th>
+            <th className="px-3 py-2 text-left font-medium">Score cut-off</th>
             <th className="px-3 py-2 text-right font-medium">Trades</th>
             <th className="px-3 py-2 text-right font-medium">Win rate</th>
             <th className="px-3 py-2 text-right font-medium">Profit factor</th>
@@ -176,6 +176,14 @@ function ThresholdTable({ rows }: { rows: ThresholdRow[] }) {
     </div>
   )
 }
+
+// From experiments/honest_baseline.py, run on data to 29 September 2026.
+const TESTS = [
+  { name: 'Random forest (used here)', skill: '0.49 (0.47 to 0.51)', net: '-0.48% (-0.99 to +0.02)' },
+  { name: 'XGBoost (used here)', skill: '0.50 (0.48 to 0.51)', net: '-0.55% (-0.99 to -0.10)' },
+  { name: 'Newer ranking model', skill: '0.53 (0.51 to 0.55)', net: '-0.43% (-0.82 to -0.13)' },
+  { name: 'Buy what rose over 10 days', skill: '0.48 (0.46 to 0.50)', net: '-1.42% (-2.10 to -0.65)' },
+]
 
 export function TrustPage() {
   const [family, setFamily] = useState<'xgboost' | 'random_forest'>('random_forest')
@@ -218,32 +226,51 @@ export function TrustPage() {
 
       <Section title="The short answer">
         <p>
-          Do not trade on these signals alone. We compared the models with one-line rules, such as buying what rose
-          over the last ten days, on data each model had not seen. Ranking stocks against each other on any one day,
-          the models in this app did no better than chance from 2024 to 2026.
+          Do not trade on this model. We tested models built the same way as the ones here on years they had not seen,
+          2024 to September 2026. Picking between stocks on any one day, they did no better than a coin flip.
         </p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[26rem] text-left text-sm">
+            <caption className="sr-only">Test results for 2024 to 2026 with 95% ranges</caption>
+            <thead>
+              <tr className="border-b border-zinc-200 dark:border-zinc-700">
+                <th scope="col" className="py-2 pr-3 font-bold">Model or rule</th>
+                <th scope="col" className="py-2 pr-3 font-bold">Ranking skill (0.5 is chance)</th>
+                <th scope="col" className="py-2 font-bold">Top picks against the average share, after costs, per 10 days</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TESTS.map((t) => (
+                <tr key={t.name} className="border-b border-zinc-100 dark:border-zinc-800">
+                  <th scope="row" className="py-2 pr-3 font-medium">{t.name}</th>
+                  <td className="py-2 pr-3 tabular-nums">{t.skill}</td>
+                  <td className="py-2 tabular-nums">{t.net}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <p>
-          A newer ranking model did slightly better than chance, but its profit disappeared once a buyer had to wait
-          for the next day's price and could not buy shares locked at the upper limit. It is not used here. The test
-          assumed 1% costs per round trip and left out capital gains tax. The figures further down pool all days
-          together, which also rewards guessing where the whole market went, so read them as generous.
+          The brackets are 95% ranges, allowing for days that overlap. A newer ranking model did slightly better than
+          chance at ordering stocks but still trailed after costs, so it is not used here. The test assumes 1% costs
+          per round trip, leaves out capital gains tax, and covers only companies that are still listed. Figures lower
+          down this page pool all days together, which also rewards guessing where the whole market went.
         </p>
       </Section>
 
       <Section title="What the model predicts">
         <p>
-          For each NEPSE-listed stock, the model estimates two independent probabilities: the chance the stock rises
-          more than 1% over the next 10 trading days ("buy confidence"), and the chance it falls more than 1% over
-          the same window ("sell confidence"). It does not predict an exact price or a specific date.
+          For each share it scores, the model gives an "up score" for a rise of more than 1% over the next 10 trading
+          days and a "down score" for a fall of more than 1%. These are scores, not chances of success. It does not
+          predict a price or a date.
         </p>
       </Section>
 
       <Section title="What data it uses">
         <p>
-          Inputs are primarily derived from historical price and volume: moving averages, RSI, MACD, Bollinger Bands,
-          volume ratios, and short-term trend/volatility features. When news coverage is available, the pipeline also
-          adds a market-wide FinBERT sentiment score and an availability flag. It does not use company fundamentals
-          or macroeconomic indicators, and the sentiment input is not company-specific.
+          Only past prices and volume: RSI, MACD, moving averages, Bollinger Bands, volume ratios and recent moves. It
+          does not use company results or the wider economy. Two news-sentiment inputs exist in the code but are zero
+          in all of the data, so the model uses no news.
         </p>
       </Section>
 
@@ -289,9 +316,9 @@ export function TrustPage() {
                 detail="Across all 9 folds. 0.5 = no better than chance."
               />
               <MetricCard
-                label="Win rate at highest threshold"
+                label="Win rate at the highest cut-off"
                 value={bestThreshold ? `${bestThreshold.win_rate_pct.toFixed(1)}%` : '—'}
-                detail={bestThreshold ? `When buy confidence ≥ ${(bestThreshold.threshold * 100).toFixed(0)}%` : ''}
+                detail={bestThreshold ? `When the up score is at least ${(bestThreshold.threshold * 100).toFixed(0)}%` : ''}
               />
               <MetricCard
                 label="Backtested trades"
@@ -310,13 +337,13 @@ export function TrustPage() {
 
           <div>
             <h2 className="mb-2 text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-              Calibration — does confidence mean what it says? (BUY model)
+              Do higher up scores come true more often?
             </h2>
             <CalibrationChart section={performance.buy} />
             <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-              For stocks the model called "High confidence", how often did the 10-day rise actually happen? If the
-              bars are close, the model's stated confidence roughly tracks reality; if the actual rate consistently
-              undershoots the predicted rate, treat the stated percentage as optimistic.
+              For shares with a high up score, how often did the 10-day rise actually happen? If the
+              bars are close, the score roughly tracks reality; if the actual rate consistently
+              undershoots the predicted rate, treat the score as optimistic.
             </p>
           </div>
 
@@ -327,12 +354,12 @@ export function TrustPage() {
             <StrategyTable rows={performance.strategy_comparison} />
             <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
               "Signal-only" trades every technical setup with no ML filter; "Always-in" holds every stock every day.
-              "ML-validated" only trades when the model's confidence clears the threshold used elsewhere in the app.
+              "ML-validated" only trades when the up score clears the cut-off used elsewhere in the app.
             </p>
           </div>
 
           <div>
-            <h2 className="mb-2 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Sensitivity to confidence threshold</h2>
+            <h2 className="mb-2 text-sm font-semibold text-zinc-800 dark:text-zinc-200">What changing the score cut-off does</h2>
             <ThresholdTable rows={performance.thresholds} />
           </div>
         </>

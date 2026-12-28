@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useConfidenceBaseline } from '../../hooks/useConfidenceBaseline'
 import { useWatchlist } from '../../hooks/useWatchlist'
-import { formatConfidence } from '../../lib/format'
+import { formatScore } from '../../lib/format'
 import { verdictGroup } from '../../lib/verdict'
 import type { Stock } from '../../types'
 
@@ -84,56 +84,56 @@ export function ActionBoard({ stocks }: { stocks: Stock[] }) {
   const sections: Section[] = [
     {
       key: 'strongest',
-      title: 'Strongest opportunities',
-      caption: 'Highest buy confidence',
+      title: 'Highest up scores',
+      caption: 'Leaning up most',
       items: strongest,
-      emptyText: 'No high-confidence buy signals right now.',
-      metric: (s) => ({ text: formatConfidence(s.buy_confidence ?? s.confidence), className: 'text-emerald-600 dark:text-emerald-400' }),
+      emptyText: 'Nothing leans up right now.',
+      metric: (s) => ({ text: formatScore(s.buy_confidence ?? s.confidence), className: 'text-emerald-600 dark:text-emerald-400' }),
     },
     {
       key: 'improved',
-      title: 'Newly improved',
-      caption: "Vs. today's opening signal",
+      title: 'Scores that rose',
+      caption: "Since today's first reading",
       items: improved.map((x) => x.stock),
-      emptyText: "No notable improvement since today's open.",
-      metric: (s) => ({
-        text: `+${Math.round((s.confidence - baseline[s.symbol]) * 100)}pt`,
+      emptyText: "No score has risen much today.",
+      metric: () => ({
+        text: 'rose',
         className: 'text-emerald-600 dark:text-emerald-400',
       }),
     },
     {
       key: 'weakened',
-      title: 'Weakening signals',
-      caption: "Vs. today's opening signal",
+      title: 'Scores that fell',
+      caption: "Since today's first reading",
       items: weakened.map((x) => x.stock),
-      emptyText: "Nothing weakening since today's open.",
-      metric: (s) => ({
-        text: `${Math.round((s.confidence - baseline[s.symbol]) * 100)}pt`,
+      emptyText: "No score has fallen much today.",
+      metric: () => ({
+        text: 'fell',
         className: 'text-rose-600 dark:text-rose-400',
       }),
     },
     {
       key: 'sellrisk',
-      title: 'Sell-risk warnings',
-      caption: 'Highest downside risk',
+      title: 'Highest down scores',
+      caption: 'Leaning down most',
       items: sellRisk,
-      emptyText: 'No elevated downside risk detected.',
-      metric: (s) => ({ text: formatConfidence(s.sell_confidence), className: 'text-rose-600 dark:text-rose-400' }),
+      emptyText: 'Nothing leans down right now.',
+      metric: (s) => ({ text: formatScore(s.sell_confidence), className: 'text-rose-600 dark:text-rose-400' }),
     },
     {
       key: 'watchlist',
-      title: 'Watchlist alerts',
+      title: 'On your watchlist',
       caption: 'Symbols you follow',
       items: watchlistAlerts,
-      emptyText: watchlist.length ? 'No alerts on your watchlist.' : 'Star stocks to see alerts here.',
-      metric: (s) => ({ text: formatConfidence(s.confidence) }),
+      emptyText: watchlist.length ? 'No changes on your watchlist.' : 'Star stocks to see them here.',
+      metric: (s) => ({ text: formatScore(s.confidence) }),
     },
   ]
 
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between">
-        <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Today's action board</h2>
+        <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Today's model readings</h2>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {sections.map((section) => (
