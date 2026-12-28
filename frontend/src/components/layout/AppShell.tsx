@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom'
+import { StalePrices } from '../market/StalePrices'
 import { BottomNav } from './BottomNav'
 import { TopBar } from './TopBar'
 
@@ -12,6 +13,7 @@ export function AppShell() {
         Skip to content
       </a>
       <TopBar />
+      <StalePrices />
       <main id="content" tabIndex={-1} className="min-w-0 flex-1 pb-20 md:pb-6">
         <Outlet />
       </main>

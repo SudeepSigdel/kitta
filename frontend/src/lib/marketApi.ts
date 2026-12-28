@@ -123,3 +123,14 @@ export interface Candles {
 
 export const fetchCandles = async (symbol: string, tf: string, limit: number, adjusted: boolean, before: number | null) =>
   (await api.get<Candles>(`/api/chart/${path(symbol)}`, { params: { tf, limit, adjusted, ...(before && { before }) } })).data
+
+export interface DataStatus {
+  healthy: boolean
+  problems: string[]
+  expected_session: string | null
+  price_session: string | null
+}
+
+/** The server answers 503 when it is behind, with the same body. */
+export const fetchStatus = async () =>
+  (await api.get<DataStatus>('/api/status', { validateStatus: (code) => code === 200 || code === 503 })).data
