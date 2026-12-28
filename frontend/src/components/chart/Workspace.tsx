@@ -12,6 +12,8 @@ export interface WorkspaceHandle {
   undo: () => void
   clear: () => void
   picture: () => string | undefined
+  /** Fit this many candles of a timeframe on screen, ending at the latest. */
+  show: (candles: number, timeframe: string) => void
 }
 
 interface Props {
@@ -36,6 +38,18 @@ export const Workspace = forwardRef<WorkspaceHandle, Props>(function Workspace(
   const { timeframe, adjusted } = settings
   const storageKey = `chart-drawings:${symbol}:${adjusted ? 'adj' : 'raw'}`
   const mode: OverlayMode = magnet ? 'weak_magnet' : 'normal'
+
+  // A span asked for before its timeframe has loaded.
+  const wanted = useRef<number | null>(null)
+  const fit = (candles: number) => {
+    const instance = chart.current
+    const width = instance?.getSize('candle_pane', 'main')?.width
+    if (!instance || !width) return
+    // The library draws candles between 1 and 50 pixels apart.
+    instance.setBarSpace(Math.min(50, Math.max(1, width / candles)))
+    instance.setOffsetRightDistance(8)
+    instance.scrollToRealTime()
+  }
 
   const persist = () => {
     const drawings: SavedDrawing[] = (chart.current?.getOverlays({ groupId: GROUP }) ?? []).map((o) => ({
@@ -76,6 +90,10 @@ export const Workspace = forwardRef<WorkspaceHandle, Props>(function Workspace(
       persist()
     },
     picture: () => chart.current?.getConvertPictureUrl(true, 'png', dark ? '#0e0e0e' : '#ffffff'),
+    show: (candles, next) => {
+      if (next === timeframe) fit(candles)
+      else wanted.current = candles
+    },
   }))
 
   // A new chart per series keeps drawings and data from leaking between symbols.
@@ -100,6 +118,8 @@ export const Workspace = forwardRef<WorkspaceHandle, Props>(function Workspace(
           callback(bars.map(toBar), { forward: bars.length === PAGE, backward: false })
           if (type === 'init') {
             onEmpty(bars.length === 0)
+            if (wanted.current) fit(wanted.current)
+            wanted.current = null
             read<SavedDrawing[]>(storageKey, []).forEach((d) => add(d.name, d.points, d.text))
           }
         } catch {

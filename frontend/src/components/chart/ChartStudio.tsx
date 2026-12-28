@@ -19,6 +19,15 @@ const ICONS: Record<string, typeof Minus> = {
   rectangle: Square, measure: Ruler, brush: PenTool, simpleAnnotation: StickyNote,
 }
 
+/** How far back to look, with the candle size that suits each span. */
+const RANGES = [
+  { label: '1 mo', timeframe: '1D', candles: 23 },
+  { label: '6 mo', timeframe: '1D', candles: 135 },
+  { label: '1 yr', timeframe: '1D', candles: 265 },
+  { label: '5 yr', timeframe: '1W', candles: 260 },
+  { label: 'All', timeframe: '1M', candles: 360 },
+] as const
+
 const fieldClass = 'rounded-lg bg-zinc-100 px-2 py-1.5 text-sm text-zinc-900 outline-none dark:bg-zinc-800 dark:text-zinc-100'
 const toolClass = (on = false) =>
   `flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
@@ -263,6 +272,26 @@ export function ChartStudio({ symbol, onSymbol, embedded = false }: Props) {
             </div>
           )}
         </div>
+      </div>
+
+      <div className="flex items-center gap-1 border-t border-zinc-100 px-2 py-1 dark:border-zinc-800">
+        <span className="mr-1 text-xs text-zinc-500">Show</span>
+        {RANGES.map((range) => (
+          <button
+            key={range.label}
+            type="button"
+            onClick={() => {
+              // A phone is too narrow for five years of weekly candles.
+              const narrow = range.label === '5 yr' && window.innerWidth < 640
+              const timeframe = narrow ? '1M' : range.timeframe
+              workspace.current?.show(narrow ? 61 : range.candles, timeframe)
+              change({ timeframe })
+            }}
+            className="rounded-lg px-2.5 py-1 text-xs font-bold text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            {range.label}
+          </button>
+        ))}
       </div>
     </div>
   )
