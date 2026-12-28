@@ -35,3 +35,16 @@
 - **Checked:** type-check, build, axe on 11 pages in both themes and both widths
   (0 violations), and the new screens with an alert firing and the status request
   blocked. Not checked: a real phone, real notifications, a live holiday.
+
+## Third batch
+
+- Found the daily limit is 15% since 20 April 2026, not 10%. Fixed band, cleaner and
+  labels; reran the tests (conclusions unchanged).
+- Stock page reordered; paper trading states its tax rate.
+- Typical 10-day range: test written down first, passed, shipped to this branch.
+- Also fixed: the 20/60-day intervals had used 30-day blocks.
+- First-time user pass: explanations in place, screener presets say what they select,
+  movers tab renamed. Slow connection (400 ms, about 400 kbit/s, cache off, one run
+  each): home shows a price after about 5 to 6.5 s, a stock page after about 7 s.
+  Not improved in any measurable way.
+- `docs/release-checklist.md` written; nothing in it has been run.
