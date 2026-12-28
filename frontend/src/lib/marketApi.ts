@@ -1,3 +1,4 @@
+import { early } from './early'
 import { api } from './api'
 
 export interface MarketMeta {
@@ -103,7 +104,8 @@ export interface ScreenerResponse extends MarketMeta {
 // Symbols such as debentures can contain "/", which the API accepts as part of the path.
 const path = (symbol: string) => symbol.split('/').map(encodeURIComponent).join('/')
 
-export const fetchOverview = async () => (await api.get<MarketOverview>('/api/market/overview')).data
+export const fetchOverview = () =>
+  early('/api/market/overview', async () => (await api.get<MarketOverview>('/api/market/overview')).data)
 
 export const fetchQuotes = async () =>
   (await api.get<MarketMeta & { quotes: MarketQuote[] }>('/api/market/quotes')).data
@@ -111,7 +113,8 @@ export const fetchQuotes = async () =>
 export const fetchHistory = async (symbol: string, days: number) =>
   (await api.get<{ symbol: string; bars: Bar[] }>(`/api/market/history/${path(symbol)}`, { params: { days } })).data
 
-export const fetchCompany = async (symbol: string) => (await api.get<Company>(`/api/companies/${path(symbol)}`)).data
+export const fetchCompany = (symbol: string) =>
+  early(`/api/companies/${path(symbol)}`, async () => (await api.get<Company>(`/api/companies/${path(symbol)}`)).data)
 
 export const fetchScreener = async () => (await api.get<ScreenerResponse>('/api/screener')).data
 

@@ -11,6 +11,18 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Ask for the headline figure now, in parallel with the app download. See src/lib/early.ts.
+      (function () {
+        var base = '%VITE_API_BASE_URL%'.replace('//fyp-api.', '//kitta-api.')
+        if (base.charAt(0) === '%') return
+        var stock = location.pathname.match(/^\/stocks\/([A-Za-z0-9]+)\/?$/)
+        var path = location.pathname === '/' ? '/api/market/overview' : stock && '/api/companies/' + stock[1].toUpperCase()
+        if (!path) return
+        window.__early = {}
+        window.__early[path] = fetch(base + path).then(function (r) { return r.ok ? r.json() : null }).catch(function () { return null })
+      })()
+    </script>
     <script type="module" src="/src/index.tsx"></script>
   </body>
 </html>

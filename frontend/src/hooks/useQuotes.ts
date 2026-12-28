@@ -1,3 +1,4 @@
+import { afterFirstPrice } from '../lib/firstPrice'
 import { useEffect, useState } from 'react'
 import { fetchQuotes, type MarketMeta, type MarketQuote } from '../lib/marketApi'
 
@@ -26,7 +27,7 @@ export function useQuotes(): Snapshot | null {
   useEffect(() => {
     listeners.add(setSnapshot)
     if (!timer) {
-      load()
+      afterFirstPrice(load)
       timer = setInterval(load, REFRESH_MS)
     } else if (cached) {
       setSnapshot(cached)

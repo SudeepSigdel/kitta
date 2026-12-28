@@ -1,8 +1,10 @@
-import { useMemo } from 'react'
+import { SavedNote } from '../components/market/SavedNote'
+import { useSaved } from '../hooks/useSaved'
+import { useAfterFirstPrice } from '../lib/firstPrice'
+import { lazy, Suspense, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AlertPanel } from '../components/market/AlertPanel'
 import { CompanyPanel } from '../components/market/CompanyPanel'
-import { HistoryChart } from '../components/market/HistoryChart'
 import { Panel, Stat } from '../components/market/Panel'
 import { TypicalRange } from '../components/market/TypicalRange'
 import { ModelExperiment } from '../components/stock/ModelExperiment'
@@ -15,14 +17,21 @@ import { formatDayChange, beyondDailyLimit } from '../lib/limits'
 import { fetchCompany, fetchHistory } from '../lib/marketApi'
 import { changeClass, formatCompactMoney, formatCount } from '../lib/marketFormat'
 
+// The chart library is large: it follows the price instead of holding it back.
+const HistoryChart = lazy(() => import('../components/market/HistoryChart').then((m) => ({ default: m.HistoryChart })))
+
 export function StockResearchPage() {
   const { symbol = '' } = useParams<{ symbol: string }>()
   const upper = symbol.toUpperCase()
 
   const { data: companyData, error, refresh } = usePolling(() => fetchCompany(upper), [upper], 60_000)
-  const { data: historyData, error: historyError } = usePolling(() => fetchHistory(upper, 730), [upper])
+  const ready = useAfterFirstPrice()
+  const { data: historyData, error: historyError } = usePolling(
+    () => (ready ? fetchHistory(upper, 730) : new Promise<never>(() => {})),
+    [upper, ready]
+  )
   // The previous symbol's data stays in state until the new one arrives.
-  const company = companyData?.symbol === upper ? companyData : null
+  const { value: company, saved } = useSaved(`company:${upper}`, companyData?.symbol === upper ? companyData : null)
   const history = historyData?.symbol === upper ? historyData : null
 
   const bars = history?.bars
@@ -53,6 +62,7 @@ export function StockResearchPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
       <header className="space-y-1">
+        {saved && company.session_date && <SavedNote date={company.session_date} failed={Boolean(error)} />}
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">{upper}</h1>
           <WatchlistStarButton symbol={upper} />
@@ -86,7 +96,7 @@ export function StockResearchPage() {
         action={<Link to={`/chart/${upper}`} className="text-sm font-bold text-blue-700 dark:text-blue-400">Full chart, indicators and drawing</Link>}
       >
         {history ? (
-          bars && bars.length > 1 ? <HistoryChart series={series} height={300} /> : <p className="text-sm text-zinc-600 dark:text-zinc-400">No price history yet.</p>
+          bars && bars.length > 1 ? <Suspense fallback={<Skeleton className="h-[300px] w-full" />}><HistoryChart series={series} height={300} /></Suspense> : <p className="text-sm text-zinc-600 dark:text-zinc-400">No price history yet.</p>
         ) : historyError ? (
           <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">The price history could not be loaded.</p>
         ) : (
@@ -105,7 +115,7 @@ export function StockResearchPage() {
         </Panel>
       )}
 
-      <TypicalRange symbol={upper} session={company.session_date} />
+      {ready && <TypicalRange symbol={upper} session={company.session_date} />}
       <CompanyPanel company={company} />
       <AlertPanel symbol={upper} />
       <ModelExperiment key={upper} symbol={upper} price={price} />

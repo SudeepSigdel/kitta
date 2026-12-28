@@ -1,3 +1,6 @@
+import { SavedNote } from '../components/market/SavedNote'
+import { useSaved } from '../hooks/useSaved'
+import { useAfterFirstPrice } from '../lib/firstPrice'
 import { useState, type ReactNode } from 'react'
 import { Term } from '../components/ui/Term'
 import { beyondDailyLimit } from '../lib/limits'
@@ -44,7 +47,9 @@ function Movers({ title, rows }: { title: string; rows: MarketQuote[] }): ReactN
 
 export function HomePage() {
   const snapshot = useQuotes()
-  const { data: overview } = usePolling(fetchOverview, [], 60_000)
+  const { data, error } = usePolling(fetchOverview, [], 60_000)
+  const { value: overview, saved } = useSaved('overview', data)
+  const ready = useAfterFirstPrice()
   const [shares] = useState(loadShares)
 
   const quotes = snapshot?.quotes ?? []
@@ -61,9 +66,10 @@ export function HomePage() {
       <div className="grid items-start gap-10 lg:grid-cols-[3fr_2fr]">
         <section className="min-w-0">
           <h1 className="text-sm text-zinc-500 dark:text-zinc-400">
-            NEPSE{overview && `, ${overview.market_open ? 'trading now' : `closed ${formatDate(overview.session_date)}`}`}
+            NEPSE{overview && !saved && `, ${overview.market_open ? 'trading now' : `closed ${formatDate(overview.session_date)}`}`}
           </h1>
           <p className="text-6xl font-extrabold tracking-tighter text-zinc-900 dark:text-white sm:text-7xl">{formatPrice(latest?.c)}</p>
+          {saved && overview && <SavedNote date={overview.session_date} failed={Boolean(error)} />}
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             <Term name="NEPSE" label="What is this number?" />
           </p>
@@ -102,7 +108,7 @@ export function HomePage() {
         </Panel>
       </div>
 
-      <LazyChart />
+      {ready ? <LazyChart /> : <div className="h-[34rem] sm:h-[40rem]" />}
 
       <div className="grid gap-10 md:grid-cols-2">
         <Movers title="Rising" rows={moved.slice(0, 6)} />
