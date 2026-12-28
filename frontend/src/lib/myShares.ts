@@ -1,6 +1,6 @@
 import type { MarketQuote } from './marketApi'
 import type { OwnedShare } from './meroshare'
-import { sellProceeds } from './nepseMath'
+import { DEFAULT_CGT, sellProceeds, type CgtRates } from './nepseMath'
 
 const STORAGE_KEY = 'my-shares'
 
@@ -24,11 +24,11 @@ export function storeShares(shares: OwnedShare[]): boolean {
 }
 
 /** Holdings priced at current quotes; totals cover only the ones with a price. */
-export function valueShares(shares: OwnedShare[], quotes: MarketQuote[]) {
+export function valueShares(shares: OwnedShare[], quotes: MarketQuote[], rates: CgtRates = DEFAULT_CGT) {
   const bySymbol = new Map(quotes.map((q) => [q.symbol, q]))
   const rows = shares.map((share) => {
     const quote = bySymbol.get(share.symbol)
-    const sale = quote ? sellProceeds(quote.price, share.qty, share.wacc, false) : null
+    const sale = quote ? sellProceeds(quote.price, share.qty, share.wacc, false, rates) : null
     return {
       ...share,
       quote,

@@ -45,7 +45,7 @@ def test_sell_short_term_cgt_on_profit():
 
 
 def test_sell_long_term_rate_and_no_cgt_on_loss():
-    assert fees.sell_proceeds(600.0, 100, 500.0, 365).cgt_rate == fees.CGT_LONG_TERM_RATE
+    assert fees.sell_proceeds(600.0, 100, 500.0, 366).cgt_rate == fees.CGT_LONG_TERM_RATE
     loss = fees.sell_proceeds(400.0, 100, 500.0, 10)
     assert loss.capital_gains_tax == 0.0 and loss.cgt_rate == 0.0
     assert loss.realized_gain < 0
@@ -159,3 +159,7 @@ def test_validate_order_accepts_valid_orders():
     assert _check(order_type="limit", limit_price=545.0).ok
     assert _check(side="sell", qty=3, held_qty=3, estimated_buy_total=0).ok  # odd-lot exit
     assert rules.circuit_band(500.0) == (450.0, 550.0)
+
+def test_a_full_year_is_still_short_term():
+    assert fees.sell_proceeds(600.0, 100, 500.0, 365).cgt_rate == fees.CGT_SHORT_TERM_RATE
+    assert fees.sell_proceeds(600.0, 100, 500.0, 366).cgt_rate == fees.CGT_LONG_TERM_RATE

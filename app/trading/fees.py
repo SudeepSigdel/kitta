@@ -1,9 +1,17 @@
 """
 NEPSE secondary-market transaction costs for simulated trades.
 
-Every rate lives here so a schedule change is a one-line edit. Values follow
-the SEBON/NEPSE schedule for equity trades by individual investors; verify
-against the current circular before relying on them for anything but practice.
+Every rate lives here so a schedule change is a one-line edit. They are for
+equity trades by resident individuals.
+
+Rates are NOT confirmed against an official source (checked 29 December 2026).
+Capital gains tax here stays at 7.5% / 5%, the pair in force until July 2026,
+which is what historical backtests need. ShareSansar reports 10% / 7.5% from
+17 July and 5% / 3.75% from 22 September 2026:
+https://www.sharesansar.com/newsdetail/capital-gains-tax-rates-reduced-decision-published-in-gazette-2026-09-22
+Do not change these without the official notice, and then apply them by sale date.
+Held 365 days or less is short term. Published commission tables also disagree on
+the middle tier (0.31% here, 0.30% elsewhere).
 """
 
 from dataclasses import asdict, dataclass
@@ -20,7 +28,7 @@ BROKER_COMMISSION_TIERS: tuple[tuple[float, float], ...] = (
 MIN_BROKER_COMMISSION = 10.0
 SEBON_FEE_RATE = 0.00015
 DP_CHARGE_PER_SELL = 25.0
-CGT_SHORT_TERM_RATE = 0.075  # held < LONG_TERM_HOLDING_DAYS
+CGT_SHORT_TERM_RATE = 0.075  # held LONG_TERM_HOLDING_DAYS or less
 CGT_LONG_TERM_RATE = 0.05
 LONG_TERM_HOLDING_DAYS = 365
 
@@ -75,7 +83,10 @@ def buy_cost(price: float, qty: int) -> FeeBreakdown:
     )
 
 
-def sell_proceeds(price: float, qty: int, avg_cost: float, holding_days: int) -> FeeBreakdown:
+def sell_proceeds(
+    price: float, qty: int, avg_cost: float, holding_days: int,
+    cgt_rates: tuple[float, float] | None = None,
+) -> FeeBreakdown:
     """
     Cash received for a sale. avg_cost is the per-share cost basis including
     buy-side fees (NEPSE's WACC), so the taxable gain is net of both sides' fees.
@@ -85,7 +96,8 @@ def sell_proceeds(price: float, qty: int, avg_cost: float, holding_days: int) ->
     sebon = _money(value * SEBON_FEE_RATE)
     dp = DP_CHARGE_PER_SELL
     gain = _money(value - commission - sebon - dp - avg_cost * qty)
-    cgt_rate = CGT_LONG_TERM_RATE if holding_days >= LONG_TERM_HOLDING_DAYS else CGT_SHORT_TERM_RATE
+    short_rate, long_rate = cgt_rates or (CGT_SHORT_TERM_RATE, CGT_LONG_TERM_RATE)
+    cgt_rate = long_rate if holding_days > LONG_TERM_HOLDING_DAYS else short_rate
     cgt = _money(gain * cgt_rate) if gain > 0 else 0.0
     fees = _money(commission + sebon + dp + cgt)
     return FeeBreakdown(

@@ -1,4 +1,6 @@
 import { Trash2, Upload } from 'lucide-react'
+import { RatesPicker } from '../components/market/RatesPicker'
+import { useCgtRates } from '../hooks/useCgtRates'
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Panel, Stat } from '../components/market/Panel'
@@ -49,7 +51,8 @@ export function MySharesPage() {
     setForm({ symbol: '', qty: '', wacc: '' })
   }
 
-  const { rows, totals } = valueShares(shares, snapshot?.quotes ?? [])
+  const [rates, setRates] = useCgtRates()
+  const { rows, totals } = valueShares(shares, snapshot?.quotes ?? [], rates)
   const priced = rows.filter((r) => r.value !== null)
 
   const bySector = new Map<string, number>()
@@ -94,7 +97,14 @@ export function MySharesPage() {
                 label="Profit if sold now"
                 value={formatMoney(totals.profit, { signed: true })}
                 valueClass={changeClass(totals.profit)}
-                note="After fees and 7.5% short-term tax"
+                note={`After fees and ${rates.short * 100}% short-term tax`}
+              />
+            </div>
+            <div className="mt-4">
+              <RatesPicker
+                rates={rates}
+                onChange={setRates}
+                compare={{ label: 'Profit if sold now', value: (other) => valueShares(shares, snapshot?.quotes ?? [], other).totals.profit }}
               />
             </div>
           </Panel>

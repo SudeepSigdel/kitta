@@ -1,6 +1,7 @@
 /**
  * NEPSE costs and corporate-action arithmetic for the calculators.
- * Rates mirror app/trading/fees.py; change both together.
+ * Fee rules mirror app/trading/fees.py and share the cases in tests/fixtures/fee_cases.json.
+ * Capital gains rates are chosen by the user here; see CGT_CHOICES.
  */
 const COMMISSION_TIERS: Array<[number, number]> = [
   [50_000, 0.0036],
@@ -12,8 +13,19 @@ const COMMISSION_TIERS: Array<[number, number]> = [
 const MIN_COMMISSION = 10
 const SEBON_RATE = 0.00015
 const DP_CHARGE = 25
-export const CGT_SHORT = 0.075
-export const CGT_LONG = 0.05
+export interface CgtRates {
+  short: number // held 365 days or less
+  long: number
+}
+
+/** None of these is confirmed against an official notice, so the user chooses. */
+export const CGT_CHOICES: Array<CgtRates & { label: string }> = [
+  { label: 'Reported from 22 September 2026', short: 0.05, long: 0.0375 },
+  { label: 'Reported for 17 July to 21 September 2026', short: 0.1, long: 0.075 },
+  { label: 'Until 16 July 2026', short: 0.075, long: 0.05 },
+]
+export const DEFAULT_CGT: CgtRates = CGT_CHOICES[0]
+export const isLongTerm = (days: number) => days > 365
 export const PAR_VALUE = 100
 const DIVIDEND_TAX = 0.05
 
@@ -28,23 +40,23 @@ export function buyCost(price: number, qty: number) {
   return { value, broker, sebon, total, wacc: total / qty }
 }
 
-export function sellProceeds(price: number, qty: number, wacc: number, longTerm: boolean) {
+export function sellProceeds(price: number, qty: number, wacc: number, longTerm: boolean, rates: CgtRates = DEFAULT_CGT) {
   const value = price * qty
   const broker = commission(value)
   const sebon = value * SEBON_RATE
   const gain = value - broker - sebon - DP_CHARGE - wacc * qty
-  const tax = gain > 0 ? gain * (longTerm ? CGT_LONG : CGT_SHORT) : 0
+  const tax = gain > 0 ? gain * (longTerm ? rates.long : rates.short) : 0
   const received = value - broker - sebon - DP_CHARGE - tax
   return { value, broker, sebon, dp: DP_CHARGE, tax, received, profit: received - wacc * qty }
 }
 
 /** Lowest selling price that returns the money put in. */
-export function breakEven(qty: number, wacc: number): number {
+export function breakEven(qty: number, wacc: number, rates: CgtRates = DEFAULT_CGT): number {
   let low = 0
   let high = wacc * 2 + 100
   for (let i = 0; i < 60; i += 1) {
     const mid = (low + high) / 2
-    if (sellProceeds(mid, qty, wacc, false).profit >= 0) high = mid
+    if (sellProceeds(mid, qty, wacc, false, rates).profit >= 0) high = mid
     else low = mid
   }
   return high

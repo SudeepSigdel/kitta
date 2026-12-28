@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react'
+import { RatesPicker } from '../components/market/RatesPicker'
+import { useCgtRates } from '../hooks/useCgtRates'
 import { Panel, Stat } from '../components/market/Panel'
 import { formatMoney } from '../lib/format'
 import { adjustedPrice, breakEven, buyCost, dividend, sellProceeds } from '../lib/nepseMath'
@@ -23,10 +25,11 @@ function TradeCalculator() {
   const [buy, setBuy] = useState('500')
   const [sell, setSell] = useState('550')
   const [longTerm, setLongTerm] = useState(false)
+  const [rates, setRates] = useCgtRates()
   const q = Number(qty)
   const ready = q > 0 && Number(buy) > 0
   const bought = ready ? buyCost(Number(buy), q) : null
-  const sold = bought && Number(sell) > 0 ? sellProceeds(Number(sell), q, bought.wacc, longTerm) : null
+  const sold = bought && Number(sell) > 0 ? sellProceeds(Number(sell), q, bought.wacc, longTerm, rates) : null
 
   return (
     <Panel title="Buy and sell" caption="Broker commission, SEBON fee, DP charge and capital gains tax">
@@ -36,13 +39,13 @@ function TradeCalculator() {
         <Field label="Sell price" value={sell} onChange={setSell} />
         <label className="flex items-end gap-2 pb-2 text-xs text-zinc-500 dark:text-zinc-400">
           <input type="checkbox" checked={longTerm} onChange={(e) => setLongTerm(e.target.checked)} />
-          Held over a year
+          Held more than 365 days
         </label>
       </Fields>
       {bought && (
         <Results>
           <Stat label="You pay" value={formatMoney(bought.total)} note={`Cost per share ${bought.wacc.toFixed(2)}`} />
-          <Stat label="Break-even price" value={formatMoney(breakEven(q, bought.wacc))} />
+          <Stat label="Break-even price" value={formatMoney(breakEven(q, bought.wacc, rates))} />
           {sold && <Stat label="You receive" value={formatMoney(sold.received)} note={`Tax ${formatMoney(sold.tax)}`} />}
           {sold && (
             <Stat
@@ -54,6 +57,13 @@ function TradeCalculator() {
           )}
         </Results>
       )}
+      <div className="mt-4">
+        <RatesPicker
+          rates={rates}
+          onChange={setRates}
+          compare={bought && sold ? { label: 'You receive', value: (other) => sellProceeds(Number(sell), q, bought.wacc, longTerm, other).received } : undefined}
+        />
+      </div>
     </Panel>
   )
 }
