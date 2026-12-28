@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { formatMoney } from '../../lib/format'
 import type { FeeBreakdown } from '../../types'
 
@@ -32,6 +33,13 @@ export function FeeBreakdownCard({ fees }: { fees: FeeBreakdown }) {
       <div className="border-t border-zinc-200 pt-1 dark:border-zinc-700">
         <Row label={isSell ? 'You receive' : 'You pay'} value={fees.net_amount} strong />
       </div>
+      {isSell && (
+        <p className="pt-1">
+          Paper trading always taxes gains at 7.5% (5% if held over 365 days), the rates until July 2026. It does not
+          follow the rate you pick in <Link to="/my-shares" className="underline underline-offset-2">My shares</Link>,
+          which starts at the newer, unconfirmed 5% and 3.75%.
+        </p>
+      )}
     </div>
   )
 }
