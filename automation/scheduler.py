@@ -51,6 +51,10 @@ def run_pipeline() -> None:
     if subprocess.run(capture, cwd=PROJECT_ROOT).returncode != 0:
         notify("NEPSE history capture failed; today's snapshot was not saved.")
 
+    ranges = [sys.executable, str(PROJECT_ROOT / "automation" / "range_log.py")]
+    if subprocess.run(ranges, cwd=PROJECT_ROOT).returncode != 0:
+        notify("NEPSE range log failed; today's forecasts were not recorded.")
+
 
 def main() -> None:
     lock = PROJECT_ROOT / "data" / "processed" / ".daily_pipeline.lock"
