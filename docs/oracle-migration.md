@@ -15,8 +15,8 @@ the frontend from `main`).
    firewall (Oracle images block them by default).
 3. **Get the code and settings onto the VM:**
    ```bash
-   git clone --depth 1 -b market-app https://github.com/SudeepSigdel/Nepse-Signal-Desk.git
-   cd Nepse-Signal-Desk
+   git clone --depth 1 https://github.com/SudeepSigdel/kitta.git
+   cd kitta
    scp youruser@<azure-vm>:~/.env .     # or copy it from your own machine
    chmod 600 .env
    ```
@@ -40,5 +40,5 @@ the fork, which syncs itself with the original every morning.
    run the paper-trading bots.
 9. **Automatic deploys:** add the repository secrets `ORACLE_VM_HOST`,
    `ORACLE_VM_USER` and `ORACLE_VM_SSH_KEY`. The deploy job expects the checkout
-   at `~/Nepse-Signal-Desk` on `main`.
+   at `~/kitta` on `main`.
 10. **Stop the Azure VM** once the new one has run cleanly for a few days.
