@@ -4,6 +4,7 @@ import { useAfterFirstPrice } from '../lib/firstPrice'
 import { lazy, Suspense, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AlertPanel } from '../components/market/AlertPanel'
+import { CompanyNews } from '../components/market/CompanyNews'
 import { CompanyPanel } from '../components/market/CompanyPanel'
 import { Panel, Stat } from '../components/market/Panel'
 import { TypicalRange } from '../components/market/TypicalRange'
@@ -117,6 +118,7 @@ export function StockResearchPage() {
 
       {ready && <TypicalRange symbol={upper} session={company.session_date} />}
       <CompanyPanel company={company} />
+      {ready && <CompanyNews key={`news-${upper}`} symbol={upper} />}
       <AlertPanel symbol={upper} />
       <ModelExperiment key={upper} symbol={upper} price={price} />
     </div>

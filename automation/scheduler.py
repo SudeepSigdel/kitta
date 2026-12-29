@@ -39,7 +39,19 @@ def latest_data_date():
     return pd.read_parquet(FEATURES, columns=["Date"])["Date"].max().date()
 
 
+def run_step(script: str, failure: str) -> None:
+    command = [sys.executable, str(PROJECT_ROOT / "automation" / script)]
+    if subprocess.run(command, cwd=PROJECT_ROOT).returncode != 0:
+        notify(failure)
+
+
+def save_floorsheet() -> None:
+    run_step("floorsheet.py", "NEPSE floorsheet capture failed; a day not saved now cannot be fetched later.")
+
+
 def run_pipeline() -> None:
+    # First: the exchange serves only the latest session, and the rest takes long.
+    save_floorsheet()
     family = model_family(datetime.now(NEPAL_TZ))
     command = [sys.executable, str(PROJECT_ROOT / "automation" / "daily_pipeline.py"), "--model-family", family]
     code = subprocess.run(command, cwd=PROJECT_ROOT).returncode
@@ -47,13 +59,9 @@ def run_pipeline() -> None:
     if code != 0:
         notify(f"NEPSE pipeline failed (exit code {code}). Data ends {latest_data_date()}.")
 
-    capture = [sys.executable, str(PROJECT_ROOT / "automation" / "capture_history.py")]
-    if subprocess.run(capture, cwd=PROJECT_ROOT).returncode != 0:
-        notify("NEPSE history capture failed; today's snapshot was not saved.")
-
-    ranges = [sys.executable, str(PROJECT_ROOT / "automation" / "range_log.py")]
-    if subprocess.run(ranges, cwd=PROJECT_ROOT).returncode != 0:
-        notify("NEPSE range log failed; today's forecasts were not recorded.")
+    run_step("capture_history.py", "NEPSE history capture failed; today's snapshot was not saved.")
+    run_step("range_log.py", "NEPSE range log failed; today's forecasts were not recorded.")
+    run_step("company_data.py", "Company news and dividend refresh failed; the site shows the earlier figures.")
 
 
 def main() -> None:
@@ -64,6 +72,12 @@ def main() -> None:
     if latest is None or latest < last_expected_trading_day():
         print(f"[scheduler] data ends {latest}; catching up now", flush=True)
         run_pipeline()
+    else:
+        # A restart is a chance to pick up anything a stopped server missed.
+        if not list((PROJECT_ROOT / "data" / "history" / "floorsheet").glob(f"{last_expected_trading_day()}*")):
+            save_floorsheet()
+        if not any((PROJECT_ROOT / "data" / "reference" / "company").glob("*.json")):
+            run_step("company_data.py", "Company news and dividend refresh failed.")
 
     while True:
         target = next_run(datetime.now(NEPAL_TZ))

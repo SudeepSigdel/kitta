@@ -23,6 +23,7 @@ const PaperPortfolioPage = lazy(() => import('./pages/PaperPortfolioPage').then(
 const AgentsPage = lazy(() => import('./pages/AgentsPage').then((m) => ({ default: m.AgentsPage })))
 const ScreenerPage = lazy(() => import('./pages/ScreenerPage').then((m) => ({ default: m.ScreenerPage })))
 const ComparePage = lazy(() => import('./pages/ComparePage').then((m) => ({ default: m.ComparePage })))
+const CalendarPage = lazy(() => import('./pages/CalendarPage').then((m) => ({ default: m.CalendarPage })))
 const ToolsPage = lazy(() => import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage })))
 const ChartPage = lazy(() => import('./pages/ChartPage').then((m) => ({ default: m.ChartPage })))
 const MySharesPage = lazy(() => import('./pages/MySharesPage').then((m) => ({ default: m.MySharesPage })))
@@ -53,6 +54,7 @@ function App() {
                   <Route path="/screener" element={<ScreenerPage />} />
                   <Route path="/compare" element={<ComparePage />} />
                   <Route path="/tools" element={<ToolsPage />} />
+                  <Route path="/calendar" element={<CalendarPage />} />
                   <Route path="/stocks/:symbol" element={<StockResearchPage />} />
                   <Route
                     path="/watchlist"

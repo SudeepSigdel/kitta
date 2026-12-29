@@ -14,6 +14,7 @@ import { useQuotes } from '../hooks/useQuotes'
 import { formatDate, formatMoney, formatPercent, formatPrice } from '../lib/format'
 import { fetchOverview, type MarketQuote } from '../lib/marketApi'
 import { changeClass, formatCompactMoney, formatCount } from '../lib/marketFormat'
+import { ComingUp } from '../components/market/ComingUp'
 import { loadShares, missingPriceNote, valueShares } from '../lib/myShares'
 
 const linkClass = 'text-sm font-bold text-blue-700 hover:underline dark:text-blue-400'
@@ -119,6 +120,8 @@ export function HomePage() {
           )}
         </Panel>
       </div>
+
+      {ready && <ComingUp held={shares.map((s) => s.symbol)} />}
 
       {ready ? <LazyChart /> : <div className="h-[34rem] sm:h-[40rem]" />}
 

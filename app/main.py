@@ -42,6 +42,7 @@ from app.repositories.evaluation_repository import EvaluationRepository
 from app.repositories.model_repository import ModelRepository
 from app.repositories.sector_repository import SectorRepository
 from app.repositories.stock_repository import StockRepository
+from app.api.routes.company import router as company_router
 from app.api.routes.price_range import router as price_range_router
 from app.services.exit_rules import ExitRulesService
 from app.cache import ResponseCache
@@ -231,6 +232,7 @@ app.include_router(market_router)
 app.include_router(chart_router)
 app.include_router(status_router)
 app.include_router(price_range_router)
+app.include_router(company_router)
 app.include_router(signals_router)
 app.include_router(positions_router)
 app.include_router(performance_router)
