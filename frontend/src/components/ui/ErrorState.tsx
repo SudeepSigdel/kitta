@@ -5,7 +5,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
     <div className="flex flex-col items-center justify-center gap-2 rounded-md border border-rose-200 bg-rose-50 px-6 py-12 text-center dark:border-rose-500/30 dark:bg-rose-500/10">
       <AlertTriangle className="h-6 w-6 text-rose-500" />
       <p className="text-sm font-medium text-rose-700 dark:text-rose-300">Couldn't load data</p>
-      <p className="max-w-sm text-xs text-rose-600/80 dark:text-rose-400/80">{message}</p>
+      <p className="max-w-sm text-xs text-rose-700 dark:text-rose-300">{message}</p>
       {onRetry && (
         <button
           onClick={onRetry}
