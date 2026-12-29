@@ -13,6 +13,8 @@ function usePageMeta() {
     const { title, description } = pageMeta(pathname)
     document.title = title
     document.querySelector('meta[name="description"]')?.setAttribute('content', description)
+    const link = document.querySelector('link[rel="canonical"]') ?? document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'canonical' }))
+    link.setAttribute('href', `https://kitta.sudeepsigdel.com.np${pathname}`)
   }, [pathname])
 }
 

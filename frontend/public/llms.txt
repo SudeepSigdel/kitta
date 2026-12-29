@@ -1,0 +1,22 @@
+# Kitta
+
+> Kitta is a free web and Android app for investors in the Nepal Stock Exchange (NEPSE). It is an independent,
+> non-commercial project and is not affiliated with NEPSE, CDSC, SEBON or any broker.
+
+## What it does
+- [Market overview](https://kitta.sudeepsigdel.com.np/markets): NEPSE index, turnover, sectors, top gainers and losers
+- [Screener](https://kitta.sudeepsigdel.com.np/screener): filter shares by price, valuation, dividend and technicals
+- [IPO and company calendar](https://kitta.sudeepsigdel.com.np/calendar): IPOs, right shares, book closure and general meetings
+- [Broker accumulation](https://kitta.sudeepsigdel.com.np/brokers): net buying by broker from the daily floorsheet
+- [Mutual fund NAV](https://kitta.sudeepsigdel.com.np/funds): listed funds' NAV against market price
+- [Calculators](https://kitta.sudeepsigdel.com.np/tools): broker commission, capital gains tax, average cost, bonus and right adjustments
+- [My shares](https://kitta.sudeepsigdel.com.np/my-shares): portfolio value and profit after fees and tax, stored only on the user's device
+- Stock pages at https://kitta.sudeepsigdel.com.np/stocks/SYMBOL, for example https://kitta.sudeepsigdel.com.np/stocks/NABIL
+
+## Data and limits
+- Prices come from NEPSE's public site through an unofficial interface and can lag by a few minutes.
+- Company news and dividend history are collected nightly from ShareSansar; each figure shows its date.
+- Nothing on Kitta is investment advice. [How far to trust the model](https://kitta.sudeepsigdel.com.np/trust)
+
+## Source
+- [Code on GitHub](https://github.com/SudeepSigdel/kitta)

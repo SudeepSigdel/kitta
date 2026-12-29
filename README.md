@@ -1,6 +1,8 @@
-# Kitta (NEPSE Signal Desk)
+# Kitta: a free NEPSE share market app
 
-An AI-powered stock signal platform for the Nepal Stock Exchange (NEPSE). Scrapes daily market data, trains XGBoost/Random Forest classifiers using walk-forward validation, and exposes a FastAPI backend + React dashboard with BUY / MODERATE / SELL / WEAK_SELL / HOLD signals, interactive candlestick charts, sector/market views, a live model-trust page with real backtest metrics, and persisted user accounts (watchlist + portfolio).
+**[Open Kitta](https://kitta.sudeepsigdel.com.np/)** · live prices and charts for the Nepal Stock Exchange (NEPSE), a screener, dividend history, IPO and book closure dates, broker accumulation, mutual fund NAV, calculators and a portfolio tracker that stays on your device.
+
+An independent, non-commercial project, not affiliated with NEPSE, CDSC or SEBON. It began as *NEPSE Signal Desk*, a research platform for stock signals: XGBoost and Random Forest classifiers with walk-forward validation, whose real (and modest) results are published on the [trust page](https://kitta.sudeepsigdel.com.np/trust).
 
 ![Python](https://img.shields.io/badge/python-3.11-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-0.135-green) ![React](https://img.shields.io/badge/React-18-61dafb) ![XGBoost](https://img.shields.io/badge/XGBoost-3.2-orange) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-336791) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 

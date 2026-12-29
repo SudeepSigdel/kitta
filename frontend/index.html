@@ -9,6 +9,9 @@
     <meta property="og:title" content="Kitta: NEPSE prices, charts, dividends and IPO dates" />
     <meta property="og:description" content="Live NEPSE index, share prices, charts, dividends and IPO dates. Free." />
     <meta property="og:image" content="https://kitta.sudeepsigdel.com.np/icon-512.png" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebApplication","name":"Kitta","url":"https://kitta.sudeepsigdel.com.np/","applicationCategory":"FinanceApplication","operatingSystem":"Web, Android","inLanguage":"en","description":"Free NEPSE market app for Nepali investors: live prices, charts, screener, dividends, IPO calendar, broker accumulation, mutual fund NAV and portfolio tracking.","offers":{"@type":"Offer","price":"0","priceCurrency":"NPR"},"sameAs":["https://github.com/SudeepSigdel/kitta"]}
+    </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon-192.png?v=2" />
     <link rel="apple-touch-icon" href="/icon-192.png?v=2" />
@@ -16,6 +19,20 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Read by crawlers and browsers without JavaScript. -->
+    <noscript>
+      <h1>Kitta: NEPSE share market app</h1>
+      <p>Kitta is a free app for the Nepal Stock Exchange (NEPSE): live share prices and index, charts, a screener,
+        dividend history, IPO and book closure dates, broker accumulation, mutual fund NAV, calculators and a portfolio tracker.</p>
+      <ul>
+        <li><a href="/markets">Market overview</a></li>
+        <li><a href="/screener">Share screener</a></li>
+        <li><a href="/calendar">IPO, book closure and AGM calendar</a></li>
+        <li><a href="/brokers">Broker accumulation</a></li>
+        <li><a href="/funds">Mutual fund NAV</a></li>
+        <li><a href="/tools">Share calculators</a></li>
+      </ul>
+    </noscript>
     <script>
       // Ask for the headline figure now, in parallel with the app download. See src/lib/early.ts.
       (function () {
