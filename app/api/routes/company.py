@@ -34,10 +34,12 @@ def accumulation():
     saved = company_store.read_json(company_store.ACCUMULATION_FILE)
     if not saved:
         return {"sessions": [], "bought": [], "sold": []}
+    # Mutual fund units have their own page and mostly move in blocks.
+    funds = {f["symbol"] for f in (company_store.read_json(company_store.FUNDS_FILE) or {}).get("funds", [])}
     active = [
         {"symbol": symbol, **entry}
         for symbol, entry in saved["shares"].items()
-        if entry["quantity"] >= floorsheet.MINIMUM_TRADED
+        if entry["trades"] >= floorsheet.MINIMUM_TRADES and symbol not in funds
     ]
 
     def ranked(key):

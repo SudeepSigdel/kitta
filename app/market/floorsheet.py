@@ -78,8 +78,8 @@ def broker_summary(rows: list) -> dict:
 
 
 WINDOW = 10
-# A share that hardly traded would show one broker "holding" all of it.
-MINIMUM_TRADED = 5000
+# A few block deals would show one broker "holding" all of a share.
+MINIMUM_TRADES = 100
 
 
 def load(path: Path) -> list[dict]:
@@ -95,13 +95,14 @@ def accumulation(root: Path = FLOORSHEET_DIR, window: int = WINDOW) -> Optional[
     files = sorted(root.glob("*.csv.gz"))[-window:]
     if not files:
         return None
-    net, traded = defaultdict(float), defaultdict(float)
+    net, traded, trades = defaultdict(float), defaultdict(float), defaultdict(int)
     for path in files:
         for row in load(path):
             symbol, quantity = row["stockSymbol"], float(row["contractQuantity"])
             net[symbol, str(row["buyerMemberId"])] += quantity
             net[symbol, str(row["sellerMemberId"])] -= quantity
             traded[symbol] += quantity
+            trades[symbol] += 1
 
     held = defaultdict(list)
     for (symbol, broker), quantity in net.items():
@@ -119,7 +120,7 @@ def accumulation(root: Path = FLOORSHEET_DIR, window: int = WINDOW) -> Optional[
         buyers = top([r for r in held[symbol] if r[1] > 0], symbol)
         sellers = top([r for r in held[symbol] if r[1] < 0], symbol)
         shares[symbol] = {
-            "quantity": quantity, "buyers": buyers, "sellers": sellers,
+            "quantity": quantity, "trades": trades[symbol], "buyers": buyers, "sellers": sellers,
             # How much of the trading ended with the three biggest net buyers or sellers.
             "bought_by_three": round(sum(r["share"] for r in buyers[:3]), 4),
             "sold_by_three": round(sum(r["share"] for r in sellers[:3]), 4),

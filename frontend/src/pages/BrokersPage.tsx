@@ -21,7 +21,7 @@ export function BrokersPage() {
         <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Broker accumulation</h1>
         <p className={`mt-1 max-w-prose text-sm ${muted}`}>
           Where a few brokers ended up with a large part of the trading. A broker acts for many clients, so this is not
-          proof that one investor is buying, and it says nothing about where the price goes next.
+          proof that one investor is buying, and it says nothing about where the price goes next. Shares that traded fewer than 100 times, and mutual funds, are left out.
         </p>
       </header>
       {!data && error ? (

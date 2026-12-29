@@ -1,4 +1,5 @@
-from app.market import floorsheet
+from app.api.routes import company
+from app.market import company_store, floorsheet
 
 
 def trade(contract, buyer, seller, quantity, symbol="NABIL"):
@@ -25,3 +26,13 @@ def test_only_the_latest_sessions_count(tmp_path):
         floorsheet.save([trade(day, 1, 2, 10)], f"2026-12-{day}", tmp_path)
     assert floorsheet.accumulation(tmp_path, window=2)["sessions"] == ["2026-12-12", "2026-12-13"]
     assert floorsheet.accumulation(tmp_path / "none") is None
+
+
+def test_ranking_leaves_out_block_deals_and_funds(tmp_path, monkeypatch):
+    rows = [trade(i, 58, 44, 10, "NABIL") for i in range(100)]
+    rows += [trade(200, 1, 2, 90000, "BLOCK")] + [trade(300 + i, 1, 2, 10, "FUND") for i in range(100)]
+    floorsheet.save(rows, "2026-12-29", tmp_path)
+    saved = {company_store.ACCUMULATION_FILE: floorsheet.accumulation(tmp_path),
+             company_store.FUNDS_FILE: {"funds": [{"symbol": "FUND"}]}}
+    monkeypatch.setattr(company_store, "read_json", saved.get)
+    assert [e["symbol"] for e in company.accumulation()["bought"]] == ["NABIL"]
