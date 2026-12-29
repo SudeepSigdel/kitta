@@ -42,20 +42,6 @@ export function CompanyPanel({ company }: { company: Company }) {
           </p>
         </div>
       )}
-
-      {!!f.dividends?.length && (
-        <details className="mt-4 text-xs text-zinc-500 dark:text-zinc-400">
-          <summary className="cursor-pointer font-medium">Cash dividend history</summary>
-          <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-4">
-            {f.dividends.map((d, i) => (
-              <li key={i} className="flex justify-between gap-2">
-                <span>FY {d.fiscal_year}</span>
-                <span className="text-zinc-800 dark:text-zinc-200">{fixed(d.percent)}%</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
     </Panel>
   )
 }

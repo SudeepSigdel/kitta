@@ -15,7 +15,7 @@ export function EventList({ events }: { events: CalendarEvent[] }) {
             <span className="font-bold text-zinc-900 dark:text-white">{e.symbol}</span>
           )}
           <span className="font-medium text-zinc-900 dark:text-zinc-100">{EVENT_LABELS[e.kind]}</span>
-          <span className="min-w-0 flex-1 text-zinc-600 dark:text-zinc-400">
+          <span className="min-w-0 basis-full text-zinc-600 dark:text-zinc-400 sm:flex-1 sm:basis-0">
             {e.url ? <a href={e.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{e.detail}</a> : e.detail}
           </span>
         </li>
