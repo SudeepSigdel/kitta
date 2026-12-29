@@ -68,3 +68,4 @@ data/reference/company/
 
 # The site's own icons must be committed.
 !frontend/public/*.png
+!frontend/android/app/src/main/res/**/*.png
