@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStocksContext } from '../../context/StocksContext'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { useLang } from '../../lib/i18n'
 import { useNames } from '../../hooks/useNames'
 import { searchShares } from '../../lib/search'
 import { useQuotes } from '../../hooks/useQuotes'
@@ -19,6 +20,7 @@ export function SearchInput() {
   const navigate = useNavigate()
   const debouncedQuery = useDebouncedValue(query, 120)
   const names = useNames(open)
+  const { t } = useLang()
 
   const matches = useMemo(() => {
     const scored = new Map(stocks.map((s) => [s.symbol, s]))
@@ -43,7 +45,7 @@ export function SearchInput() {
           ref={inputRef}
           type="text"
           value={query}
-          placeholder="Search name or code"
+          placeholder={t('Search shares')}
           aria-label="Search shares by company name or code"
           className="w-full min-w-0 bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100"
           onChange={(e) => {

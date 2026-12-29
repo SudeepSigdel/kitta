@@ -1,6 +1,6 @@
 # Kitta: a free NEPSE share market app
 
-**[Open Kitta](https://kitta.sudeepsigdel.com.np/)** · live prices and charts for the Nepal Stock Exchange (NEPSE), a screener, dividend history, IPO and book closure dates, broker accumulation, mutual fund NAV, calculators and a portfolio tracker that stays on your device.
+**[Open Kitta](https://kitta.sudeepsigdel.com.np/)** · live prices and charts for the Nepal Stock Exchange (NEPSE), a screener, dividend history, IPO and book closure dates, broker accumulation, mutual fund NAV, calculators, a watchlist and family portfolios that stay on your device, a Nepali language option and an [Android app](docs/android-app.md).
 
 An independent, non-commercial project, not affiliated with NEPSE, CDSC or SEBON. It began as *NEPSE Signal Desk*, a research platform for stock signals: XGBoost and Random Forest classifiers with walk-forward validation, whose real (and modest) results are published on the [trust page](https://kitta.sudeepsigdel.com.np/trust).
 

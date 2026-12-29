@@ -12,6 +12,7 @@
 - [Share market basics](https://kitta.sudeepsigdel.com.np/learn): NEPSE terms explained
 - [Mutual fund NAV](https://kitta.sudeepsigdel.com.np/funds): listed funds' NAV against market price
 - [Calculators](https://kitta.sudeepsigdel.com.np/tools): broker commission, capital gains tax, average cost, bonus and right adjustments
+- Family portfolios, recorded sales, a watchlist without an account, and a Nepali language option
 - [My shares](https://kitta.sudeepsigdel.com.np/my-shares): portfolio value and profit after fees and tax, stored only on the user's device
 - Stock pages at https://kitta.sudeepsigdel.com.np/stocks/SYMBOL, for example https://kitta.sudeepsigdel.com.np/stocks/NABIL
 

@@ -8,6 +8,7 @@ export type Lang = 'en' | 'ne'
 
 export const NEPALI: Record<string, string> = {
   Home: 'गृहपृष्ठ',
+  'Search shares': 'सेयर खोज्नुहोस्',
   Market: 'बजार',
   Charts: 'चार्ट',
   'My shares': 'मेरो सेयर',
