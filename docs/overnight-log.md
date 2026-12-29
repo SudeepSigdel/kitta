@@ -64,6 +64,22 @@
 - Holdings no longer read "Rs 0.00" while prices are missing.
 - Range forecasts are logged nightly and scored when due.
 
-Checks still owed (held for a shared-machine memory window): restore from a good
-backup file in a browser; the zero-total fix on screen; a fresh build; the full
-accessibility pass; `experiments/range_coverage.py` (retrains the model).
+Checks run afterwards, with the machine to itself (5 GB RAM free before and after timing):
+
+- Time to first price, five alternating cold runs each, medians: home 6.01 s to 3.17 s,
+  stock page 4.74 s to 3.05 s. Return visits 3.17 s and 3.03 s. Under 3 s was not
+  reached: the prices arrive by about 1.9 s, but the 90 KB app script only finishes at
+  about 3.1 s on this simulated line.
+- Backend 187 passed, 1 skipped; frontend 61 passed; production build succeeds;
+  accessibility pass: no violations.
+- Dividends and backup on phone and desktop widths: a damaged file, a bare list and an
+  unknown version change nothing; restore asks first and replaces (never merges); a
+  download and restore gives identical data.
+- Range coverage 2024 to 2026 (target 80%): calm, middle and volatile days 83.5%,
+  86.9%, 82.5%; calm to volatile stocks 85.6% to 83.0%; sectors 81.9% to 89.0%;
+  years 80.2%, 85.8%, 88.2%. No group falls below target, so the panel is unchanged.
+  Ranges are if anything a little wide lately. Single stocks were not examined.
+
+Not verified: a real phone or slow network; a real notification; asset caching on
+Cloudflare; the range log and panel on the server; the Docker image since these
+changes; a market-hours session; tax and commission rates.

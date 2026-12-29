@@ -34,7 +34,7 @@ def main() -> None:
         lambda s: pd.qcut(s.rank(method="first"), 3, labels=labels).astype(str) if len(s) >= 3 else "middle")
 
     result = pd.concat([
-        table(scored, scored["market"], "market that month"),
+        table(scored, scored["market"], "market that day"),
         table(scored, scored["stock"], "this stock against others"),
         table(scored, scored["sector"], "sector"),
         table(scored, scored["Date"].dt.year, "year"),

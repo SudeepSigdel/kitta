@@ -1,0 +1,22 @@
+group,split,forecasts,inside
+calm,market that day,19866,0.8348937883821604
+middle,market that day,20247,0.8691658023410875
+volatile,market that day,20212,0.8249554719968336
+calm,this stock against others,20269,0.8560363116088608
+middle,this stock against others,19955,0.8426960661488349
+volatile,this stock against others,20101,0.8303566986717079
+Commercial Banks,sector,9797,0.8493416351944473
+Development Banks,sector,4313,0.8223974031996291
+Finance,sector,3080,0.8201298701298702
+Hotels And Tourism,sector,3697,0.8566405193400054
+Hydropower,sector,16707,0.8366552941880648
+Investment,sector,2446,0.8262469337694195
+Life Insurance,sector,4298,0.840856212191717
+Manufacturing And Processing,sector,2680,0.8899253731343284
+Microfinance,sector,6668,0.8530293941211757
+Non-Life Insurance,sector,4245,0.8501766784452297
+Others,sector,1780,0.8191011235955056
+Tradings,sector,614,0.8859934853420195
+2024,year,22704,0.8021494009866103
+2025,year,21828,0.8577056991020707
+2026,year,15793,0.8816564300639523
