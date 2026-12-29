@@ -1,5 +1,6 @@
 import { Menu } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import { useLang } from '../../lib/i18n'
 import { MoreMenu } from './MoreMenu'
 import { MORE, PRIMARY, type NavItem } from './navItems'
 
@@ -14,12 +15,13 @@ const tabClass = (active: boolean) =>
   }`
 
 export function BottomNav() {
+  const { t } = useLang()
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] dark:border-zinc-800 dark:bg-zinc-950 md:hidden">
       {TABS.map((item) => (
         <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => tabClass(isActive)}>
           <item.icon className="h-5 w-5" />
-          {item.short ?? item.label}
+          {t(item.short ?? item.label)}
         </NavLink>
       ))}
       <MoreMenu
@@ -29,7 +31,7 @@ export function BottomNav() {
         trigger={(active) => (
           <span className={tabClass(active)}>
             <Menu className="h-5 w-5" />
-            More
+            {t('More')}
           </span>
         )}
       />

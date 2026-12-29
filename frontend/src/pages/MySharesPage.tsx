@@ -13,6 +13,7 @@ import { Link } from 'react-router-dom'
 import { Panel, Stat } from '../components/market/Panel'
 import { EmptyState } from '../components/ui/EmptyState'
 import { useQuotes } from '../hooks/useQuotes'
+import { useLang } from '../lib/i18n'
 import { formatDate, formatMoney, formatPrice, localDate } from '../lib/format'
 import { changeClass, formatCount } from '../lib/marketFormat'
 import { parseHoldings, type OwnedShare } from '../lib/meroshare'
@@ -25,6 +26,7 @@ const inputClass =
   'w-28 rounded-lg border border-transparent bg-zinc-100 px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-blue-400 dark:bg-zinc-800 dark:text-zinc-100'
 
 export function MySharesPage() {
+  const { t } = useLang()
   const [people, setPeople] = useState(loadPeople)
   const [selected, setSelected] = useState(ME.id)
   const [name, setName] = useState<string | null>(null)
@@ -61,7 +63,7 @@ export function MySharesPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">My shares</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">{t('My shares')}</h1>
         <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
           What you hold, what it is worth today, and what you would keep if you sold.
           Your holdings stay in this browser and are never uploaded.
@@ -73,7 +75,7 @@ export function MySharesPage() {
           <button key={p.id} type="button" aria-pressed={p.id === person.id} onClick={() => setSelected(p.id)} className={chip(p.id === person.id)}>{p.name}</button>
         ))}
         {name === null ? (
-          <button type="button" onClick={() => setName('')} className="text-sm font-bold text-blue-700 dark:text-blue-400">Add a family member</button>
+          <button type="button" onClick={() => setName('')} className="text-sm font-bold text-blue-700 dark:text-blue-400">{t('Add a family member')}</button>
         ) : (
           <form onSubmit={addPerson} className="flex gap-2">
             <input autoFocus aria-label="Their name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
@@ -107,6 +109,7 @@ function Everyone({ people }: { people: Person[] }) {
 }
 
 function Portfolio({ person, onChange }: { person: string; onChange: () => void }) {
+  const { t } = useLang()
   const [shares, setShares] = useState(() => loadShares(person))
   const [sales, setSales] = useState(() => readList<Sale>(keyFor('share-sales', person)))
   const [selling, setSelling] = useState<string | null>(null)
@@ -192,7 +195,7 @@ function Portfolio({ person, onChange }: { person: string; onChange: () => void 
   const extras = (
     <>
       {sales.length > 0 && (
-        <Panel title="Sold" caption={`Realised profit so far: ${formatMoney(sales.reduce((n, s) => n + s.profit, 0), { signed: true })}, after fees and tax`}>
+        <Panel title={t('Sold')} caption={`Realised profit so far: ${formatMoney(sales.reduce((n, s) => n + s.profit, 0), { signed: true })}, after fees and tax`}>
           <ul className="divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
             {sales.map((s) => (
               <li key={s.id} className="flex flex-wrap items-baseline gap-x-3 py-2 text-zinc-700 dark:text-zinc-300">
@@ -211,7 +214,7 @@ function Portfolio({ person, onChange }: { person: string; onChange: () => void 
 
   return (
     <>
-      <Panel title="Add holdings" caption="Import the My WACC report from Meroshare as CSV, or type each purchase. Buying more of a share you hold averages the cost.">
+      <Panel title={t('Add holdings')} caption="Import the My WACC report from Meroshare as CSV, or type each purchase. Buying more of a share you hold averages the cost.">
         <div className="flex flex-wrap items-end gap-3">
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-bold text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900">
             <Upload className="h-4 w-4" /> Import CSV
@@ -236,11 +239,11 @@ function Portfolio({ person, onChange }: { person: string; onChange: () => void 
         <>
           <Panel caption={undefined}>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <Stat label="Worth today" value={money(totals.value)} note={snapshot ? `Prices of ${formatDate(snapshot.session_date)}` : 'Loading prices'} />
-              <Stat label="Invested" value={money(totals.cost)} />
-              <Stat label="Today" value={money(totals.today, true)} valueClass={changeClass(totals.today)} />
+              <Stat label={t('Worth today')} value={money(totals.value)} note={snapshot ? `Prices of ${formatDate(snapshot.session_date)}` : 'Loading prices'} />
+              <Stat label={t('Invested')} value={money(totals.cost)} />
+              <Stat label={t('Today')} value={money(totals.today, true)} valueClass={changeClass(totals.today)} />
               <Stat
-                label="Profit if sold now"
+                label={t('Profit if sold now')}
                 value={money(totals.profit, true)}
                 valueClass={changeClass(totals.profit)}
                 note={`After fees and ${rates.short * 100}% short-term tax (rate unconfirmed)`}
@@ -279,7 +282,7 @@ function Portfolio({ person, onChange }: { person: string; onChange: () => void 
                     <td className={`px-2 py-2 text-right sm:px-3 ${changeClass(r.profit)}`}>{formatMoney(r.profit, { signed: true })}</td>
                     <td className="px-2 py-2 text-right sm:px-3">
                       <div className="flex flex-col items-end gap-2 sm:flex-row sm:justify-end">
-                      <button type="button" aria-label={`Sell ${r.symbol}`} onClick={() => setSelling(r.symbol)} className="text-xs font-bold text-blue-700 dark:text-blue-400">Sell</button>
+                      <button type="button" aria-label={`Sell ${r.symbol}`} onClick={() => setSelling(r.symbol)} className="text-xs font-bold text-blue-700 dark:text-blue-400">{t('Sell')}</button>
                       <button type="button" aria-label={`Remove ${r.symbol}`} onClick={() => save(shares.filter((s) => s.symbol !== r.symbol))} className="text-zinc-400 hover:text-rose-500">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

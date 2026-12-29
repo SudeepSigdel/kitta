@@ -16,6 +16,7 @@ import { fetchOverview, type MarketQuote } from '../lib/marketApi'
 import { changeClass, formatCompactMoney, formatCount } from '../lib/marketFormat'
 import { ComingUp } from '../components/market/ComingUp'
 import { useWatchlist } from '../hooks/useWatchlist'
+import { useLang } from '../lib/i18n'
 import { loadShares, missingPriceNote, valueShares } from '../lib/myShares'
 
 const linkClass = 'text-sm font-bold text-blue-700 hover:underline dark:text-blue-400'
@@ -36,8 +37,9 @@ function Row({ symbol, note, price, change }: { symbol: string; note?: string; p
 }
 
 function Movers({ title, rows }: { title: string; rows: MarketQuote[] }): ReactNode {
+  const { t } = useLang()
   return (
-    <Panel title={title} action={<Link to="/screener" className={linkClass}>Screen all</Link>}>
+    <Panel title={t(title)} action={<Link to="/screener" className={linkClass}>{t('Screen all')}</Link>}>
       <ul>
         {rows.map((q) => (
           <Row key={q.symbol} symbol={q.symbol} price={q.price} change={q.change_pct} />
@@ -49,6 +51,7 @@ function Movers({ title, rows }: { title: string; rows: MarketQuote[] }): ReactN
 
 export function HomePage() {
   const { symbols: watched } = useWatchlist()
+  const { t } = useLang()
   const snapshot = useQuotes()
   const { data, error } = usePolling(fetchOverview, [], 60_000)
   const { value: overview, saved } = useSaved('overview', data)
@@ -69,7 +72,7 @@ export function HomePage() {
       <div className="grid items-start gap-10 lg:grid-cols-[3fr_2fr]">
         <section className="min-w-0">
           <h1 className="text-sm text-zinc-500 dark:text-zinc-400">
-            NEPSE{overview && !saved && `, ${overview.market_open ? 'trading now' : `closed ${formatDate(overview.session_date)}`}`}
+            NEPSE{overview && !saved && `, ${overview.market_open ? t('trading now') : `${t('closed')} ${formatDate(overview.session_date)}`}`}
           </h1>
           <p className="text-6xl font-extrabold tracking-tighter text-zinc-900 dark:text-white sm:text-7xl">{formatPrice(latest?.c)}</p>
           {saved && overview && <SavedNote date={overview.session_date} failed={Boolean(error)} />}
@@ -82,17 +85,17 @@ export function HomePage() {
                 {change > 0 ? '+' : ''}{change.toFixed(2)} ({formatPercent((change / previous.c) * 100, { signed: true, digits: 2 })})
               </span>
             )}
-            {overview && <span className="text-sm text-zinc-500 dark:text-zinc-400">Turnover {formatCompactMoney(overview.totals.turnover)}</span>}
+            {overview && <span className="text-sm text-zinc-500 dark:text-zinc-400">{t('Turnover')} {formatCompactMoney(overview.totals.turnover)}</span>}
           </p>
           {up + down > 0 && (
             <div className="mt-4 flex gap-1 text-sm font-bold text-white">
-              <span className="whitespace-nowrap rounded-md bg-emerald-600 px-2.5 py-1" style={{ flexGrow: up }}>{up} shares up</span>
-              <span className="whitespace-nowrap rounded-md bg-rose-600 px-2.5 py-1 text-right" style={{ flexGrow: down }}>{down} down</span>
+              <span className="whitespace-nowrap rounded-md bg-emerald-600 px-2.5 py-1" style={{ flexGrow: up }}>{up} {t('shares up')}</span>
+              <span className="whitespace-nowrap rounded-md bg-rose-600 px-2.5 py-1 text-right" style={{ flexGrow: down }}>{down} {t('down')}</span>
             </div>
           )}
         </section>
 
-        <Panel title="Yours" action={<Link to="/my-shares" className={linkClass}>{shares.length ? 'See all' : 'Add shares'}</Link>}>
+        <Panel title={t('Yours')} action={<Link to="/my-shares" className={linkClass}>{t(shares.length ? 'See all' : 'Add shares')}</Link>}>
           {shares.length && !mine.priced ? (
             <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
               {snapshot
@@ -102,7 +105,7 @@ export function HomePage() {
           ) : shares.length ? (
             <>
               <p className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">{formatMoney(mine.totals.value)}</p>
-              <p className={`text-sm font-bold ${changeClass(mine.totals.today)}`}>{formatMoney(mine.totals.today, { signed: true })} today</p>
+              <p className={`text-sm font-bold ${changeClass(mine.totals.today)}`}>{formatMoney(mine.totals.today, { signed: true })} {t('today')}</p>
               {mine.unpriced.length > 0 && (
                 <p className="mt-1 text-sm font-medium text-amber-800 dark:text-amber-300">{missingPriceNote(mine.unpriced, shares.length)}</p>
               )}
@@ -124,7 +127,7 @@ export function HomePage() {
       </div>
 
       {watched.length > 0 && (
-        <Panel title="Watching" action={<Link to="/watchlist" className={linkClass}>See all</Link>}>
+        <Panel title={t('Watching')} action={<Link to="/watchlist" className={linkClass}>{t('See all')}</Link>}>
           <ul className="grid gap-x-10 sm:grid-cols-2">
             {watched.slice(0, 8).map((symbol) => {
               const quote = quotes.find((q) => q.symbol === symbol)

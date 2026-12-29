@@ -1,3 +1,4 @@
+import { useLang } from '../../lib/i18n'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, matchPath, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -17,6 +18,7 @@ export function MoreMenu({ items, className, panelClass, trigger }: {
   panelClass: string
   trigger: (active: boolean) => ReactNode
 }) {
+  const { t } = useLang()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
@@ -47,7 +49,7 @@ export function MoreMenu({ items, className, panelClass, trigger }: {
           {items.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => itemClass(isActive)}>
               <item.icon className="h-4 w-4" />
-              {item.label}
+              {t(item.label)}
             </NavLink>
           ))}
           <div className="mt-1 border-t border-zinc-100 pt-1 dark:border-zinc-800">

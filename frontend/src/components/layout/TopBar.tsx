@@ -2,6 +2,7 @@ import { ChevronDown, Moon, Sun } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { APP_TITLE } from '../../config'
 import { useQuotes } from '../../hooks/useQuotes'
+import { setLang, useLang } from '../../lib/i18n'
 import { useTheme } from '../../hooks/useTheme'
 import { Logo } from '../brand/Logo'
 import { SearchInput } from '../ui/SearchInput'
@@ -10,6 +11,7 @@ import { MORE, PRIMARY } from './navItems'
 
 export function TopBar() {
   const { isDark, toggleTheme } = useTheme()
+  const { lang, t } = useLang()
   const open = useQuotes()?.market_open
 
   return (
@@ -40,7 +42,7 @@ export function TopBar() {
                 }`
               }
             >
-              {item.label}
+              {t(item.label)}
             </NavLink>
           ))}
           <MoreMenu
@@ -49,7 +51,7 @@ export function TopBar() {
             panelClass="absolute right-0 top-full mt-1 w-64"
             trigger={(active) => (
               <span className={`flex items-center gap-1 px-2.5 text-sm font-semibold ${active ? 'text-blue-700 dark:text-blue-400' : 'text-zinc-500 dark:text-zinc-400'}`}>
-                More <ChevronDown className="h-3.5 w-3.5" />
+                {t('More')} <ChevronDown className="h-3.5 w-3.5" />
               </span>
             )}
           />
@@ -58,6 +60,15 @@ export function TopBar() {
         <div className="ml-auto flex min-w-0 flex-1 justify-end">
           <SearchInput />
         </div>
+        <button
+          type="button"
+          onClick={() => setLang(lang === 'ne' ? 'en' : 'ne')}
+          aria-label={lang === 'ne' ? 'Use English' : 'नेपालीमा हेर्नुहोस्'}
+          lang={lang === 'ne' ? 'en' : 'ne'}
+          className="shrink-0 rounded-md px-1.5 py-1.5 text-sm font-bold text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+        >
+          {lang === 'ne' ? 'EN' : 'ने'}
+        </button>
         <button
           type="button"
           onClick={toggleTheme}
