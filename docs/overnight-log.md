@@ -118,3 +118,32 @@ Tests: backend 187 passed, 1 skipped; frontend 66 passed.
 - On commit d2506a6: backend 187 passed, 1 skipped; frontend 69 passed; accessibility
   pass over 16 pages (now including My shares, watchlist, paper and trade, signed out),
   both themes, phone and desktop: no violations.
+
+## Signed-in pages
+
+Run on a local copy: throwaway SQLite, accounts made by email sign-up, a test-only
+launcher that sets NABIL's "live" price and marks the market open. No Google login, live
+server or real database.
+
+Money, checked by hand against the fee code and the page: buy 100 at 500 (pay 50,187.50);
+sell 40 at 560 (receive 22,124.80, gain 2,049.80); sell 30 at 440 (receive 13,125.50,
+loss 1,930.75); cash, equity, reservation, realized total and fees all matched. Limits
+at -15.2% and +15.2% rejected, -14% queued, +15% accepted. Another account and a signed
+out visitor got 404 / 401 on reading, resetting, ordering, cancelling and deleting.
+
+Fixed:
+- Production ran with the public default sign-in key if none was set. It now refuses.
+- A server that could not be reached signed you out; an expired session did not.
+- A failed load looked like an empty account (including "open your first paper account").
+- Failed watchlist and holding changes were silent.
+- Importing browser watchlist/holdings into an account deleted them even if it failed.
+- Sell estimate could differ from the fill by a paisa.
+- "The market 0.00%" with no stock compared; contrast, table headers, a table that could
+  not be scrolled by keyboard, buy/sell selection and two unlabelled fields.
+
+Left as they are: the public leaderboard shows account names and masked emails
+(`al***@example.com`); the sign-in token is kept in browser storage and stays valid until
+it expires, also after signing out.
+
+Not done: Google sign-in, a real screen reader, settlement of queued orders in a browser,
+phone hardware.
