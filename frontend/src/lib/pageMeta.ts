@@ -6,6 +6,7 @@ const PAGES: Record<string, [string, string]> = {
   '/markets': ['NEPSE market: turnover, sectors and top movers', 'Turnover, sector moves, top gainers and losers on NEPSE today.'],
   '/screener': ['Share screener for NEPSE', 'Filter NEPSE shares by price, P/E, book value, dividend and technicals.'],
   '/calendar': ['IPO, book closure and AGM calendar', 'Upcoming IPOs, right shares, book closure dates and general meetings in Nepal.'],
+  '/brokers': ['Broker accumulation in NEPSE', 'Which shares a few brokers are buying up or selling off, from the daily floorsheet. Free.'],
   '/funds': ['Mutual fund NAV and discount', 'Net asset value of Nepal’s listed mutual funds against their market price.'],
   '/my-shares': ['My shares: portfolio and profit after tax', 'See what your shares are worth and what you would keep after fees and tax.'],
   '/tools': ['Share calculators: fees, tax, WACC and dividends', 'Broker commission, capital gains tax, WACC, right and bonus share calculators.'],

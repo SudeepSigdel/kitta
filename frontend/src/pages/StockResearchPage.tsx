@@ -6,6 +6,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { AlertPanel } from '../components/market/AlertPanel'
 import { CompanyNews } from '../components/market/CompanyNews'
 import { CompanyPanel } from '../components/market/CompanyPanel'
+import { Levels } from '../components/market/Levels'
 import { Panel, Stat } from '../components/market/Panel'
 import { TypicalRange } from '../components/market/TypicalRange'
 import { ModelExperiment } from '../components/stock/ModelExperiment'
@@ -128,6 +129,7 @@ export function StockResearchPage() {
         </Panel>
       )}
 
+      {bars && bars.length > 0 && <Levels bar={bars[bars.length - 1]} />}
       {ready && <TypicalRange symbol={upper} session={company.session_date} />}
       <CompanyPanel company={company} />
       {ready && <CompanyNews key={`news-${upper}`} symbol={upper} />}

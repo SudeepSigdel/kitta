@@ -75,3 +75,53 @@ def broker_summary(rows: list) -> dict:
 
     buyers, sellers = top(bought), top(sold)
     return {s: {"quantity": traded[s], "buyers": buyers[s], "sellers": sellers[s]} for s in traded}
+
+
+WINDOW = 10
+# A share that hardly traded would show one broker "holding" all of it.
+MINIMUM_TRADED = 5000
+
+
+def load(path: Path) -> list[dict]:
+    with gzip.open(path, "rt", encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def accumulation(root: Path = FLOORSHEET_DIR, window: int = WINDOW) -> Optional[dict]:
+    """
+    Net buying by broker over the last saved sessions: what each bought less what it sold.
+    A broker trades for many clients, so this is not one investor's position.
+    """
+    files = sorted(root.glob("*.csv.gz"))[-window:]
+    if not files:
+        return None
+    net, traded = defaultdict(float), defaultdict(float)
+    for path in files:
+        for row in load(path):
+            symbol, quantity = row["stockSymbol"], float(row["contractQuantity"])
+            net[symbol, str(row["buyerMemberId"])] += quantity
+            net[symbol, str(row["sellerMemberId"])] -= quantity
+            traded[symbol] += quantity
+
+    held = defaultdict(list)
+    for (symbol, broker), quantity in net.items():
+        if quantity:
+            held[symbol].append((broker, quantity))
+
+    def top(rows, symbol):
+        return [
+            {"broker": b, "quantity": abs(q), "share": round(abs(q) / traded[symbol], 4)}
+            for b, q in sorted(rows, key=lambda r: (-abs(r[1]), r[0]))[:TOP]
+        ]
+
+    shares = {}
+    for symbol, quantity in traded.items():
+        buyers = top([r for r in held[symbol] if r[1] > 0], symbol)
+        sellers = top([r for r in held[symbol] if r[1] < 0], symbol)
+        shares[symbol] = {
+            "quantity": quantity, "buyers": buyers, "sellers": sellers,
+            # How much of the trading ended with the three biggest net buyers or sellers.
+            "bought_by_three": round(sum(r["share"] for r in buyers[:3]), 4),
+            "sold_by_three": round(sum(r["share"] for r in sellers[:3]), 4),
+        }
+    return {"sessions": [p.name.split(".")[0] for p in files], "shares": shares}

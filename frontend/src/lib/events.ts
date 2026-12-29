@@ -46,6 +46,20 @@ export interface Brokers {
   sellers: Broker[]
 }
 
+export interface Accumulation {
+  symbol: string
+  quantity: number
+  buyers: Array<{ broker: string; quantity: number; share: number }>
+  sellers: Array<{ broker: string; quantity: number; share: number }>
+  bought_by_three: number
+  sold_by_three: number
+}
+
+export const fetchAccumulation = async () =>
+  (await api.get<{ sessions: string[]; bought: Accumulation[]; sold: Accumulation[] }>('/api/accumulation')).data
+export const fetchAccumulationFor = async (symbol: string) =>
+  (await api.get<Accumulation & { sessions: string[] }>(`/api/accumulation/${symbol.split('/').map(encodeURIComponent).join('/')}`)).data
+
 export const EVENT_LABELS: Record<CalendarEvent['kind'], string> = {
   book_close: 'Book closes',
   agm: 'General meeting',

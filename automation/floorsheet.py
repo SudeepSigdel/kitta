@@ -35,6 +35,7 @@ def capture(url: str, client=httpx) -> str:
     company_store.write_json(
         company_store.BROKERS_FILE, {"session_date": session, "symbols": floorsheet.broker_summary(rows)}
     )
+    company_store.write_json(company_store.ACCUMULATION_FILE, floorsheet.accumulation())
     return session
 
 

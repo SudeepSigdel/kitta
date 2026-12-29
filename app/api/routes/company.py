@@ -4,7 +4,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, HTTPException
 
-from app.market import company_store
+from app.market import company_store, floorsheet
 from app.trading.calendar import NEPAL_TZ
 
 router = APIRouter()
@@ -26,6 +26,33 @@ def company_events(symbol: str):
 @router.get("/api/funds")
 def funds():
     return company_store.read_json(company_store.FUNDS_FILE) or {"checked": None, "funds": []}
+
+
+@router.get("/api/accumulation")
+def accumulation():
+    """Shares where a few brokers ended up with much of the trading, one way or the other."""
+    saved = company_store.read_json(company_store.ACCUMULATION_FILE)
+    if not saved:
+        return {"sessions": [], "bought": [], "sold": []}
+    active = [
+        {"symbol": symbol, **entry}
+        for symbol, entry in saved["shares"].items()
+        if entry["quantity"] >= floorsheet.MINIMUM_TRADED
+    ]
+
+    def ranked(key):
+        return sorted(active, key=lambda e: (-e[key], e["symbol"]))[:30]
+
+    return {"sessions": saved["sessions"], "bought": ranked("bought_by_three"), "sold": ranked("sold_by_three")}
+
+
+@router.get("/api/accumulation/{symbol:path}")
+def accumulation_for(symbol: str):
+    saved = company_store.read_json(company_store.ACCUMULATION_FILE)
+    entry = saved and saved["shares"].get(symbol.upper())
+    if not entry:
+        raise HTTPException(status_code=404, detail="No broker figures for this security")
+    return {"symbol": symbol.upper(), "sessions": saved["sessions"], **entry}
 
 
 @router.get("/api/brokers/{symbol:path}")

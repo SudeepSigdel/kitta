@@ -10,6 +10,7 @@ from typing import Optional
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 COMPANY_DIR = PROJECT_ROOT / "data" / "reference" / "company"
 ISSUES_FILE = PROJECT_ROOT / "data" / "reference" / "issues.json"
+ACCUMULATION_FILE = PROJECT_ROOT / "data" / "reference" / "company" / "accumulation.json"
 FUNDS_FILE = PROJECT_ROOT / "data" / "reference" / "funds.json"
 BROKERS_FILE = PROJECT_ROOT / "data" / "reference" / "brokers.json"
 

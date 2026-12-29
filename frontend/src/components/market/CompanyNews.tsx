@@ -1,5 +1,6 @@
 import { usePolling } from '../../hooks/usePolling'
-import { fetchBrokers, fetchCompanyRecord, isOld, type Broker, type Headline } from '../../lib/events'
+import { Link } from 'react-router-dom'
+import { fetchAccumulationFor, fetchBrokers, fetchCompanyRecord, isOld, type Broker, type Headline } from '../../lib/events'
 import { formatDate } from '../../lib/format'
 import { formatCount } from '../../lib/marketFormat'
 import { Panel, Stat } from './Panel'
@@ -51,6 +52,7 @@ function BrokerList({ title, rows }: { title: string; rows: Broker[] }) {
 export function CompanyNews({ symbol }: { symbol: string }) {
   const { data: record } = usePolling(() => fetchCompanyRecord(symbol), [symbol])
   const { data: brokers } = usePolling(() => fetchBrokers(symbol), [symbol])
+  const { data: held } = usePolling(() => fetchAccumulationFor(symbol), [symbol])
   const profile = record?.profile
   const dividends = record?.dividends ?? []
 
@@ -102,6 +104,14 @@ export function CompanyNews({ symbol }: { symbol: string }) {
             <BrokerList title="Bought most" rows={brokers.buyers} />
             <BrokerList title="Sold most" rows={brokers.sellers} />
           </div>
+          {held && held.sessions.length > 1 && (
+            <p className="mt-4 text-sm text-zinc-700 dark:text-zinc-300">
+              Over the last {held.sessions.length} sessions collected, the three biggest net buyers kept{' '}
+              <strong>{Math.round(held.bought_by_three * 100)}%</strong> of the shares traded
+              {held.buyers[0] && `, led by broker ${held.buyers[0].broker}`}.{' '}
+              <Link to="/brokers" className="font-bold underline underline-offset-2">Compare all shares</Link>
+            </p>
+          )}
         </Panel>
       )}
 
