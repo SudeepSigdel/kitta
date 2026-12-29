@@ -306,3 +306,9 @@ def test_a_zero_market_value_during_trading_is_treated_as_not_known():
     totals = parse_totals({"Total Turnover Rs:": 5.0, "Total Market Capitalization Rs:": 0, "Total Float Market Capitalization Rs:": 0})
     assert (totals["turnover"], totals["market_cap"], totals["float_market_cap"]) == (5.0, None, None)
 
+
+def test_the_backup_source_cannot_fill_the_market_value_with_zero():
+    during_trading = {**SUMMARY, "overall": {**SUMMARY["overall"], "mc": "0", "fc": "0"}}
+    totals = merolagani.parse_market_summary(during_trading)["totals"]
+    assert (totals["market_cap"], totals["float_market_cap"]) == (None, None)
+

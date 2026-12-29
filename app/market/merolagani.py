@@ -73,8 +73,9 @@ def parse_market_summary(payload: dict) -> dict:
             "volume": _num(overall.get("q")),
             "transactions": _num(overall.get("tn")),
             "securities_traded": _num(overall.get("st")),
-            "market_cap": _num(overall.get("mc")),
-            "float_market_cap": _num(overall.get("fc")),
+            # Zero while trading is on; a market is never worth nothing.
+            "market_cap": _num(overall.get("mc")) or None,
+            "float_market_cap": _num(overall.get("fc")) or None,
         },
         "breadth": {
             "advancers": sum(1 for c in moved if c > 0),
