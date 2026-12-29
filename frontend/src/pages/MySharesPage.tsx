@@ -282,7 +282,7 @@ function Portfolio({ person, onChange }: { person: string; onChange: () => void 
                     <td className={`px-2 py-2 text-right sm:px-3 ${changeClass(r.profit)}`}>{formatMoney(r.profit, { signed: true })}</td>
                     <td className="px-2 py-2 text-right sm:px-3">
                       <div className="flex flex-col items-end gap-2 sm:flex-row sm:justify-end">
-                      <button type="button" aria-label={`Sell ${r.symbol}`} onClick={() => setSelling(r.symbol)} className="text-xs font-bold text-blue-700 dark:text-blue-400">{t('Sell')}</button>
+                      <button type="button" aria-label={`${t('Sell')} ${r.symbol}`} onClick={() => setSelling(r.symbol)} className="text-xs font-bold text-blue-700 dark:text-blue-400">{t('Sell')}</button>
                       <button type="button" aria-label={`Remove ${r.symbol}`} onClick={() => save(shares.filter((s) => s.symbol !== r.symbol))} className="text-zinc-400 hover:text-rose-500">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

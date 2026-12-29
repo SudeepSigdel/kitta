@@ -63,7 +63,7 @@ export function TopBar() {
         <button
           type="button"
           onClick={() => setLang(lang === 'ne' ? 'en' : 'ne')}
-          aria-label={lang === 'ne' ? 'Use English' : 'नेपालीमा हेर्नुहोस्'}
+          aria-label={lang === 'ne' ? 'EN, use English' : 'ने, नेपालीमा हेर्नुहोस्'}
           lang={lang === 'ne' ? 'en' : 'ne'}
           className="shrink-0 rounded-md px-1.5 py-1.5 text-sm font-bold text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
         >
