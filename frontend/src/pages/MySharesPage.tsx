@@ -36,7 +36,7 @@ export function MySharesPage() {
 
   const saveEvents = (next: ShareEvent[]) => {
     setEvents(next)
-    storeEvents(next)
+    if (!storeEvents(next)) setMessage('This browser would not save your entries, so they will be gone after a reload.')
   }
 
   const merge = (incoming: OwnedShare[]) => {

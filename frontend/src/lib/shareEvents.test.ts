@@ -19,6 +19,9 @@ describe('dividends, bonus and rights', () => {
   it('takes cash received off the cost per share, for this stock only', () => {
     expect(costAfterCash(holding, [event({}), event({ symbol: 'ADBL' })])).toBe(490.5)
   })
+  it('gives no cost per share once shares that earned the cash have been sold', () => {
+    expect(costAfterCash({ ...holding, qty: 1 }, [event({})])).toBeNull()
+  })
 })
 
 describe('backup file', () => {
@@ -46,6 +49,9 @@ describe('backup round trip and old or damaged files', () => {
   })
   it('refuses a file cut short', () => {
     expect(parseBackup(JSON.stringify(full).slice(0, -20))).toBeNull()
+  })
+  it.each([{ percent: 'ten' }, { price: -1 }, { year: { bad: true } }, { percent: null }])('refuses an entry with %o', (bad) => {
+    expect(parseBackup(JSON.stringify({ ...full, events: [{ ...full.events[0], ...bad }] }))).toBeNull()
   })
   // There is no earlier backup version; these are the shapes someone might try instead.
   it.each([

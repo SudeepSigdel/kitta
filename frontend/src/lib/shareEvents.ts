@@ -44,9 +44,15 @@ export function withNewShares(holding: OwnedShare, newShares: number, paidEach: 
 export const cashReceived = (events: ShareEvent[], symbol: string) =>
   events.filter((e) => e.symbol === symbol).reduce((sum, e) => sum + estimate(e).cash, 0)
 
-/** What each share has cost once cash received is taken off. Not the WACC used for tax. */
-export const costAfterCash = (holding: OwnedShare, events: ShareEvent[]) =>
-  (holding.wacc * holding.qty - cashReceived(events, holding.symbol)) / holding.qty
+/**
+ * What each share has cost once cash received is taken off. Not the WACC used for tax.
+ * Null when some cash was paid on more shares than are held now: spreading it over the
+ * shares left would understate their cost.
+ */
+export function costAfterCash(holding: OwnedShare, events: ShareEvent[]) {
+  const sold = events.some((e) => e.symbol === holding.symbol && e.kind === 'cash' && e.shares > holding.qty)
+  return sold ? null : (holding.wacc * holding.qty - cashReceived(events, holding.symbol)) / holding.qty
+}
 
 export interface Backup {
   app: 'kitta'
@@ -59,6 +65,13 @@ export interface Backup {
 const positive = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n > 0
 const text = (s: unknown) => typeof s === 'string' && s.length > 0
 
+const notNegative = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0
+
+/** Whole enough to show and to add up. */
+export const isEvent = (e: ShareEvent) =>
+  text(e?.symbol) && text(e.id) && ['cash', 'bonus', 'right'].includes(e.kind) && typeof e.year === 'string' &&
+  positive(e.shares) && notNegative(e.percent) && notNegative(e.price)
+
 /** A backup file as data, or null if it is not one we can trust whole. */
 export function parseBackup(raw: string): Backup | null {
   try {
@@ -68,7 +81,7 @@ export function parseBackup(raw: string): Backup | null {
     if (![shares, events, alerts].every(Array.isArray)) return null
     const ok =
       shares.every((s: OwnedShare) => text(s?.symbol) && positive(s.qty) && positive(s.wacc)) &&
-      events.every((e: ShareEvent) => text(e?.symbol) && text(e.id) && ['cash', 'bonus', 'right'].includes(e.kind) && positive(e.shares)) &&
+      events.every(isEvent) &&
       alerts.every((a: PriceAlert) => text(a?.symbol) && positive(a.price) && ['above', 'below'].includes(a.direction))
     return ok ? (data as Backup) : null
   } catch {

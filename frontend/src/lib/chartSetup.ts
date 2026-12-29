@@ -28,7 +28,7 @@ export const INDICATORS = [
   { name: 'BBI', label: 'Bull and bear index', params: [3, 6, 12, 24], overlay: true },
   { name: 'VOL', label: 'Volume', params: [5, 10, 20], overlay: false, hint: 'How many shares traded.' },
   { name: 'MACD', label: 'MACD', params: [12, 26, 9], overlay: false, hint: 'The gap between a fast and a slow average, showing whether momentum is building or fading.' },
-  { name: 'RSI', label: 'Relative strength (RSI)', params: [14], overlay: false, hint: '0 to 100. Under 35 is often called oversold, over 70 overbought. Not a forecast.' },
+  { name: 'RSI', label: 'Relative strength (RSI)', params: [14], overlay: false, hint: '0 to 100. Under 30 is often called oversold, over 70 overbought. Not a forecast.' },
   { name: 'KDJ', label: 'Stochastic (KDJ)', params: [9, 3, 3], overlay: false },
   { name: 'CCI', label: 'Commodity channel', params: [20], overlay: false },
   { name: 'DMI', label: 'Directional movement', params: [14, 6], overlay: false },

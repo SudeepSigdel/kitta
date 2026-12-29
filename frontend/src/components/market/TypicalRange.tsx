@@ -17,8 +17,8 @@ export function TypicalRange({ symbol, session }: { symbol: string; session: str
       </p>
       <p className="mt-1 max-w-prose text-sm text-zinc-600 dark:text-zinc-400">
         How much {symbol} usually moves, starting from Rs {formatPrice(data.close)} on {formatDate(data.as_of)}. In past
-        tests the price ended inside such a range about 8 times in 10, so 2 in 10 it ended outside. It says nothing
-        about which way the price will go, and it is not a target.
+        tests the price ended inside such a range at least about 8 times in 10, and the rest of the time outside it.
+        It says nothing about which way the price will go, and it is not a target.
       </p>
     </Panel>
   )

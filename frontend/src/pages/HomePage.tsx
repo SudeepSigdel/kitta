@@ -92,7 +92,9 @@ export function HomePage() {
         <Panel title="Yours" action={<Link to="/my-shares" className={linkClass}>{shares.length ? 'See all' : 'Add shares'}</Link>}>
           {shares.length && !mine.priced ? (
             <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
-              Waiting for prices before showing what your {shares.length === 1 ? 'share is' : 'shares are'} worth.
+              {snapshot
+                ? `No price for your ${shares.length === 1 ? 'share' : 'shares'} in the latest session.`
+                : `Waiting for prices before showing what your ${shares.length === 1 ? 'share is' : 'shares are'} worth.`}
             </p>
           ) : shares.length ? (
             <>
@@ -106,7 +108,7 @@ export function HomePage() {
             </>
           ) : (
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Import your Meroshare WACC report to see what your shares are worth after fees and tax. It stays on this device.
+              Import your Meroshare WACC report to see what your shares are worth. It stays on this device.
             </p>
           )}
         </Panel>
