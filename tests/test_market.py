@@ -1,6 +1,5 @@
 """Market data parsing, caching and screener maths (no network)."""
 
-from app.market.live import parse_totals
 from datetime import datetime
 
 import pandas as pd
@@ -10,7 +9,7 @@ from types import SimpleNamespace
 
 from app import rate_limit
 from app.market import merolagani
-from app.market.live import LiveSource
+from app.market.live import LiveSource, parse_totals
 from app.market.screener import build_rows, technicals
 from app.market.service import MarketService
 from app.trading.calendar import NEPAL_TZ
