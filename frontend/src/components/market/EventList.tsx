@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { EVENT_LABELS, type CalendarEvent } from '../../lib/events'
+import { bsDate } from '../../lib/bsDate'
 import { formatDate } from '../../lib/format'
 
 export function EventList({ events }: { events: CalendarEvent[] }) {
@@ -7,7 +8,10 @@ export function EventList({ events }: { events: CalendarEvent[] }) {
     <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
       {events.map((e) => (
         <li key={`${e.date}-${e.symbol}-${e.kind}`} className="flex flex-wrap items-baseline gap-x-3 py-2 text-sm">
-          <span className="w-28 text-zinc-600 dark:text-zinc-400">{formatDate(e.date)}</span>
+          <span className="w-28 text-zinc-600 dark:text-zinc-400">
+            {formatDate(e.date)}
+            <span className="block text-xs">{bsDate(e.date)}</span>
+          </span>
           {/* A company that has not listed yet has no page of its own. */}
           {e.symbol && !e.kind.startsWith('ipo') ? (
             <Link to={`/stocks/${e.symbol}`} className="font-bold text-zinc-900 underline-offset-2 hover:underline dark:text-white">{e.symbol}</Link>

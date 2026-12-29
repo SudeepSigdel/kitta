@@ -11,7 +11,7 @@ from app.market.service import MarketService
 router = APIRouter()
 
 SITE = "https://kitta.sudeepsigdel.com.np"
-PAGES = ["/", "/markets", "/screener", "/calendar", "/funds", "/brokers", "/compare", "/tools", "/my-shares", "/trust"]
+PAGES = ["/", "/markets", "/screener", "/calendar", "/funds", "/brokers", "/dividends", "/learn", "/privacy", "/compare", "/tools", "/my-shares", "/trust"]
 
 
 @router.get("/sitemap.xml")

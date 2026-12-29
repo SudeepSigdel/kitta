@@ -86,3 +86,30 @@ def upcoming(today: date, root: Path = COMPANY_DIR, issues: Path = ISSUES_FILE) 
             add(ipo.get("opens"), ipo["symbol"], "ipo_opens", detail, ipo.get("url"))
             add(ipo["closes"], ipo["symbol"], "ipo_closes", detail, ipo.get("url"))
     return sorted(events.values(), key=lambda e: (e["date"], e["symbol"], e["kind"]))
+
+
+def latest_dividends(root: Optional[Path] = None) -> list[dict]:
+    """Each company's newest declared dividend, from the two most recent fiscal years on record."""
+    found = []
+    for path in sorted((root or COMPANY_DIR).glob("*.json")):
+        record = read_json(path) or {}
+        rows = [d for d in record.get("dividends") or [] if d.get("fiscal_year")]
+        if not rows:
+            continue
+        latest = max(rows, key=lambda d: d["fiscal_year"])
+        if not (latest.get("cash_pct") or latest.get("bonus_pct")):
+            continue
+        profile = record.get("profile") or {}
+        found.append(
+            {
+                "symbol": record.get("symbol") or path.stem,
+                "fiscal_year": latest["fiscal_year"],
+                "cash_pct": latest.get("cash_pct"),
+                "bonus_pct": latest.get("bonus_pct"),
+                "book_close": latest.get("book_close"),
+                "face_value": profile.get("face_value"),
+                "checked": (record.get("checked") or {}).get("dividends"),
+            }
+        )
+    recent = sorted({d["fiscal_year"] for d in found}, reverse=True)[:2]
+    return [d for d in found if d["fiscal_year"] in recent]

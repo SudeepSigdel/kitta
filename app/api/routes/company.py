@@ -23,6 +23,11 @@ def company_events(symbol: str):
     return record
 
 
+@router.get("/api/dividends")
+def dividends():
+    return {"dividends": company_store.latest_dividends()}
+
+
 @router.get("/api/funds")
 def funds():
     return company_store.read_json(company_store.FUNDS_FILE) or {"checked": None, "funds": []}
