@@ -83,3 +83,26 @@ Checks run afterwards, with the machine to itself (5 GB RAM free before and afte
 Not verified: a real phone or slow network; a real notification; asset caching on
 Cloudflare; the range log and panel on the server; the Docker image since these
 changes; a market-hours session; tax and commission rates.
+
+## Last pass: review of the whole branch
+
+Read `main..overnight` again for money arithmetic, saved browser data, API changes, new
+code that touches the network or files, dead code and claims. Fixed:
+
+- A dividend percentage such as 0.53 could be blanked while typing.
+- Cost per share after cash could go negative after selling shares; now not shown then.
+- Holder's entries were stored as if they were a disposable cache, a damaged entry would
+  have broken the page, and a backup with non-numbers was accepted.
+- Home promised a value "after fees and tax" (it shows market value) and waited forever
+  for a share with no price. The range panel now says "at least about 8 times in 10".
+- The RSI explanation gave 35 as the usual oversold line; it is 30 (the screener uses 35).
+
+Holdings saved by the current site load unchanged; new API fields are additions. Left as
+it is: totals in My shares silently cover only shares that have a price, as before.
+
+Both images rebuilt from the branch and run locally on a throwaway copy (SQLite, port
+8123): health, stock, history, overview and range answered, also after a restart; unknown
+range gives 404; the range log ran in the worker (99, then 0). `/api/status` said "signal
+data is behind" because the committed data stops at 29 September. Not run: the nightly
+pipeline inside the container, Postgres migrations, ARM.
+Tests: backend 187 passed, 1 skipped; frontend 66 passed.
