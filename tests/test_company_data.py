@@ -157,3 +157,16 @@ def test_fund_values_are_kept_through_a_failed_read(tmp_path):
     company_data.refresh_list("funds", lambda: [], date(2027, 1, 5), path)
     saved = company_store.read_json(path)
     assert saved["checked"] == "2026-12-29" and saved["funds"][0]["weekly_nav"] == 10.83
+
+
+def test_fund_table_is_read_in_pages_the_site_accepts():
+    asked = []
+
+    def handle(request):
+        start, length = int(request.url.params["start"]), int(request.url.params["length"])
+        asked.append((start, length))
+        rows = [{"symbol": f"F{i}", "weekly_nav_price": "10"} for i in range(start, min(start + length, 70))]
+        return httpx.Response(200, json={"recordsTotal": 70, "data": rows})
+
+    funds = sharesansar.Client(delay=0, http=httpx.Client(transport=httpx.MockTransport(handle))).funds()
+    assert len(funds) == 70 and asked == [(0, 50), (50, 50)]

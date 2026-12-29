@@ -165,14 +165,23 @@ class Client:
 
     def funds(self) -> list[dict]:
         """Net asset values of the listed mutual funds."""
-        self._wait()
-        response = self.http.get(
-            f"{BASE_URL}/mutual-fund-navs",
-            params={"type": -1, "draw": 1, "start": 0, "length": 100},
-            headers={"X-Requested-With": "XMLHttpRequest"},
-        )
-        response.raise_for_status()
-        return parse_funds(response.json()["data"])
+        rows, total = [], 1
+        # The site answers a request for more than this with an empty table.
+        page = 50
+        for start in range(0, 500, page):
+            if start >= total:
+                break
+            self._wait()
+            response = self.http.get(
+                f"{BASE_URL}/mutual-fund-navs",
+                params={"type": -1, "draw": 1, "start": start, "length": page},
+                headers={"X-Requested-With": "XMLHttpRequest"},
+            )
+            response.raise_for_status()
+            body = response.json()
+            total = body.get("recordsTotal") or 0
+            rows.extend(body["data"])
+        return parse_funds(rows)
 
     def company(self, symbol: str) -> Optional[dict]:
         """
