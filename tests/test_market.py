@@ -1,5 +1,6 @@
 """Market data parsing, caching and screener maths (no network)."""
 
+from app.market.live import parse_totals
 from datetime import datetime
 
 import pandas as pd
@@ -300,3 +301,9 @@ def test_latest_bonus_is_read_from_outside_the_dividend_table():
     parsed = merolagani.parse_company(page)
     assert (parsed["bonus_pct"], parsed["bonus_period"]) == (5.0, "082-083")
     assert merolagani.parse_company(COMPANY_PAGE)["bonus_pct"] is None
+
+
+def test_a_zero_market_value_during_trading_is_treated_as_not_known():
+    totals = parse_totals({"Total Turnover Rs:": 5.0, "Total Market Capitalization Rs:": 0, "Total Float Market Capitalization Rs:": 0})
+    assert (totals["turnover"], totals["market_cap"], totals["float_market_cap"]) == (5.0, None, None)
+

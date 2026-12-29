@@ -71,7 +71,11 @@ def parse_totals(summary: dict) -> dict:
         "market_cap": "Total Market Capitalization Rs:",
         "float_market_cap": "Total Float Market Capitalization Rs:",
     }
-    return {name: _num(summary.get(key)) for name, key in keys.items()}
+    totals = {name: _num(summary.get(key)) for name, key in keys.items()}
+    # The exchange sends zero for these while trading is on. A market is never worth nothing.
+    for name in ("market_cap", "float_market_cap"):
+        totals[name] = totals[name] or None
+    return totals
 
 
 def parse_indices(indices: dict, sub_indices: dict) -> tuple[Optional[dict], list[dict]]:
