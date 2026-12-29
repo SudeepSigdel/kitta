@@ -3,6 +3,7 @@
 from datetime import datetime
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import JSONResponse
 
 from app.market import company_store, floorsheet
 from app.trading.calendar import NEPAL_TZ
@@ -21,6 +22,11 @@ def company_events(symbol: str):
     if record is None:
         raise HTTPException(status_code=404, detail="Nothing recorded for this security yet")
     return record
+
+
+@router.get("/api/names")
+def names():
+    return JSONResponse(company_store.names(), headers={"Cache-Control": "public, max-age=3600"})
 
 
 @router.get("/api/dividends")

@@ -15,6 +15,7 @@ import { formatDate, formatMoney, formatPercent, formatPrice } from '../lib/form
 import { fetchOverview, type MarketQuote } from '../lib/marketApi'
 import { changeClass, formatCompactMoney, formatCount } from '../lib/marketFormat'
 import { ComingUp } from '../components/market/ComingUp'
+import { useWatchlist } from '../hooks/useWatchlist'
 import { loadShares, missingPriceNote, valueShares } from '../lib/myShares'
 
 const linkClass = 'text-sm font-bold text-blue-700 hover:underline dark:text-blue-400'
@@ -47,6 +48,7 @@ function Movers({ title, rows }: { title: string; rows: MarketQuote[] }): ReactN
 }
 
 export function HomePage() {
+  const { symbols: watched } = useWatchlist()
   const snapshot = useQuotes()
   const { data, error } = usePolling(fetchOverview, [], 60_000)
   const { value: overview, saved } = useSaved('overview', data)
@@ -121,7 +123,18 @@ export function HomePage() {
         </Panel>
       </div>
 
-      {ready && <ComingUp held={shares.map((s) => s.symbol)} />}
+      {watched.length > 0 && (
+        <Panel title="Watching" action={<Link to="/watchlist" className={linkClass}>See all</Link>}>
+          <ul className="grid gap-x-10 sm:grid-cols-2">
+            {watched.slice(0, 8).map((symbol) => {
+              const quote = quotes.find((q) => q.symbol === symbol)
+              return <Row key={symbol} symbol={symbol} price={quote?.price} change={quote?.change_pct} />
+            })}
+          </ul>
+        </Panel>
+      )}
+
+      {ready && <ComingUp held={[...shares.map((s) => s.symbol), ...watched]} />}
 
       {ready ? <LazyChart /> : <div className="h-[34rem] sm:h-[40rem]" />}
 

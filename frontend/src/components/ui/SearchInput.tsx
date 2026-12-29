@@ -3,6 +3,8 @@ import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStocksContext } from '../../context/StocksContext'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { useNames } from '../../hooks/useNames'
+import { searchShares } from '../../lib/search'
 import { useQuotes } from '../../hooks/useQuotes'
 import { formatScore, formatPrice } from '../../lib/format'
 import { getVerdictMeta } from '../../lib/verdict'
@@ -16,19 +18,15 @@ export function SearchInput() {
   const inputRef = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
   const debouncedQuery = useDebouncedValue(query, 120)
+  const names = useNames(open)
 
   const matches = useMemo(() => {
-    const q = debouncedQuery.trim().toUpperCase()
-    if (!q) return []
     const scored = new Map(stocks.map((s) => [s.symbol, s]))
     const symbols = new Set([...scored.keys(), ...(snapshot?.quotes.map((x) => x.symbol) ?? [])])
     const price = new Map(snapshot?.quotes.map((x) => [x.symbol, x.price]))
-    return [...symbols]
-      .filter((symbol) => symbol.includes(q))
-      .sort((a, b) => Number(b.startsWith(q)) - Number(a.startsWith(q)) || a.localeCompare(b))
-      .slice(0, 8)
+    return searchShares(debouncedQuery, symbols, names)
       .map((symbol) => ({ symbol, price: price.get(symbol) ?? scored.get(symbol)?.close ?? null, signal: scored.get(symbol) }))
-  }, [debouncedQuery, stocks, snapshot])
+  }, [debouncedQuery, stocks, snapshot, names])
 
   const goToSymbol = (symbol: string) => {
     navigate(`/stocks/${symbol}`)
@@ -45,7 +43,8 @@ export function SearchInput() {
           ref={inputRef}
           type="text"
           value={query}
-          placeholder="Search symbol…"
+          placeholder="Search name or code"
+          aria-label="Search shares by company name or code"
           className="w-full min-w-0 bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100"
           onChange={(e) => {
             setQuery(e.target.value)
@@ -98,7 +97,10 @@ export function SearchInput() {
                   idx === highlighted ? 'bg-zinc-100 dark:bg-zinc-800' : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/60'
                 }`}
               >
-                <span className="font-medium text-zinc-900 dark:text-zinc-100">{stock.symbol}</span>
+                <span className="min-w-0">
+                  <span className="block font-medium text-zinc-900 dark:text-zinc-100">{stock.symbol}</span>
+                  {names[stock.symbol] && <span className="block truncate text-xs text-zinc-600 dark:text-zinc-400">{names[stock.symbol]}</span>}
+                </span>
                 <span className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
                   <span className="tabular-nums">{formatPrice(stock.price)}</span>
                   {meta && (

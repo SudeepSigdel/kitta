@@ -1,9 +1,11 @@
 import { SavedNote } from '../components/market/SavedNote'
 import { useSaved } from '../hooks/useSaved'
+import { useNames } from '../hooks/useNames'
 import { useAfterFirstPrice } from '../lib/firstPrice'
 import { lazy, Suspense, useMemo } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { AlertPanel } from '../components/market/AlertPanel'
+import { ShareButton } from '../components/market/ShareButton'
 import { CompanyNews } from '../components/market/CompanyNews'
 import { CompanyPanel } from '../components/market/CompanyPanel'
 import { Levels } from '../components/market/Levels'
@@ -28,6 +30,7 @@ export function StockResearchPage() {
 
   const { data: companyData, error, refresh } = usePolling(() => fetchCompany(upper), [upper], 60_000)
   const ready = useAfterFirstPrice()
+  const names = useNames(ready)
   const { data: historyData, error: historyError } = usePolling(
     () => (ready ? fetchHistory(upper, 730) : new Promise<never>(() => {})),
     [upper, ready]
@@ -70,6 +73,7 @@ export function StockResearchPage() {
   }
 
   const quote = company.quote
+  const companyName = names[upper]
   const price = quote?.price ?? bars?.[bars.length - 1]?.c ?? null
   const change = quote?.change != null && !beyondDailyLimit(quote.change_pct) ? quote.change : null
 
@@ -80,11 +84,13 @@ export function StockResearchPage() {
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">{upper}</h1>
           <WatchlistStarButton symbol={upper} />
+          <ShareButton title={`${upper} on Kitta`} path={`/stocks/${upper}`} />
           {company.fundamentals?.sector && <span className="text-sm text-zinc-600 dark:text-zinc-400">{company.fundamentals.sector}</span>}
           <Link to={`/trade?symbol=${upper}`} className="ml-auto rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-bold text-white dark:bg-white dark:text-zinc-900">
             Paper trade
           </Link>
         </div>
+        {companyName && <p className="text-sm text-zinc-600 dark:text-zinc-400">{companyName}</p>}
         <p className="flex flex-wrap items-baseline gap-x-3">
           <span className="text-4xl font-bold text-zinc-900 dark:text-zinc-50">
             <span className="mr-1 text-lg font-medium">Rs</span>

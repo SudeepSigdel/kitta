@@ -1,5 +1,6 @@
 """One JSON file per company under data/reference/company, written by the nightly job."""
 
+import csv
 import json
 import os
 import re
@@ -8,6 +9,7 @@ from pathlib import Path
 from typing import Optional
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+NAMES_CSV = PROJECT_ROOT / "data" / "reference" / "symbol_company_names.csv"
 COMPANY_DIR = PROJECT_ROOT / "data" / "reference" / "company"
 ISSUES_FILE = PROJECT_ROOT / "data" / "reference" / "issues.json"
 ACCUMULATION_FILE = PROJECT_ROOT / "data" / "reference" / "company" / "accumulation.json"
@@ -113,3 +115,22 @@ def latest_dividends(root: Optional[Path] = None) -> list[dict]:
         )
     recent = sorted({d["fiscal_year"] for d in found}, reverse=True)[:2]
     return [d for d in found if d["fiscal_year"] in recent]
+
+
+def names(root: Optional[Path] = None, listed: Optional[Path] = None) -> dict[str, str]:
+    """Company names by symbol: the reference list, then whatever the nightly profiles add."""
+    found = {}
+    try:
+        with open(listed or NAMES_CSV, encoding="utf-8", newline="") as handle:
+            found = {r["symbol"]: r["company_name"] for r in csv.DictReader(handle) if r.get("company_name")}
+    except (OSError, KeyError):
+        pass
+    for path in (root or COMPANY_DIR).glob("*.json"):
+        record = read_json(path) or {}
+        name = (record.get("profile") or {}).get("name") if isinstance(record, dict) else None
+        if name:
+            found[record.get("symbol") or path.stem] = name
+    for fund in (read_json(FUNDS_FILE) or {}).get("funds", []):
+        if fund.get("name"):
+            found.setdefault(fund["symbol"], fund["name"])
+    return found
