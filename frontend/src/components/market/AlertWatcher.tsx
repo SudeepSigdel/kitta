@@ -5,6 +5,7 @@ import { getAlerts, setAlerts, useAlerts } from '../../hooks/useAlerts'
 import { useQuotes } from '../../hooks/useQuotes'
 import { checkAlerts, sameAlert } from '../../lib/alerts'
 import { formatPrice } from '../../lib/format'
+import { notify, syncAlerts } from '../../lib/native'
 
 /** Checks every saved alert against each new set of prices and lists the ones reached. */
 export function AlertWatcher() {
@@ -12,20 +13,16 @@ export function AlertWatcher() {
   const alerts = useAlerts()
 
   useEffect(() => {
+    void syncAlerts(alerts)
+  }, [alerts])
+
+  useEffect(() => {
     if (!snapshot) return
     const result = checkAlerts(getAlerts(), snapshot.quotes, Date.now())
     if (!result.fired.length) return
     setAlerts(result.alerts)
-    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      for (const alert of result.fired) {
-        try {
-          new Notification(`${alert.symbol} is at ${formatPrice(alert.firedPrice)}`, {
-            body: `Your alert: ${alert.direction} ${formatPrice(alert.price)}.`,
-          })
-        } catch {
-          // Some phones only allow notifications from a service worker; the banner still shows.
-        }
-      }
+    for (const alert of result.fired) {
+      void notify(`${alert.symbol} is at ${formatPrice(alert.firedPrice)}`, `Your alert: ${alert.direction} ${formatPrice(alert.price)}.`)
     }
   }, [snapshot, alerts.length])
 

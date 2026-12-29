@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, Download } from 'lucide-react'
+import { saveText } from '../lib/native'
 import { Glossary } from '../components/ui/Glossary'
 import { formatDayChange } from '../lib/limits'
 import { useMemo, useState } from 'react'
@@ -65,12 +66,7 @@ const passes = (row: ScreenerRow, filter: Filter) => {
 function downloadCsv(rows: ScreenerRow[]) {
   const header = ['symbol', 'sector', ...COLUMNS.map((c) => c.key)]
   const lines = rows.map((r) => header.map((k) => `"${r[k as Key] ?? ''}"`).join(','))
-  const url = URL.createObjectURL(new Blob([[header.join(','), ...lines].join('\n')], { type: 'text/csv' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = 'nepse-screener.csv'
-  link.click()
-  URL.revokeObjectURL(url)
+  saveText('nepse-screener.csv', [header.join(','), ...lines].join('\n'), 'text/csv')
 }
 
 const inputClass =

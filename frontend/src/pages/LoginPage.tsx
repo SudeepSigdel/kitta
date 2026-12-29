@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { googleLoginUrl } from '../lib/api'
+import { isApp } from '../lib/native'
 
 export function LoginPage() {
   const { login } = useAuth()
@@ -68,18 +69,22 @@ export function LoginPage() {
         </button>
       </form>
 
-      <div className="my-4 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-        <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-        or
-        <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-      </div>
+      {!isApp && (
+        <>
+          <div className="my-4 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+            or
+            <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+          </div>
 
-      <a
-        href={googleLoginUrl()}
-        className="w-full rounded-md border border-zinc-200 px-3 py-1.5 text-center text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
-      >
-        Continue with Google
-      </a>
+          <a
+            href={googleLoginUrl()}
+            className="w-full rounded-md border border-zinc-200 px-3 py-1.5 text-center text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
+          >
+            Continue with Google
+          </a>
+        </>
+      )}
 
       <p className="mt-5 text-center text-xs text-zinc-500 dark:text-zinc-400">
         Don't have an account?{' '}

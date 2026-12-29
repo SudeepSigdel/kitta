@@ -1,0 +1,16 @@
+{
+  "appId": "np.com.sudeepsigdel.kitta",
+  "appName": "Kitta",
+  "webDir": "dist",
+  "server": { "hostname": "kitta.sudeepsigdel.com.np", "androidScheme": "https" },
+  "plugins": {
+    "BackgroundRunner": {
+      "label": "np.com.sudeepsigdel.kitta.alerts",
+      "src": "runners/alerts.js",
+      "event": "check",
+      "repeat": true,
+      "interval": 15,
+      "autoStart": true
+    }
+  }
+}

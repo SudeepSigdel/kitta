@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kitta</string>
+    <string name="title_activity_main">Kitta</string>
+    <string name="package_name">np.com.sudeepsigdel.kitta</string>
+    <string name="custom_url_scheme">np.com.sudeepsigdel.kitta</string>
+</resources>

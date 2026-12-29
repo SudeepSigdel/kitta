@@ -3,6 +3,7 @@ import {
   Tag, Trash2, TrendingUp, Undo2, AlignJustify, Columns3, SeparatorVertical,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { saveFile } from '../../lib/native'
 import { Link } from 'react-router-dom'
 import { Workspace, type WorkspaceHandle } from './Workspace'
 import { Segmented } from '../market/Panel'
@@ -100,10 +101,7 @@ export function ChartStudio({ symbol, onSymbol, embedded = false }: Props) {
   const download = () => {
     const url = workspace.current?.picture()
     if (!url) return
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `${symbol}-${settings.timeframe}.png`
-    link.click()
+    void saveFile(`${symbol}-${settings.timeframe}.png`, url)
   }
 
   const draw = (name: string) => {

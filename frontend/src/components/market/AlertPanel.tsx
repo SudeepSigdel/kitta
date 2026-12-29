@@ -3,6 +3,7 @@ import { getAlerts, setAlerts, useAlerts } from '../../hooks/useAlerts'
 import { useQuotes } from '../../hooks/useQuotes'
 import { sameAlert, type PriceAlert } from '../../lib/alerts'
 import { formatPrice } from '../../lib/format'
+import { askToNotify, isApp } from '../../lib/native'
 import { Panel } from './Panel'
 
 const field = 'rounded-lg bg-zinc-100 px-2 py-1.5 text-sm text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100'
@@ -20,7 +21,7 @@ export function AlertPanel({ symbol }: { symbol: string }) {
     setAlerts([...getAlerts().filter((a) => !sameAlert(a, alert)), alert])
     setTarget('')
     // Asked here, in answer to the user's own action, never on page load.
-    if (typeof Notification !== 'undefined' && Notification.permission === 'default') void Notification.requestPermission()
+    void askToNotify()
   }
 
   if (price === undefined) return null
@@ -35,6 +36,11 @@ export function AlertPanel({ symbol }: { symbol: string }) {
           Set alert
         </button>
       </form>
+      <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
+        {isApp
+          ? 'Checked about every 15 minutes while the app is closed. Some phones delay this to save battery.'
+          : 'Alerts work while Kitta is open in this browser.'}
+      </p>
       {alerts.length > 0 && (
         <ul className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">
           {alerts.map((a) => (

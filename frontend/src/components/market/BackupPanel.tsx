@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent } from 'react'
 import { getAlerts, setAlerts } from '../../hooks/useAlerts'
 import type { OwnedShare } from '../../lib/meroshare'
+import { saveText } from '../../lib/native'
 import { parseBackup, type Backup, type ShareEvent } from '../../lib/shareEvents'
 import { Panel } from './Panel'
 
@@ -19,10 +20,7 @@ export function BackupPanel({ shares, events, onRestore }: Props) {
 
   const save = () => {
     const backup: Backup = { app: 'kitta', version: 1, shares, events, alerts: getAlerts() }
-    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }))
-    const link = Object.assign(document.createElement('a'), { href: url, download: `kitta-backup-${new Date().toISOString().slice(0, 10)}.json` })
-    link.click()
-    URL.revokeObjectURL(url)
+    saveText(`kitta-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(backup, null, 2), 'application/json')
   }
 
   const pick = async (event: ChangeEvent<HTMLInputElement>) => {
