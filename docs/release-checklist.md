@@ -89,7 +89,7 @@ The release will not start without a good sign-in key: do the urgent step above 
    cp -a /srv/nepse/data /srv/nepse/outputs .env ~/before-release/
    # Accounts, holdings, watchlists and paper trading live in the database named in .env
    url=$(grep '^DATABASE_URL=' .env | cut -d= -f2- | tr -d "\"'" | sed 's/^postgresql+[a-z0-9]*:/postgresql:/')
-   docker run --rm postgres:17 pg_dump "$url" > ~/before-release/database.sql
+   docker run --rm postgres:18 pg_dump "$url" > ~/before-release/database.sql
    ls -lh ~/before-release/database.sql   # an empty file means the dump failed
    ```
    `before-release/.env` holds secrets; keep it on the server. The price-history
