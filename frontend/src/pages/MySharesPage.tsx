@@ -18,8 +18,8 @@ import { changeClass, formatCount } from '../lib/marketFormat'
 import { parseHoldings, type OwnedShare } from '../lib/meroshare'
 import { loadShares, missingPriceNote, storeShares, valueShares } from '../lib/myShares'
 
-// On a phone the price and cost move under the symbol.
-const PHONE_HIDDEN = new Set(['Kitta', 'WACC', 'Price'])
+// On a phone the cost moves under the symbol and the day's change under the worth.
+const PHONE_HIDDEN = new Set(['Kitta', 'WACC', 'Price', 'Today'])
 
 const inputClass =
   'w-28 rounded-lg border border-transparent bg-zinc-100 px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-blue-400 dark:bg-zinc-800 dark:text-zinc-100'
@@ -268,8 +268,11 @@ function Portfolio({ person }: { person: string }) {
                     <td className="hidden px-3 py-2 text-right sm:table-cell">{formatCount(r.qty)}</td>
                     <td className="hidden px-3 py-2 text-right sm:table-cell">{r.wacc.toFixed(2)}</td>
                     <td className="hidden px-3 py-2 text-right sm:table-cell">{formatPrice(r.quote?.price)}</td>
-                    <td className={`px-2 py-2 text-right sm:px-3 ${changeClass(r.quote?.change_pct)}`}>{formatDayChange(r.quote?.change_pct)}</td>
-                    <td className="px-2 py-2 text-right sm:px-3">{formatMoney(r.value)}</td>
+                    <td className={`hidden px-3 py-2 text-right sm:table-cell ${changeClass(r.quote?.change_pct)}`}>{formatDayChange(r.quote?.change_pct)}</td>
+                    <td className="px-2 py-2 text-right sm:px-3">
+                      {formatMoney(r.value)}
+                      <span className={`block sm:hidden ${changeClass(r.quote?.change_pct)}`}>{formatDayChange(r.quote?.change_pct)}</span>
+                    </td>
                     <td className={`px-2 py-2 text-right sm:px-3 ${changeClass(r.profit)}`}>{formatMoney(r.profit, { signed: true })}</td>
                     <td className="px-2 py-2 text-right sm:px-3">
                       <button type="button" aria-label={`Sell ${r.symbol}`} onClick={() => setSelling(r.symbol)} className="mr-2 text-xs font-bold text-blue-700 dark:text-blue-400">Sell</button>
