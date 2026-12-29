@@ -106,3 +106,15 @@ range gives 404; the range log ran in the worker (99, then 0). `/api/status` sai
 data is behind" because the committed data stops at 29 September. Not run: the nightly
 pipeline inside the container, Postgres migrations, ARM.
 Tests: backend 187 passed, 1 skipped; frontend 66 passed.
+
+## Release risks closed
+
+- My shares and Home now say which holdings have no price and are left out of the totals,
+  the tax comparison and the sector split, and which adjusted prices "Today" leaves out.
+- Database: no table, migration or model file differs from `main`, so there is no upgrade
+  to rehearse and a rollback meets the same schema.
+- ARM: the server is ARM and runs `main`; requirements, Dockerfiles, compose and deploy
+  files are identical on this branch. No emulated build was run.
+- On commit d2506a6: backend 187 passed, 1 skipped; frontend 69 passed; accessibility
+  pass over 16 pages (now including My shares, watchlist, paper and trade, signed out),
+  both themes, phone and desktop: no violations.

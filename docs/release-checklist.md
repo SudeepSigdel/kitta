@@ -8,7 +8,7 @@ commit: record its own in step 2 and roll back to that.
 
 1. **Visitors get:** the price first (about 3 s instead of 5 to 6 on a simulated slow phone), a new stock page, price alerts, a typical 10-day range, dividend records with backup, and the 15% daily limit.
 2. **You decide:** whether to merge, push (this publishes the website) and update the server; and which capital gains tax rate to trust (My shares starts at the unconfirmed 5% / 3.75%, paper trading uses 7.5% / 5%).
-3. **Untested:** the server itself, a real phone and network, a real notification, a market-hours session, and the fee and tax rates against an official notice.
+3. **Untested:** the server itself (the database, dependency and image files are unchanged from `main`, and the server is ARM and already runs Kitta, so no migration or new ARM build risk is expected; in step 2 also run `git fetch --depth 1 origin main` then `git diff --stat HEAD origin/main -- requirements*.txt 'Dockerfile*' alembic app/db_models.py` and stop if it lists anything), a real phone and network, a real notification, a market-hours session, and the fee and tax rates against an official notice.
 4. **Time:** none of the release steps has been timed on the server, so no figure is given; the server builds its images itself, and the range log first runs at 18:00 Nepal time.
 5. **If it goes wrong:** follow "Rolling back" below, to the server commit you record in step 2.
 
