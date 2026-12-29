@@ -117,6 +117,11 @@ if settings.env == "production" and "*" in settings.cors_origins:
         "set CORS_ORIGINS to an explicit comma-separated list of allowed origins."
     )
 
+# Sign-in tokens are signed with this key. The default is public (it is in this file), so
+# anyone could make a token for any account.
+if settings.env == "production" and settings.secret_key in ("", "dev-key-change-in-production", "your-secret-key-change-in-production"):
+    raise RuntimeError("SECRET_KEY is missing or still the example value; set a long random one in .env")
+
 # ─── Resolve full paths ────────────────────────────────────
 # Convert relative paths to absolute (relative to project root)
 settings.data_processed_dir = (
