@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { API_BASE_URL } from '../config'
-import { getToken } from './authToken'
+import { clearToken, getToken } from './authToken'
+import { sessionEnded } from './session'
 import type {
   AgentReport,
   AuthUser,
@@ -35,6 +36,12 @@ api.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`
   }
   return config
+})
+
+// An expired sign-in shows the log-in page instead of a string of "Not authenticated".
+api.interceptors.response.use(undefined, (error) => {
+  if (sessionEnded(error, getToken())) clearToken()
+  return Promise.reject(error)
 })
 
 export async function fetchStocks(family?: string): Promise<StocksListResponse> {

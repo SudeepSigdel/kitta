@@ -316,7 +316,8 @@ class PaperTradingService:
                 {
                     "symbol": p.symbol,
                     "qty": p.qty,
-                    "avg_cost": round(p.avg_cost, 2),
+                    # Enough places that a fee preview made from it matches the fill to the paisa.
+                    "avg_cost": round(p.avg_cost, 4),
                     "last_price": price,
                     "price_source": quote.source if quote else None,
                     "market_value": round(value, 2) if value is not None else None,

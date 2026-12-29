@@ -7,6 +7,9 @@ interface AuthContextValue {
   user: AuthUser | null
   loading: boolean
   isAuthenticated: boolean
+  /** Signed in, but the server could not be asked who as. */
+  unreachable: boolean
+  retry: () => void
   login: (email: string, password: string) => Promise<void>
   signup: (email: string, password: string) => Promise<void>
   logout: () => void
@@ -19,9 +22,11 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
+  const [unreachable, setUnreachable] = useState(false)
 
   const loadUser = useCallback(async () => {
     if (!getToken()) {
+      setUnreachable(false)
       setUser(null)
       setLoading(false)
       return
@@ -29,8 +34,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const me = await fetchMe()
       setUser(me)
+      setUnreachable(false)
     } catch {
-      clearToken()
+      // A rejected token has already been cleared (see api.ts). Anything else keeps it.
+      setUnreachable(Boolean(getToken()))
       setUser(null)
     } finally {
       setLoading(false)
@@ -68,6 +75,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     loading,
     isAuthenticated: user !== null,
+    unreachable,
+    retry: () => {
+      setLoading(true)
+      void loadUser()
+    },
     login,
     signup,
     logout,

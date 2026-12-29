@@ -11,6 +11,7 @@ from app.db_models import PaperEquitySnapshot, User
 from app.repositories.stock_repository import StockRepository
 from app.services.paper_trading_service import Bar, PaperTradingService
 from app.services.price_feed import PriceFeed
+from app.trading.fees import sell_proceeds
 from app.trading.rules import NEPAL_TZ
 
 TUE_BEFORE_OPEN = datetime(2026, 9, 29, 9, 0, tzinfo=NEPAL_TZ)
@@ -262,3 +263,18 @@ def test_account_limits(db_session, user):
         service.create_account(db_session, user, f"A{i}", 1_000)
     with pytest.raises(ValueError):
         service.create_account(db_session, user, "Sixth", 1_000)
+
+
+def test_a_sell_estimate_made_from_the_shown_average_cost_matches_the_fill(db_session, user):
+    rows = [{**LIVE_ROWS[0], "lastTradedPrice": 500.0}]
+    service = _service(Clock(TUE_OPEN), live_rows=rows)
+    account = service.create_account(db_session, user, "a", 1_000_000)
+    service.place_order(db_session, account, "NABIL", "buy", "market", 100)
+    shown = service.account_summary(account)["positions"][0]["avg_cost"]
+    assert shown == 501.875
+    rows[0]["lastTradedPrice"] = 560.0
+    service = _service(Clock(TUE_OPEN), live_rows=rows)
+    estimate = sell_proceeds(560.0, 40, shown, 0)
+    sale = service.place_order(db_session, account, "NABIL", "sell", "market", 40)
+    assert json.loads(sale.fees_json) == estimate.to_dict()
+

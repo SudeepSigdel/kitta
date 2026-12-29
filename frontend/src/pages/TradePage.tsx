@@ -1,3 +1,4 @@
+import { ErrorState } from '../components/ui/ErrorState'
 import { ArrowLeftRight } from 'lucide-react'
 import { DAILY_LIMIT_PERCENT } from '../lib/limits'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
@@ -131,7 +132,7 @@ function OrderResult({ order }: { order: PaperOrder }) {
 
 export function TradePage() {
   const { stocks } = useStocksContext()
-  const { accounts, account, loading, create, refresh, select } = usePaperAccounts()
+  const { accounts, account, loading, error: accountsError, create, refresh, select } = usePaperAccounts()
   const [params, setParams] = useSearchParams()
 
   const [symbolInput, setSymbolInput] = useState((params.get('symbol') ?? '').toUpperCase())
@@ -193,6 +194,15 @@ export function TradePage() {
     }
   }
 
+  if (accountsError && accounts.length === 0) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+        <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Paper trading</h1>
+        <ErrorState message="Your paper accounts could not be read. Nothing has been changed." onRetry={refresh} />
+      </div>
+    )
+  }
+
   if (!loading && accounts.length === 0) {
     return (
       <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
@@ -212,7 +222,7 @@ export function TradePage() {
         {account && (
           <div className="flex items-center gap-3 text-sm">
             {accounts.length > 1 && (
-              <select value={account.id} onChange={(e) => select(Number(e.target.value))} className={inputClass}>
+              <select aria-label="Paper account" value={account.id} onChange={(e) => select(Number(e.target.value))} className={inputClass}>
                 {accounts.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
@@ -235,6 +245,7 @@ export function TradePage() {
       <form onSubmit={chooseSymbol} className="flex gap-2">
         <input
           list="trade-symbols"
+          aria-label="Stock symbol"
           value={symbolInput}
           onChange={(e) => setSymbolInput(e.target.value)}
           placeholder="Symbol, e.g. NABIL"
@@ -279,6 +290,7 @@ export function TradePage() {
                   key={s}
                   type="button"
                   onClick={() => setSide(s)}
+                  aria-pressed={side === s}
                   className={`rounded px-2 py-1 text-sm font-medium capitalize ${
                     side === s
                       ? s === 'buy'

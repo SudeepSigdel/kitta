@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from './AuthContext'
+import { sendEach } from '../lib/session'
 import {
   addWatchlistSymbol,
   createHolding,
@@ -33,10 +34,13 @@ function readLocalHoldings(): Holding[] {
   }
 }
 
-function clearLocalData() {
+/** Forgets what reached the account and keeps the rest for next time. */
+function keepUnsent(symbols: string[], holdings: Holding[]) {
   try {
-    localStorage.removeItem(LOCAL_WATCHLIST_KEY)
-    localStorage.removeItem(LOCAL_POSITIONS_KEY)
+    if (symbols.length) localStorage.setItem(LOCAL_WATCHLIST_KEY, JSON.stringify(symbols))
+    else localStorage.removeItem(LOCAL_WATCHLIST_KEY)
+    if (holdings.length) localStorage.setItem(LOCAL_POSITIONS_KEY, JSON.stringify(holdings))
+    else localStorage.removeItem(LOCAL_POSITIONS_KEY)
   } catch {
     // Storage can fail in private/restricted browser contexts.
   }
@@ -62,6 +66,11 @@ interface UserDataContextValue {
   addHolding: (input: Omit<Holding, 'id' | 'createdAt'>) => void
   removeHolding: (id: string) => void
   loading: boolean
+  /** The lists could not be read; what is shown is not the account's. */
+  loadError: boolean
+  /** The last change was not saved. */
+  saveError: string | null
+  reload: () => void
 }
 
 const UserDataContext = createContext<UserDataContextValue | null>(null)
@@ -78,6 +87,10 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
   const [symbols, setSymbols] = useState<string[]>([])
   const [holdings, setHoldings] = useState<Holding[]>([])
   const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const reload = useCallback(() => setAttempt((n) => n + 1), [])
   const migratedRef = useRef(false)
 
   useEffect(() => {
@@ -85,11 +98,14 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
       setSymbols([])
       setHoldings([])
       migratedRef.current = false
+      setLoadError(false)
+      setSaveError(null)
       return
     }
 
     let cancelled = false
     setLoading(true)
+    setLoadError(false)
 
     async function loadAndMigrate() {
       if (!migratedRef.current) {
@@ -97,19 +113,17 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
         const localSymbols = readLocalWatchlist()
         const localHoldings = readLocalHoldings()
 
-        for (const sym of localSymbols) {
-          await addWatchlistSymbol(sym).catch(() => {})
-        }
-        for (const h of localHoldings) {
-          await createHolding({
+        const unsentSymbols = await sendEach(localSymbols, addWatchlistSymbol)
+        const unsentHoldings = await sendEach(localHoldings, (h) =>
+          createHolding({
             symbol: h.symbol,
             entry_date: h.entryDate,
             entry_price: h.entryPrice,
             quantity: h.quantity,
-          }).catch(() => {})
-        }
+          })
+        )
         if (localSymbols.length || localHoldings.length) {
-          clearLocalData()
+          keepUnsent(unsentSymbols, unsentHoldings)
         }
       }
 
@@ -121,13 +135,15 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
     }
 
     loadAndMigrate().catch(() => {
-      if (!cancelled) setLoading(false)
+      if (cancelled) return
+      setLoadError(true)
+      setLoading(false)
     })
 
     return () => {
       cancelled = true
     }
-  }, [isAuthenticated])
+  }, [isAuthenticated, attempt])
 
   const isWatched = useCallback((symbol: string) => symbols.includes(symbol.toUpperCase()), [symbols])
 
@@ -137,7 +153,11 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
       const has = isWatched(sym)
       setSymbols((current) => (has ? current.filter((s) => s !== sym) : [...current, sym]))
       const request = has ? removeWatchlistSymbol(sym) : addWatchlistSymbol(sym)
-      request.catch(() => {})
+      setSaveError(null)
+      request.catch(() => {
+        setSymbols((current) => (has ? [...current, sym] : current.filter((s) => s !== sym)))
+        setSaveError(`${sym} could not be ${has ? 'removed from' : 'added to'} your watchlist. Try again.`)
+      })
     },
     [isWatched]
   )
@@ -145,7 +165,11 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
   const removeWatch = useCallback((symbol: string) => {
     const sym = symbol.toUpperCase()
     setSymbols((current) => current.filter((s) => s !== sym))
-    removeWatchlistSymbol(sym).catch(() => {})
+    setSaveError(null)
+    removeWatchlistSymbol(sym).catch(() => {
+      setSymbols((current) => [...current, sym])
+      setSaveError(`${sym} could not be removed from your watchlist. Try again.`)
+    })
   }, [])
 
   const addHolding = useCallback((input: Omit<Holding, 'id' | 'createdAt'>) => {
@@ -155,13 +179,18 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
       entry_price: input.entryPrice,
       quantity: input.quantity,
     })
-      .then((record) => setHoldings((current) => [...current, toHolding(record)]))
-      .catch(() => {})
+      .then((record) => {
+        setSaveError(null)
+        setHoldings((current) => [...current, toHolding(record)])
+      })
+      .catch(() => setSaveError(`${input.symbol} could not be saved. Try again.`))
   }, [])
 
   const removeHolding = useCallback((id: string) => {
-    setHoldings((current) => current.filter((h) => h.id !== id))
-    deleteHolding(Number(id)).catch(() => {})
+    setSaveError(null)
+    deleteHolding(Number(id))
+      .then(() => setHoldings((current) => current.filter((h) => h.id !== id)))
+      .catch(() => setSaveError('That holding could not be removed. Try again.'))
   }, [])
 
   const value: UserDataContextValue = {
@@ -173,6 +202,9 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
     addHolding,
     removeHolding,
     loading,
+    loadError,
+    saveError,
+    reload,
   }
 
   return <UserDataContext.Provider value={value}>{children}</UserDataContext.Provider>

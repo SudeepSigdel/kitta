@@ -2,6 +2,7 @@ import { Briefcase } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { EmptyState } from '../components/ui/EmptyState'
+import { ErrorState } from '../components/ui/ErrorState'
 import { useStocksContext } from '../context/StocksContext'
 import { useHoldingsExitStatus } from '../hooks/useHoldingsExitStatus'
 import { usePositions } from '../hooks/usePositions'
@@ -20,7 +21,7 @@ function Metric({ label, value, tone }: { label: string; value: string; tone?: '
 
 export function PortfolioPage() {
   const { stocks } = useStocksContext()
-  const { holdings, addHolding, removeHolding } = usePositions()
+  const { holdings, addHolding, removeHolding, loading, loadError, saveError, reload } = usePositions()
   const statusMap = useHoldingsExitStatus(holdings, stocks)
 
   const [symbol, setSymbol] = useState('')
@@ -113,7 +114,13 @@ export function PortfolioPage() {
         </div>
       </form>
 
-      {holdings.length === 0 ? (
+      {saveError && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{saveError}</p>}
+
+      {loadError ? (
+        <ErrorState message="Your holdings could not be read." onRetry={reload} />
+      ) : loading && holdings.length === 0 ? (
+        <p role="status" className="text-sm text-zinc-500 dark:text-zinc-400">Loading holdings…</p>
+      ) : holdings.length === 0 ? (
         <EmptyState
           icon={Briefcase}
           title="No holdings tracked yet"

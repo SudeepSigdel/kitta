@@ -2,6 +2,7 @@ import { Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ConfidenceMeter } from '../components/ui/ConfidenceMeter'
 import { EmptyState } from '../components/ui/EmptyState'
+import { ErrorState } from '../components/ui/ErrorState'
 import { SignalBadge } from '../components/ui/SignalBadge'
 import { trendFromDelta, TrendIndicator } from '../components/ui/TrendIndicator'
 import { useStocksContext } from '../context/StocksContext'
@@ -12,7 +13,7 @@ import { verdictGroup } from '../lib/verdict'
 
 export function WatchlistPage() {
   const { stocks, loading } = useStocksContext()
-  const { symbols, remove } = useWatchlist()
+  const { symbols, remove, loading: listLoading, loadError, saveError, reload } = useWatchlist()
   const baseline = useConfidenceBaseline(stocks)
 
   const watchedStocks = symbols
@@ -30,7 +31,13 @@ export function WatchlistPage() {
         </p>
       </div>
 
-      {symbols.length === 0 ? (
+      {saveError && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{saveError}</p>}
+
+      {loadError ? (
+        <ErrorState message="Your watchlist could not be read." onRetry={reload} />
+      ) : listLoading && symbols.length === 0 ? (
+        <p role="status" className="text-sm text-zinc-500 dark:text-zinc-400">Loading watchlist…</p>
+      ) : symbols.length === 0 ? (
         <EmptyState
           icon={Star}
           title="Your watchlist is empty"

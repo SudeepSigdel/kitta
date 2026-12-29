@@ -1,3 +1,4 @@
+import { ErrorState } from '../components/ui/ErrorState'
 import { Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -65,12 +66,12 @@ function OrderRow({ order, onCancel }: { order: PaperOrder; onCancel: (id: numbe
         </td>
         <td className={`${tdClass} text-right`}>
           {order.status === 'pending' && (
-            <button onClick={() => onCancel(order.id)} className="text-xs font-medium text-zinc-400 hover:text-rose-600">
+            <button onClick={() => onCancel(order.id)} className="text-xs font-medium text-zinc-500 hover:text-rose-600 dark:text-zinc-400">
               Cancel
             </button>
           )}
           {order.fees && (
-            <button onClick={() => setOpen((v) => !v)} className="text-xs font-medium text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200">
+            <button onClick={() => setOpen((v) => !v)} className="text-xs font-medium text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200">
               {open ? 'Hide fees' : 'Fees'}
             </button>
           )}
@@ -94,7 +95,7 @@ function OrderRow({ order, onCancel }: { order: PaperOrder; onCancel: (id: numbe
 }
 
 export function PaperPortfolioPage() {
-  const { accounts, account, loading, create, refresh, select } = usePaperAccounts()
+  const { accounts, account, loading, error: accountsError, create, refresh, select } = usePaperAccounts()
   const { orders, refresh: refreshOrders } = usePaperOrders(account?.id ?? null)
   const { data: equity } = usePolling(() => (account ? fetchPaperEquity(account.id) : Promise.resolve([])), [account?.id])
   const { data: board } = usePolling(fetchLeaderboard, [])
@@ -112,9 +113,23 @@ export function PaperPortfolioPage() {
 
   const reset = async () => {
     if (!account || !window.confirm(`Reset "${account.name}"? All positions and history will be cleared.`)) return
-    await resetPaperAccount(account.id)
+    try {
+      await resetPaperAccount(account.id)
+      setError(null)
+    } catch (err) {
+      setError(apiErrorMessage(err))
+    }
     refresh()
     refreshOrders()
+  }
+
+  if (accountsError && accounts.length === 0) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+        <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">Paper trading</h1>
+        <ErrorState message="Your paper accounts could not be read. Nothing has been changed." onRetry={refresh} />
+      </div>
+    )
   }
 
   if (!loading && accounts.length === 0) {
@@ -136,6 +151,7 @@ export function PaperPortfolioPage() {
         <div className="flex items-center gap-2">
           {accounts.length > 1 && account && (
             <select
+              aria-label="Paper account"
               value={account.id}
               onChange={(e) => select(Number(e.target.value))}
               className="rounded-lg border border-transparent bg-zinc-100 px-2 py-1.5 text-sm dark:bg-zinc-800 dark:text-zinc-100"
@@ -191,7 +207,7 @@ export function PaperPortfolioPage() {
                     <tr>
                       {['Symbol', 'Qty', 'Avg cost', 'Last', 'Value', 'Unrealized', ''].map((h) => (
                         <th key={h} className={thClass}>
-                          {h}
+                          {h || <span className="sr-only">Actions</span>}
                         </th>
                       ))}
                     </tr>
@@ -208,14 +224,14 @@ export function PaperPortfolioPage() {
                         <td className={tdClass}>{formatPrice(p.avg_cost)}</td>
                         <td className={tdClass}>
                           {formatPrice(p.last_price)}
-                          {p.price_source === 'live' && <span className="ml-1 text-[10px] text-emerald-500">live</span>}
+                          {p.price_source === 'live' && <span className="ml-1 text-[10px] text-emerald-800 dark:text-emerald-400">live</span>}
                         </td>
                         <td className={tdClass}>{formatMoney(p.market_value)}</td>
                         <td className={`${tdClass} ${pnlTone(p.unrealized_pnl)}`}>
                           {formatMoney(p.unrealized_pnl, { signed: true })} ({formatPercent(p.unrealized_pct, { signed: true })})
                         </td>
                         <td className={`${tdClass} text-right`}>
-                          <Link to={`/trade?symbol=${p.symbol}&side=sell`} className="text-xs font-medium text-rose-600 hover:underline">
+                          <Link to={`/trade?symbol=${p.symbol}&side=sell`} className="text-xs font-medium text-rose-700 hover:underline dark:text-rose-300">
                             Sell
                           </Link>
                         </td>
@@ -238,7 +254,7 @@ export function PaperPortfolioPage() {
                     <tr>
                       {['Placed', 'Symbol', 'Order', 'Qty', 'Fill', 'Realized', 'Status', ''].map((h) => (
                         <th key={h} className={thClass}>
-                          {h}
+                          {h || <span className="sr-only">Actions</span>}
                         </th>
                       ))}
                     </tr>

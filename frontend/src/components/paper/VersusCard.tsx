@@ -24,7 +24,8 @@ export function VersusCard({ account }: { account: PaperAccount }) {
   const rows: Row[] = [
     { key: 'you', label: 'You', value: account.return_pct, since: account.created_at, color: isDark ? '#f4f4f5' : '#18181b' },
   ]
-  if (bench) {
+  // With no stock to compare there is no market figure, and 0.00% would read as one.
+  if (bench && bench.stocks > 0) {
     rows.push({
       key: 'market',
       label: 'The market',

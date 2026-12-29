@@ -56,7 +56,7 @@ function Headline({ report }: { report: AgentReport }) {
 
 function MetricsTable({ agents }: { agents: AgentEntry[] }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Results table, scrolls sideways">
       <table className="w-full text-sm">
         <thead>
           <tr>
@@ -93,7 +93,7 @@ function MetricsTable({ agents }: { agents: AgentEntry[] }) {
 function YearTable({ agents }: { agents: AgentEntry[] }) {
   const years = Array.from(new Set(agents.flatMap((a) => a.per_fold.map((f) => f.year)))).sort()
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Comparison table, scrolls sideways">
       <table className="w-full text-sm">
         <thead>
           <tr>
