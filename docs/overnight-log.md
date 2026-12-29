@@ -147,3 +147,10 @@ it expires, also after signing out.
 
 Not done: Google sign-in, a real screen reader, settlement of queued orders in a browser,
 phone hardware.
+
+The first key check written for the checklist passed the public example value. Replaced
+with one that reads the running backend's key, tested through Compose with a missing,
+empty, example, default, short, quoted, spaced and duplicated key, and made an urgent step
+of its own. Startup now requires 32 characters and refuses the example values. The live
+server was not contacted.
+

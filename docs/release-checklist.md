@@ -4,10 +4,46 @@ Nothing here has been run. When this was written, `main` was at
 `32782b4b323c7cdde573e02acfdecbcf22a36eeb`. The server may be on a different
 commit: record its own in step 2 and roll back to that.
 
+## Urgent, separate from the release: check the sign-in key
+
+The repository is public, including the default and example keys. A server running on
+either, or on a short key, lets anyone forge a sign-in for any account. This can be
+checked and fixed on the **current live version**; do not merge, pull or build for it.
+
+On the Oracle server:
+
+```bash
+cd ~/kitta
+docker compose -f docker-compose.oracle.yml exec -T backend python -c 'import os;k=next((v for n,v in os.environ.items() if n.upper()=="SECRET_KEY"),"").strip();print("WEAK" if len(k)<32 or "change-in-production" in k.lower() else "ok")'
+```
+
+It reads the key the running backend actually has and prints only `ok` or `WEAK`.
+If it prints `ok`, stop here. If it prints `WEAK`:
+
+```bash
+cp -p .env ~/kitta-env.backup && chmod 600 ~/kitta-env.backup
+sed -i -E '/^[[:space:]]*(export[[:space:]]+)?[Ss][Ee][Cc][Rr][Ee][Tt]_[Kk][Ee][Yy][[:space:]]*[=:]/d' .env
+printf '\nSECRET_KEY=%s\n' "$(openssl rand -hex 32)" >> .env
+docker compose -f docker-compose.oracle.yml up -d --no-deps --no-build --force-recreate backend
+```
+
+Then confirm:
+
+1. The first command again prints `ok`.
+2. `docker compose -f docker-compose.oracle.yml ps backend` shows it up (healthy after a moment).
+3. Reload the site where you were signed in: it should ask you to log in again.
+4. Log in; your watchlist and paper account should be there.
+
+Only the backend signs and checks logins, so no other service needs recreating. If the old
+Azure server still runs the backend, check it the same way (its compose file is
+`docker-compose.prod.yml`). A new key ends forged sessions; it does not undo anything already
+done with one. If step 2 fails, restore with `cp ~/kitta-env.backup .env` and run the last
+command again.
+
 ## Start here
 
 1. **Visitors get:** the price first (about 3 s instead of 5 to 6 on a simulated slow phone), a new stock page, price alerts, a typical 10-day range, dividend records with backup, and the 15% daily limit.
-**Before rebuilding the server:** the new backend refuses to start in production without its own `SECRET_KEY`. On the server run `grep -qE '^SECRET_KEY=.{32,}' .env && echo ok` (it prints no secret). If it does not print `ok`, add one first: `echo "SECRET_KEY=$(openssl rand -hex 32)" >> .env` after removing any old `SECRET_KEY` line. A new key signs everyone out once.
+**The release will not start** without a good key: do the urgent step above first.
 
 2. **You decide:** whether to merge, push (this publishes the website) and update the server; and which capital gains tax rate to trust (My shares starts at the unconfirmed 5% / 3.75%, paper trading uses 7.5% / 5%).
 3. **Untested:** the server itself (the database, dependency and image files are unchanged from `main`, and the server is ARM and already runs Kitta, so no migration or new ARM build risk is expected; in step 2 also run `git fetch --depth 1 origin main` then `git diff --stat HEAD origin/main -- requirements*.txt 'Dockerfile*' alembic app/db_models.py` and stop if it lists anything), a real phone and network, a real notification, a market-hours session, and the fee and tax rates against an official notice.
