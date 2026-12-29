@@ -51,6 +51,13 @@ export async function notify(title: string, body: string) {
   }
 }
 
+/** Tells the background check whether to remind about dates, and for which shares. */
+export async function syncReminders(on: boolean, symbols: string[]) {
+  if (!isApp) return
+  const { BackgroundRunner } = await import('@capacitor/background-runner')
+  await BackgroundRunner.dispatchEvent({ label: RUNNER, event: 'reminders', details: { on, symbols } }).catch(() => {})
+}
+
 /** Gives the background check the current alerts. */
 export async function syncAlerts(alerts: PriceAlert[]) {
   if (!isApp) return

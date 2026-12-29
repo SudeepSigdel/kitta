@@ -19,6 +19,8 @@ change to `frontend/` (workflow "Android app").
 
 - Price alerts are also checked while the app is closed (`public/runners/alerts.js`), about every
   15 minutes. Android may delay this, more on some phone makes than others.
+- With "Remind me on this phone" (Calendar page), the same check announces IPOs, and book closes and
+  right shares for held or watched shares, between 7:00 and 20:00 Nepal time.
 - Downloads (backup, CSV, chart picture) open the share sheet.
 - Google sign-in is hidden: Google refuses it inside an embedded browser. Email sign-in works.
 

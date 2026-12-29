@@ -1,11 +1,15 @@
 import { BellRing, X } from 'lucide-react'
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { getAlerts, setAlerts, useAlerts } from '../../hooks/useAlerts'
 import { useQuotes } from '../../hooks/useQuotes'
 import { checkAlerts, sameAlert } from '../../lib/alerts'
 import { formatPrice } from '../../lib/format'
-import { notify, syncAlerts } from '../../lib/native'
+import { isApp, notify, syncAlerts, syncReminders } from '../../lib/native'
+import { useReminders } from '../../hooks/useReminders'
+import { useWatchlist } from '../../hooks/useWatchlist'
+import { loadShares } from '../../lib/myShares'
+import { loadPeople } from '../../lib/portfolios'
 
 /** Checks every saved alert against each new set of prices and lists the ones reached. */
 export function AlertWatcher() {
@@ -15,6 +19,16 @@ export function AlertWatcher() {
   useEffect(() => {
     void syncAlerts(alerts)
   }, [alerts])
+
+  const reminders = useReminders()
+  const { symbols: watched } = useWatchlist()
+  // Holdings change on the My shares page, so they are read again after each navigation.
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (!isApp) return
+    const held = loadPeople().flatMap((p) => loadShares(p.id).map((s) => s.symbol))
+    void syncReminders(reminders, [...new Set([...held, ...watched])])
+  }, [reminders, watched, pathname])
 
   useEffect(() => {
     if (!snapshot) return
