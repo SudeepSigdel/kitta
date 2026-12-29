@@ -75,14 +75,15 @@ def refresh(symbols, client, today, profile=lambda symbol: None, root=company_st
     return 0 if symbols and failed <= len(symbols) / 2 else 1
 
 
-def refresh_issues(client, today, path=company_store.ISSUES_FILE) -> None:
-    """A failed read keeps the earlier list."""
+def refresh_list(name: str, read, today, path) -> None:
+    """A failed or empty read keeps the earlier list."""
     try:
-        ipos = client.ipos()
+        items = read()
     except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as error:
-        print(f"IPO list: {type(error).__name__}", flush=True)
+        print(f"{name} list: {type(error).__name__}", flush=True)
         return
-    company_store.write_json(path, {"checked": today.isoformat(), "ipos": ipos})
+    if items:
+        company_store.write_json(path, {"checked": today.isoformat(), name: items})
 
 
 def main() -> int:
@@ -92,7 +93,8 @@ def main() -> int:
         return 1
     started = time.monotonic()
     client, today = sharesansar.Client(), datetime.now(NEPAL_TZ).date()
-    refresh_issues(client, today)
+    refresh_list("ipos", client.ipos, today, company_store.ISSUES_FILE)
+    refresh_list("funds", client.funds, today, company_store.FUNDS_FILE)
     code = refresh(traded_symbols(url), client, today, lambda s: fetch_profile(url, s))
     print(f"Took {(time.monotonic() - started) / 60:.0f} minutes")
     return code
