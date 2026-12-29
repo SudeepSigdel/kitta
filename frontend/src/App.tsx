@@ -60,14 +60,7 @@ function App() {
                   <Route path="/funds" element={<FundsPage />} />
                   <Route path="/brokers" element={<BrokersPage />} />
                   <Route path="/stocks/:symbol" element={<StockResearchPage />} />
-                  <Route
-                    path="/watchlist"
-                    element={
-                      <ProtectedRoute>
-                        <WatchlistPage />
-                      </ProtectedRoute>
-                    }
-                  />
+                  <Route path="/watchlist" element={<WatchlistPage />} />
                   <Route
                     path="/portfolio"
                     element={

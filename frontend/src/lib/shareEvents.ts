@@ -4,6 +4,7 @@
  */
 import type { PriceAlert } from './alerts'
 import type { OwnedShare } from './meroshare'
+import type { Sale } from './portfolios'
 import { dividend } from './nepseMath'
 
 export interface ShareEvent {
@@ -60,7 +61,14 @@ export interface Backup {
   shares: OwnedShare[]
   events: ShareEvent[]
   alerts: PriceAlert[]
+  /** Absent in backups made before there were sales or more than one person. */
+  sales?: Sale[]
+  people?: Array<{ id: string; name: string; shares: OwnedShare[]; events: ShareEvent[]; sales: Sale[] }>
 }
+
+const isShare = (s: OwnedShare) => text(s?.symbol) && positive(s.qty) && positive(s.wacc)
+const isSale = (s: Sale) =>
+  text(s?.id) && text(s.symbol) && positive(s.qty) && positive(s.cost) && positive(s.price) && Number.isFinite(s.profit) && typeof s.date === 'string' 
 
 const positive = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n > 0
 const text = (s: unknown) => typeof s === 'string' && s.length > 0
@@ -79,8 +87,19 @@ export function parseBackup(raw: string): Backup | null {
     if (data?.app !== 'kitta' || data.version !== 1) return null
     const { shares, events, alerts } = data
     if (![shares, events, alerts].every(Array.isArray)) return null
+    const sales = data.sales ?? []
+    const people = data.people ?? []
+    if (!Array.isArray(sales) || !Array.isArray(people)) return null
     const ok =
-      shares.every((s: OwnedShare) => text(s?.symbol) && positive(s.qty) && positive(s.wacc)) &&
+      shares.every(isShare) &&
+      sales.every(isSale) &&
+      people.every(
+        (p: NonNullable<Backup['people']>[number]) =>
+          // The id becomes part of a storage name.
+          /^p[a-z0-9]{1,12}$/.test(p?.id) && text(p.name) &&
+          [p.shares, p.events, p.sales].every(Array.isArray) &&
+          p.shares.every(isShare) && p.events.every(isEvent) && p.sales.every(isSale)
+      ) &&
       events.every(isEvent) &&
       alerts.every((a: PriceAlert) => text(a?.symbol) && positive(a.price) && ['above', 'below'].includes(a.direction))
     return ok ? (data as Backup) : null

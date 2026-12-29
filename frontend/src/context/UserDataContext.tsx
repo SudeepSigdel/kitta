@@ -34,6 +34,15 @@ function readLocalHoldings(): Holding[] {
   }
 }
 
+function storeLocalWatchlist(symbols: string[]): boolean {
+  try {
+    localStorage.setItem(LOCAL_WATCHLIST_KEY, JSON.stringify(symbols))
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** Forgets what reached the account and keeps the rest for next time. */
 function keepUnsent(symbols: string[], holdings: Holding[]) {
   try {
@@ -95,7 +104,8 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      setSymbols([])
+      // Without an account the watchlist lives in this browser, and moves to the account at sign-in.
+      setSymbols(readLocalWatchlist())
       setHoldings([])
       migratedRef.current = false
       setLoadError(false)
@@ -151,7 +161,12 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
     (symbol: string) => {
       const sym = symbol.toUpperCase()
       const has = isWatched(sym)
-      setSymbols((current) => (has ? current.filter((s) => s !== sym) : [...current, sym]))
+      const next = has ? symbols.filter((s) => s !== sym) : [...symbols, sym]
+      setSymbols(next)
+      if (!isAuthenticated) {
+        setSaveError(storeLocalWatchlist(next) ? null : 'This browser would not save your watchlist.')
+        return
+      }
       const request = has ? removeWatchlistSymbol(sym) : addWatchlistSymbol(sym)
       setSaveError(null)
       request.catch(() => {
@@ -159,18 +174,22 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
         setSaveError(`${sym} could not be ${has ? 'removed from' : 'added to'} your watchlist. Try again.`)
       })
     },
-    [isWatched]
+    [isWatched, isAuthenticated, symbols]
   )
 
   const removeWatch = useCallback((symbol: string) => {
     const sym = symbol.toUpperCase()
     setSymbols((current) => current.filter((s) => s !== sym))
     setSaveError(null)
+    if (!isAuthenticated) {
+      storeLocalWatchlist(readLocalWatchlist().filter((s) => s !== sym))
+      return
+    }
     removeWatchlistSymbol(sym).catch(() => {
       setSymbols((current) => [...current, sym])
       setSaveError(`${sym} could not be removed from your watchlist. Try again.`)
     })
-  }, [])
+  }, [isAuthenticated])
 
   const addHolding = useCallback((input: Omit<Holding, 'id' | 'createdAt'>) => {
     createHolding({

@@ -1,4 +1,6 @@
 import { BackupPanel } from '../components/market/BackupPanel'
+import { SellForm } from '../components/market/SellForm'
+import { keyFor, loadPeople, ME, readList, sell, storePeople, undoSale, writeList, type Person, type Sale } from '../lib/portfolios'
 import { DividendTracker, loadEvents, storeEvents } from '../components/market/DividendTracker'
 import { withNewShares, type ShareEvent } from '../lib/shareEvents'
 import { Trash2, Upload } from 'lucide-react'
@@ -23,20 +25,102 @@ const inputClass =
   'w-28 rounded-lg border border-transparent bg-zinc-100 px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-blue-400 dark:bg-zinc-800 dark:text-zinc-100'
 
 export function MySharesPage() {
-  const [shares, setShares] = useState(loadShares)
+  const [people, setPeople] = useState(loadPeople)
+  const [selected, setSelected] = useState(ME.id)
+  const [name, setName] = useState<string | null>(null)
+  const [restores, setRestores] = useState(0)
+  const person = people.find((p) => p.id === selected) ?? ME
+
+  const addPerson = (event: FormEvent) => {
+    event.preventDefault()
+    if (!name?.trim()) return
+    const added = { id: `p${Date.now().toString(36)}`, name: name.trim().slice(0, 24) }
+    const next = [...people, added]
+    storePeople(next)
+    setPeople(next)
+    setSelected(added.id)
+    setName(null)
+  }
+
+  const removePerson = () => {
+    if (!window.confirm(`Remove ${person.name} and everything recorded for them on this device?`)) return
+    const next = people.filter((p) => p.id !== person.id)
+    storeShares([], person.id)
+    storeEvents([], person.id)
+    writeList(keyFor('share-sales', person.id), [])
+    storePeople(next)
+    setPeople(next)
+    setSelected(ME.id)
+  }
+
+  const chip = (on: boolean) =>
+    `rounded-full border px-3 py-1 text-sm font-bold ${on ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900' : 'border-zinc-300 text-zinc-800 dark:border-zinc-600 dark:text-zinc-100'}`
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
+      <div>
+        <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">My shares</h1>
+        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
+          What you hold, what it is worth today, and what you would keep if you sold.
+          Your holdings stay in this browser and are never uploaded.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Whose shares">
+        {people.length > 1 && people.map((p) => (
+          <button key={p.id} type="button" aria-pressed={p.id === person.id} onClick={() => setSelected(p.id)} className={chip(p.id === person.id)}>{p.name}</button>
+        ))}
+        {name === null ? (
+          <button type="button" onClick={() => setName('')} className="text-sm font-bold text-blue-700 dark:text-blue-400">Add a family member</button>
+        ) : (
+          <form onSubmit={addPerson} className="flex gap-2">
+            <input autoFocus aria-label="Their name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+            <button type="submit" className="text-sm font-bold text-blue-700 dark:text-blue-400">Add</button>
+            <button type="button" onClick={() => setName(null)} className="text-sm text-zinc-600 dark:text-zinc-400">Cancel</button>
+          </form>
+        )}
+        {person.id !== ME.id && (
+          <button type="button" onClick={removePerson} className="ml-auto text-xs font-medium text-zinc-600 hover:text-rose-600 dark:text-zinc-400">Remove {person.name}</button>
+        )}
+      </div>
+
+      {people.length > 1 && <Everyone key={`all-${restores}-${selected}`} people={people} />}
+      <Portfolio key={`${person.id}-${restores}`} person={person.id} />
+      <BackupPanel onRestored={() => { setPeople(loadPeople()); setRestores((n) => n + 1) }} />
+    </div>
+  )
+}
+
+/** The household's total, read from storage each time the person being viewed changes. */
+function Everyone({ people }: { people: Person[] }) {
+  const snapshot = useQuotes()
+  const [rates] = useCgtRates()
+  const { totals, priced } = valueShares(people.flatMap((p) => loadShares(p.id)), snapshot?.quotes ?? [], rates)
+  if (!priced) return null
+  return (
+    <p className="text-sm text-zinc-700 dark:text-zinc-300">
+      Everyone together: <strong>{formatMoney(totals.value)}</strong> today, <span className={changeClass(totals.profit)}>{formatMoney(totals.profit, { signed: true })}</span> if sold.
+    </p>
+  )
+}
+
+function Portfolio({ person }: { person: string }) {
+  const [shares, setShares] = useState(() => loadShares(person))
+  const [sales, setSales] = useState(() => readList<Sale>(keyFor('share-sales', person)))
+  const [selling, setSelling] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [form, setForm] = useState({ symbol: '', qty: '', wacc: '' })
-  const [events, setEvents] = useState(loadEvents)
+  const [events, setEvents] = useState(() => loadEvents(person))
   const snapshot = useQuotes()
 
   const save = (next: OwnedShare[]) => {
     setShares(next)
-    if (!storeShares(next)) setMessage('This browser would not save your holdings, so they will be gone after a reload.')
+    if (!storeShares(next, person)) setMessage('This browser would not save your holdings, so they will be gone after a reload.')
   }
 
   const saveEvents = (next: ShareEvent[]) => {
     setEvents(next)
-    if (!storeEvents(next)) setMessage('This browser would not save your entries, so they will be gone after a reload.')
+    if (!storeEvents(next, person)) setMessage('This browser would not save your entries, so they will be gone after a reload.')
   }
 
   const merge = (incoming: OwnedShare[]) => {
@@ -70,6 +154,28 @@ export function MySharesPage() {
   }
 
   const [rates, setRates] = useCgtRates()
+
+  const saveSales = (next: Sale[]) => {
+    setSales(next)
+    if (!writeList(keyFor('share-sales', person), next)) setMessage('This browser would not save your sales, so they will be gone after a reload.')
+  }
+
+  const recordSale = (holding: OwnedShare, qty: number, price: number, longTerm: boolean) => {
+    const result = sell(holding, qty, price, longTerm, rates, new Date().toISOString().slice(0, 10))
+    if (!result) return
+    save(result.left ? shares.map((s) => (s.symbol === holding.symbol ? result.left! : s)) : shares.filter((s) => s.symbol !== holding.symbol))
+    saveSales([result.sale, ...sales])
+    setSelling(null)
+    setMessage(`Sale recorded: ${formatMoney(result.sale.profit, { signed: true })} after fees and tax.`)
+  }
+
+  const undo = (sale: Sale) => {
+    const restored = undoSale(shares.find((s) => s.symbol === sale.symbol), sale)
+    merge([restored])
+    saveSales(sales.filter((s) => s.id !== sale.id))
+  }
+
+  const held = shares.find((s) => s.symbol === selling)
   const { rows, totals, priced: pricedCount, unpriced, adjusted } = valueShares(shares, snapshot?.quotes ?? [], rates)
   const money = (value: number, signed = false) => (pricedCount ? formatMoney(value, { signed }) : '—')
   const priced = rows.filter((r) => r.value !== null)
@@ -82,21 +188,26 @@ export function MySharesPage() {
 
   const extras = (
     <>
+      {sales.length > 0 && (
+        <Panel title="Sold" caption={`Realised profit so far: ${formatMoney(sales.reduce((n, s) => n + s.profit, 0), { signed: true })}, after fees and tax`}>
+          <ul className="divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
+            {sales.map((s) => (
+              <li key={s.id} className="flex flex-wrap items-baseline gap-x-3 py-2 text-zinc-700 dark:text-zinc-300">
+                <span className="font-bold text-zinc-900 dark:text-white">{s.symbol}</span>
+                <span>{formatCount(s.qty)} at {formatPrice(s.price)}, {formatDate(s.date)}</span>
+                <span className={`ml-auto font-bold ${changeClass(s.profit)}`}>{formatMoney(s.profit, { signed: true })}</span>
+                <button type="button" aria-label={`Undo sale of ${s.symbol}`} onClick={() => undo(s)} className="text-xs font-medium text-zinc-600 underline dark:text-zinc-400">Undo</button>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
       <DividendTracker shares={shares} events={events} onEvents={saveEvents} onHolding={(holding) => merge([holding])} />
-      <BackupPanel shares={shares} events={events} onRestore={(backup) => { save(backup.shares); saveEvents(backup.events) }} />
     </>
   )
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">My shares</h1>
-        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-          What you hold, what it is worth today, and what you would keep if you sold.
-          Your holdings stay in this browser and are never uploaded.
-        </p>
-      </div>
-
+    <>
       <Panel title="Add holdings" caption="Import the My WACC report from Meroshare as CSV, or type each purchase. Buying more of a share you hold averages the cost.">
         <div className="flex flex-wrap items-end gap-3">
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-bold text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900">
@@ -143,7 +254,7 @@ export function MySharesPage() {
               <thead className="text-zinc-500 dark:text-zinc-400">
                 <tr>
                   {['Symbol', 'Kitta', 'WACC', 'Price', 'Today', 'Worth', 'Profit', ''].map((h, i) => (
-                    <th key={h || 'remove'} className={`px-2 py-2 font-medium sm:px-3 ${i ? 'text-right' : 'text-left'} ${PHONE_HIDDEN.has(h) ? 'hidden sm:table-cell' : ''}`}>{h || <span className="sr-only">Remove</span>}</th>
+                    <th key={h || 'remove'} className={`px-2 py-2 font-medium sm:px-3 ${i ? 'text-right' : 'text-left'} ${PHONE_HIDDEN.has(h) ? 'hidden sm:table-cell' : ''}`}>{h || <span className="sr-only">Sell or remove</span>}</th>
                   ))}
                 </tr>
               </thead>
@@ -161,6 +272,7 @@ export function MySharesPage() {
                     <td className="px-2 py-2 text-right sm:px-3">{formatMoney(r.value)}</td>
                     <td className={`px-2 py-2 text-right sm:px-3 ${changeClass(r.profit)}`}>{formatMoney(r.profit, { signed: true })}</td>
                     <td className="px-2 py-2 text-right sm:px-3">
+                      <button type="button" aria-label={`Sell ${r.symbol}`} onClick={() => setSelling(r.symbol)} className="mr-2 text-xs font-bold text-blue-700 dark:text-blue-400">Sell</button>
                       <button type="button" aria-label={`Remove ${r.symbol}`} onClick={() => save(shares.filter((s) => s.symbol !== r.symbol))} className="text-zinc-400 hover:text-rose-500">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -170,6 +282,8 @@ export function MySharesPage() {
               </tbody>
             </table>
           </div>
+
+          {held && <SellForm key={held.symbol} holding={held} price={snapshot?.quotes.find((q) => q.symbol === held.symbol)?.price} onSell={(q, p, l) => recordSale(held, q, p, l)} onCancel={() => setSelling(null)} />}
 
           <RatesPicker
             rates={rates}
@@ -197,6 +311,6 @@ export function MySharesPage() {
         </>
       )}
       {extras}
-    </div>
+    </>
   )
 }

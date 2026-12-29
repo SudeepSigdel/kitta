@@ -3,6 +3,7 @@ import { usePolling } from '../../hooks/usePolling'
 import { formatMoney } from '../../lib/format'
 import { fetchCompany } from '../../lib/marketApi'
 import type { OwnedShare } from '../../lib/meroshare'
+import { keyFor } from '../../lib/portfolios'
 import { cashReceived, costAfterCash, estimate, isEvent, withNewShares, type ShareEvent } from '../../lib/shareEvents'
 import { Panel } from './Panel'
 
@@ -14,9 +15,9 @@ const KINDS = { cash: 'Cash dividend', bonus: 'Bonus shares', right: 'Right shar
 // The holder's own records, so not under the 'saved:' prefix that marks disposable copies of server data.
 const KEY = 'share-events'
 
-export function loadEvents(): ShareEvent[] {
+export function loadEvents(person = 'me'): ShareEvent[] {
   try {
-    const stored = JSON.parse(localStorage.getItem(KEY) ?? '[]')
+    const stored = JSON.parse(localStorage.getItem(keyFor(KEY, person)) ?? '[]')
     return Array.isArray(stored) ? stored.filter(isEvent) : []
   } catch {
     return []
@@ -24,9 +25,9 @@ export function loadEvents(): ShareEvent[] {
 }
 
 /** False when the browser would not keep them. */
-export function storeEvents(events: ShareEvent[]): boolean {
+export function storeEvents(events: ShareEvent[], person = 'me'): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(events))
+    localStorage.setItem(keyFor(KEY, person), JSON.stringify(events))
     return true
   } catch {
     return false

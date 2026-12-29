@@ -2,12 +2,13 @@ import type { MarketQuote } from './marketApi'
 import type { OwnedShare } from './meroshare'
 import { DEFAULT_CGT, sellProceeds, type CgtRates } from './nepseMath'
 import { beyondDailyLimit } from './limits'
+import { keyFor } from './portfolios'
 
 const STORAGE_KEY = 'my-shares'
 
-export function loadShares(): OwnedShare[] {
+export function loadShares(person = 'me'): OwnedShare[] {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+    const saved = JSON.parse(localStorage.getItem(keyFor(STORAGE_KEY, person)) ?? '[]')
     return Array.isArray(saved) ? saved : []
   } catch {
     return []
@@ -15,9 +16,9 @@ export function loadShares(): OwnedShare[] {
 }
 
 /** False when the browser would not keep them. */
-export function storeShares(shares: OwnedShare[]): boolean {
+export function storeShares(shares: OwnedShare[], person = 'me'): boolean {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(shares))
+    localStorage.setItem(keyFor(STORAGE_KEY, person), JSON.stringify(shares))
     return true
   } catch {
     return false
