@@ -4,4 +4,7 @@
     <string name="title_activity_main">Kitta</string>
     <string name="package_name">np.com.sudeepsigdel.kitta</string>
     <string name="custom_url_scheme">np.com.sudeepsigdel.kitta</string>
+    <string name="widget_title">NEPSE · Kitta</string>
+    <string name="widget_description">The NEPSE index</string>
+    <string name="widget_offline">Could not refresh. Tap the number to retry.</string>
 </resources>

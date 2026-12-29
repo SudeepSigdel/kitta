@@ -22,6 +22,8 @@ change to `frontend/` (workflow "Android app").
 - With "Remind me on this phone" (Calendar page), the same check announces IPOs, and book closes and
   right shares for held or watched shares, between 7:00 and 20:00 Nepal time.
 - Downloads (backup, CSV, chart picture) open the share sheet.
+- A home-screen widget shows the NEPSE index (`IndexWidget.java`). Android refreshes it about every half
+  hour; tapping the number refreshes it at once.
 - Google sign-in is hidden: Google refuses it inside an embedded browser. Email sign-in works.
 
 The bundled pages are served as `https://kitta.sudeepsigdel.com.np`, so the API needs no extra
