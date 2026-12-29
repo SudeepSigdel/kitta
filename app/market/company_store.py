@@ -61,7 +61,8 @@ def upcoming(today: date, root: Path = COMPANY_DIR, issues: Path = ISSUES_FILE) 
 
     for path in sorted(root.glob("*.json")) if root.is_dir() else []:
         record = read_json(path)
-        if not record:
+        # The folder also holds files that are not about one company.
+        if not record or "symbol" not in record:
             continue
         symbol = record["symbol"]
         for d in record.get("dividends") or []:

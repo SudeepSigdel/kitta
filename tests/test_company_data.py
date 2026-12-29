@@ -170,3 +170,12 @@ def test_fund_table_is_read_in_pages_the_site_accepts():
 
     funds = sharesansar.Client(delay=0, http=httpx.Client(transport=httpx.MockTransport(handle))).funds()
     assert len(funds) == 70 and asked == [(0, 50), (50, 50)]
+
+
+def test_calendar_ignores_files_that_are_not_about_a_company(tmp_path):
+    company_store.write_json(tmp_path / "accumulation.json", {"sessions": ["2026-12-29"], "shares": {}})
+    company_store.write_json(tmp_path / "AAA.json", {"symbol": "AAA", "dividends": [{"book_close": "2027-01-05", "cash_pct": 5}]})
+
+    events = company_store.upcoming(TODAY, tmp_path, tmp_path / "none.json")
+
+    assert [e["symbol"] for e in events] == ["AAA"]
