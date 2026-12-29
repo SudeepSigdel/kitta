@@ -4,7 +4,7 @@ import { Skeleton } from '../components/ui/Skeleton'
 import { usePolling } from '../hooks/usePolling'
 import { useQuotes } from '../hooks/useQuotes'
 import { isOld } from '../lib/events'
-import { formatDate, formatPrice } from '../lib/format'
+import { formatDate } from '../lib/format'
 import { fetchFunds, fundRows } from '../lib/funds'
 
 const muted = 'text-zinc-600 dark:text-zinc-400'
@@ -48,8 +48,9 @@ export function FundsPage() {
                     <td className="py-2 pr-3">
                       <Link to={`/stocks/${f.symbol}`} className="font-bold hover:underline">{f.symbol}</Link>
                       <span className={`hidden text-xs sm:block ${muted}`}>{f.name}</span>
+                      <span className={`block text-xs sm:hidden ${muted}`}>NAV {f.asOf ? formatDate(f.asOf) : f.period}</span>
                     </td>
-                    <td className="py-2 pr-3 text-right">{formatPrice(f.price)}</td>
+                    <td className="py-2 pr-3 text-right">{f.price == null ? '—' : f.price.toFixed(2)}</td>
                     <td className="py-2 pr-3 text-right">{f.nav.toFixed(2)}</td>
                     <td className="py-2 pr-3 text-right font-bold">{f.gap === null ? '—' : `${f.gap > 0 ? '+' : ''}${f.gap.toFixed(1)}%`}</td>
                     <td className={`hidden py-2 sm:table-cell ${muted}`}>{f.asOf ? formatDate(f.asOf) : f.period}</td>
