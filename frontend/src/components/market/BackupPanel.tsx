@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from 'react'
 import { gatherBackup, restoreBackup } from '../../lib/backup'
+import { localDate } from '../../lib/format'
 import { saveText } from '../../lib/native'
 import { parseBackup, type Backup } from '../../lib/shareEvents'
 import { Panel } from './Panel'
@@ -14,7 +15,7 @@ export function BackupPanel({ onRestored }: { onRestored: () => void }) {
   const [message, setMessage] = useState('')
 
   const save = () =>
-    saveText(`kitta-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(gatherBackup(), null, 2), 'application/json')
+    saveText(`kitta-backup-${localDate()}.json`, JSON.stringify(gatherBackup(), null, 2), 'application/json')
 
   const pick = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]

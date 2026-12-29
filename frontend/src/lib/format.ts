@@ -55,3 +55,9 @@ export function formatMoney(value: number | null | undefined, opts: { signed?: b
   const sign = opts.signed && value > 0 ? '+' : value < 0 ? '−' : ''
   return `${sign}Rs ${Math.abs(value).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
+
+/** Today where the reader is, as YYYY-MM-DD. The UTC date is still yesterday until 05:45 in Nepal. */
+export function localDate(now = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+}

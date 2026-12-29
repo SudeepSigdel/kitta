@@ -31,7 +31,7 @@ def names():
 
 @router.get("/api/dividends")
 def dividends():
-    return {"dividends": company_store.latest_dividends()}
+    return JSONResponse({"dividends": company_store.latest_dividends()}, headers={"Cache-Control": "public, max-age=3600"})
 
 
 @router.get("/api/funds")

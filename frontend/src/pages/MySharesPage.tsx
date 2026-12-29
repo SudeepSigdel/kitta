@@ -13,7 +13,7 @@ import { Link } from 'react-router-dom'
 import { Panel, Stat } from '../components/market/Panel'
 import { EmptyState } from '../components/ui/EmptyState'
 import { useQuotes } from '../hooks/useQuotes'
-import { formatDate, formatMoney, formatPrice } from '../lib/format'
+import { formatDate, formatMoney, formatPrice, localDate } from '../lib/format'
 import { changeClass, formatCount } from '../lib/marketFormat'
 import { parseHoldings, type OwnedShare } from '../lib/meroshare'
 import { loadShares, missingPriceNote, storeShares, valueShares } from '../lib/myShares'
@@ -29,6 +29,8 @@ export function MySharesPage() {
   const [selected, setSelected] = useState(ME.id)
   const [name, setName] = useState<string | null>(null)
   const [restores, setRestores] = useState(0)
+  // Bumped on every change to anyone's holdings, so the household total is read again.
+  const [, setChanges] = useState(0)
   const person = people.find((p) => p.id === selected) ?? ME
 
   const addPerson = (event: FormEvent) => {
@@ -84,14 +86,14 @@ export function MySharesPage() {
         )}
       </div>
 
-      {people.length > 1 && <Everyone key={`all-${restores}-${selected}`} people={people} />}
-      <Portfolio key={`${person.id}-${restores}`} person={person.id} />
+      {people.length > 1 && <Everyone people={people} />}
+      <Portfolio key={`${person.id}-${restores}`} person={person.id} onChange={() => setChanges((n) => n + 1)} />
       <BackupPanel onRestored={() => { setPeople(loadPeople()); setRestores((n) => n + 1) }} />
     </div>
   )
 }
 
-/** The household's total, read from storage each time the person being viewed changes. */
+/** The household's total, read from storage. */
 function Everyone({ people }: { people: Person[] }) {
   const snapshot = useQuotes()
   const [rates] = useCgtRates()
@@ -104,7 +106,7 @@ function Everyone({ people }: { people: Person[] }) {
   )
 }
 
-function Portfolio({ person }: { person: string }) {
+function Portfolio({ person, onChange }: { person: string; onChange: () => void }) {
   const [shares, setShares] = useState(() => loadShares(person))
   const [sales, setSales] = useState(() => readList<Sale>(keyFor('share-sales', person)))
   const [selling, setSelling] = useState<string | null>(null)
@@ -116,6 +118,7 @@ function Portfolio({ person }: { person: string }) {
   const save = (next: OwnedShare[]) => {
     setShares(next)
     if (!storeShares(next, person)) setMessage('This browser would not save your holdings, so they will be gone after a reload.')
+    onChange()
   }
 
   const saveEvents = (next: ShareEvent[]) => {
@@ -161,7 +164,7 @@ function Portfolio({ person }: { person: string }) {
   }
 
   const recordSale = (holding: OwnedShare, qty: number, price: number, longTerm: boolean) => {
-    const result = sell(holding, qty, price, longTerm, rates, new Date().toISOString().slice(0, 10))
+    const result = sell(holding, qty, price, longTerm, rates, localDate())
     if (!result) return
     save(result.left ? shares.map((s) => (s.symbol === holding.symbol ? result.left! : s)) : shares.filter((s) => s.symbol !== holding.symbol))
     saveSales([result.sale, ...sales])
