@@ -383,13 +383,12 @@ class PaperTradingService:
         rows = []
         for account in db.query(PaperAccount).all():
             summary = self.account_summary(account)
-            email = account.user.email if account.user else ""
-            local, _, domain = email.partition("@")
             rows.append(
                 {
                     "account_id": account.id,
                     "account_name": account.name,
-                    "trader": f"{local[:2]}***@{domain}" if domain else "anonymous",
+                    # Public: nothing here may come from the email address.
+                    "trader": f"Trader {account.user_id}",
                     "is_agent": account.is_agent,
                     "equity": summary["equity"],
                     "return_pct": summary["return_pct"],

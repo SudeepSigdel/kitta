@@ -117,6 +117,22 @@ def parse_ipos(rows: list) -> list[dict]:
     return items
 
 
+def parse_funds(rows: list) -> list[dict]:
+    items = []
+    for row in rows:
+        symbol, weekly, monthly = _text(row.get("symbol")), _number(row.get("weekly_nav_price")), _number(row.get("monthly_nav_price"))
+        weekly_date = _date(row.get("weekly_date"))
+        if symbol and (weekly or monthly):
+            items.append(
+                {
+                    "symbol": symbol, "name": _text(row.get("companyname")), "weekly_nav": weekly,
+                    "weekly_date": weekly_date, "monthly_nav": monthly, "monthly_period": _text(row.get("monthly_date")) or None,
+                    "close": _number(row.get("close")), "matures": _date(row.get("maturity_date")),
+                }
+            )
+    return items
+
+
 # name in our files -> (path on the site, rows asked for, parser)
 SECTIONS = {
     "dividends": ("company-dividend", 30, parse_dividends),
@@ -146,6 +162,17 @@ class Client:
         )
         response.raise_for_status()
         return parse_ipos(response.json()["data"])
+
+    def funds(self) -> list[dict]:
+        """Net asset values of the listed mutual funds."""
+        self._wait()
+        response = self.http.get(
+            f"{BASE_URL}/mutual-fund-navs",
+            params={"type": -1, "draw": 1, "start": 0, "length": 100},
+            headers={"X-Requested-With": "XMLHttpRequest"},
+        )
+        response.raise_for_status()
+        return parse_funds(response.json()["data"])
 
     def company(self, symbol: str) -> Optional[dict]:
         """

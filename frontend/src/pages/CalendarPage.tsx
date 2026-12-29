@@ -31,6 +31,11 @@ export function CalendarPage() {
           Book closures, general meetings, right shares and IPOs still ahead. Refreshed each evening from ShareSansar; check
           the company's notice before you act.
         </p>
+        <p className="mt-1 text-sm">
+          <a href="https://iporesult.cdsc.com.np/" target="_blank" rel="noreferrer" className="font-bold text-blue-700 underline-offset-2 hover:underline dark:text-blue-400">
+            Check an IPO result on CDSC
+          </a>
+        </p>
       </header>
       <div className="w-fit">
         <Segmented<Filter>

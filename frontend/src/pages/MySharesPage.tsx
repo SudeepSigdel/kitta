@@ -1,6 +1,6 @@
 import { BackupPanel } from '../components/market/BackupPanel'
 import { DividendTracker, loadEvents, storeEvents } from '../components/market/DividendTracker'
-import type { ShareEvent } from '../lib/shareEvents'
+import { withNewShares, type ShareEvent } from '../lib/shareEvents'
 import { Trash2, Upload } from 'lucide-react'
 import { Glossary } from '../components/ui/Glossary'
 import { formatDayChange } from '../lib/limits'
@@ -58,7 +58,14 @@ export function MySharesPage() {
     event.preventDefault()
     const item = { symbol: form.symbol.trim().toUpperCase(), qty: Number(form.qty), wacc: Number(form.wacc) }
     if (!item.symbol || !(item.qty > 0) || !(item.wacc > 0)) return
-    merge([item])
+    const held = shares.find((s) => s.symbol === item.symbol)
+    const after = held ? withNewShares(held, item.qty, item.wacc) : item
+    merge([after])
+    setMessage(
+      held
+        ? `Added to your ${item.symbol}: now ${formatCount(after.qty)} kitta at ${after.wacc.toFixed(2)} each. To correct a mistake, remove it and add it again.`
+        : null
+    )
     setForm({ symbol: '', qty: '', wacc: '' })
   }
 
@@ -90,7 +97,7 @@ export function MySharesPage() {
         </p>
       </div>
 
-      <Panel title="Add holdings" caption="Import the My WACC report from Meroshare as CSV, or type them in">
+      <Panel title="Add holdings" caption="Import the My WACC report from Meroshare as CSV, or type each purchase. Buying more of a share you hold averages the cost.">
         <div className="flex flex-wrap items-end gap-3">
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-bold text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900">
             <Upload className="h-4 w-4" /> Import CSV
@@ -99,7 +106,7 @@ export function MySharesPage() {
           <form onSubmit={add} className="flex flex-wrap gap-2">
             <input aria-label="Symbol" placeholder="Symbol" className={inputClass} value={form.symbol} onChange={(e) => setForm({ ...form, symbol: e.target.value })} />
             <input aria-label="Quantity" placeholder="Kitta" type="number" min="1" className={inputClass} value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} />
-            <input aria-label="Average cost" placeholder="WACC" type="number" min="0" step="any" className={inputClass} value={form.wacc} onChange={(e) => setForm({ ...form, wacc: e.target.value })} />
+            <input aria-label="Price paid per share" placeholder="Price paid" type="number" min="0" step="any" className={inputClass} value={form.wacc} onChange={(e) => setForm({ ...form, wacc: e.target.value })} />
             <button type="submit" className="rounded-md border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-700 dark:border-zinc-700 dark:text-zinc-200">Add</button>
           </form>
         </div>

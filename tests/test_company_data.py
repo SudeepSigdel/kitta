@@ -137,7 +137,23 @@ def test_an_ipo_is_listed_until_it_closes(tmp_path):
             return sharesansar.parse_ipos(rows)
 
     path = tmp_path / "issues.json"
-    company_data.refresh_issues(Site(), TODAY, path)
+    company_data.refresh_list("ipos", Site().ipos, TODAY, path)
     events = company_store.upcoming(TODAY, tmp_path / "company", path)
     assert [(e["kind"], e["symbol"], e["url"]) for e in events] == [("ipo_opens", "KPL", None), ("ipo_closes", "KPL", None)]
     assert company_store.upcoming(date(2027, 1, 7), tmp_path / "company", path) == []
+
+
+def test_fund_values_are_kept_through_a_failed_read(tmp_path):
+    rows = [{"symbol": "SEF", "companyname": "Siddhartha Equity Fund", "weekly_nav_price": "10.83",
+             "weekly_date": "2026-12-11", "monthly_nav_price": "10.82", "monthly_date": "Kartik 2083",
+             "close": "10.00", "maturity_date": "2027-11-08"}]
+    path = tmp_path / "funds.json"
+    company_data.refresh_list("funds", lambda: sharesansar.parse_funds(rows), TODAY, path)
+
+    def down():
+        raise httpx.ConnectError("down")
+
+    company_data.refresh_list("funds", down, date(2027, 1, 5), path)
+    company_data.refresh_list("funds", lambda: [], date(2027, 1, 5), path)
+    saved = company_store.read_json(path)
+    assert saved["checked"] == "2026-12-29" and saved["funds"][0]["weekly_nav"] == 10.83

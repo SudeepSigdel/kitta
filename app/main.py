@@ -43,6 +43,7 @@ from app.repositories.model_repository import ModelRepository
 from app.repositories.sector_repository import SectorRepository
 from app.repositories.stock_repository import StockRepository
 from app.api.routes.company import router as company_router
+from app.api.routes.sitemap import router as sitemap_router
 from app.api.routes.price_range import router as price_range_router
 from app.services.exit_rules import ExitRulesService
 from app.cache import ResponseCache
@@ -175,25 +176,32 @@ async def lifespan(app: FastAPI):
     )
     logger.info("Paper trading quotes: %s", "live + EOD fallback" if settings.nepse_api_url else "EOD only")
 
+    warmup = None
     if model_repository.is_ready() and stock_repository.is_ready():
         logger.info("✓ All data loaded successfully")
         # Score every symbol for every model family in the background, so the
         # first dashboard request doesn't pay for model loading + inference.
-        threading.Thread(
+        warmup = threading.Thread(
             target=_warm_signals, args=(app.state.signal_service,), name="signal-warmup", daemon=True
-        ).start()
+        )
+        warmup.start()
     else:
         logger.warning("⚠ Some data failed to load (degraded mode)")
 
     stop_reloader = threading.Event()
-    threading.Thread(
+    reloader = threading.Thread(
         target=_reload_when_data_changes,
         args=(stock_repository, model_repository, evaluation_repository, app.state.signal_service, stop_reloader),
         name="data-reload",
         daemon=True,
-    ).start()
+    )
+    reloader.start()
     yield
     stop_reloader.set()
+    # A thread still inside model code when Python exits aborts the whole process.
+    for thread in (warmup, reloader):
+        if thread:
+            thread.join(timeout=30)
 
 
 # ─── Create FastAPI app ─────────────────────────────────────
@@ -233,6 +241,7 @@ app.include_router(chart_router)
 app.include_router(status_router)
 app.include_router(price_range_router)
 app.include_router(company_router)
+app.include_router(sitemap_router)
 app.include_router(signals_router)
 app.include_router(positions_router)
 app.include_router(performance_router)

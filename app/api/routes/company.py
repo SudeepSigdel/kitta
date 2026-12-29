@@ -23,6 +23,11 @@ def company_events(symbol: str):
     return record
 
 
+@router.get("/api/funds")
+def funds():
+    return company_store.read_json(company_store.FUNDS_FILE) or {"checked": None, "funds": []}
+
+
 @router.get("/api/brokers/{symbol:path}")
 def brokers(symbol: str):
     summary = company_store.read_json(company_store.BROKERS_FILE)

@@ -81,7 +81,7 @@ def test_quote_fee_preview_and_leaderboard(client):
 
     client.post("/api/paper/accounts", json={"name": "A"})
     board = client.get("/api/paper/leaderboard").json()
-    assert board[0]["rank"] == 1 and board[0]["trader"] == "tr***@example.com"
+    assert board[0]["rank"] == 1 and board[0]["trader"].startswith("Trader ") and "@" not in board[0]["trader"]
 
 
 def test_agent_endpoints(client, db_session):

@@ -1,5 +1,5 @@
 import {
-  Bot, Briefcase, CalendarDays, CandlestickChart, Calculator, GitCompareArrows, Home, LineChart, PieChart, ShieldCheck, SlidersHorizontal,
+  Bot, Briefcase, CalendarDays, Landmark, CandlestickChart, Calculator, GitCompareArrows, Home, LineChart, PieChart, ShieldCheck, SlidersHorizontal,
   Sparkles, Star, Wallet,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
@@ -24,6 +24,7 @@ export const PRIMARY: NavItem[] = [
 
 export const MORE: NavItem[] = [
   { to: '/calendar', label: 'Calendar and IPOs', icon: CalendarDays },
+  { to: '/funds', label: 'Mutual funds', icon: Landmark },
   { to: '/watchlist', label: 'Watchlist', icon: Star },
   { to: '/compare', label: 'Compare', icon: GitCompareArrows },
   { to: '/tools', label: 'Calculators', icon: Calculator },

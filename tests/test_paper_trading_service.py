@@ -249,7 +249,7 @@ def test_round_trip_summary_and_reset(db_session, user):
     assert summary["equity"] == pytest.approx(100_000 + summary["realized_pnl"])
 
     board = service.leaderboard(db_session)
-    assert board[0]["trader"] == "tr***@example.com" and board[0]["trades"] == 2
+    assert board[0]["trader"] == f"Trader {user.id}" and board[0]["trades"] == 2
 
     service.reset_account(db_session, account)
     assert account.cash == 100_000 and account.orders == [] and account.positions == []

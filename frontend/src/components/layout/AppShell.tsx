@@ -1,10 +1,23 @@
-import { Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { pageMeta } from '../../lib/pageMeta'
 import { AlertWatcher } from '../market/AlertWatcher'
 import { StalePrices } from '../market/StalePrices'
 import { BottomNav } from './BottomNav'
 import { TopBar } from './TopBar'
 
+/** Keeps the tab title and search description in step with the page. */
+function usePageMeta() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const { title, description } = pageMeta(pathname)
+    document.title = title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description)
+  }, [pathname])
+}
+
 export function AppShell() {
+  usePageMeta()
   return (
     <div className="flex min-h-screen flex-col bg-white dark:bg-zinc-950">
       <a

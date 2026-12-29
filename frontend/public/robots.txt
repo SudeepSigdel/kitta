@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kitta-api.sudeepsigdel.com.np/sitemap.xml

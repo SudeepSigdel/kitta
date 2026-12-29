@@ -2,7 +2,7 @@ import { SavedNote } from '../components/market/SavedNote'
 import { useSaved } from '../hooks/useSaved'
 import { useAfterFirstPrice } from '../lib/firstPrice'
 import { lazy, Suspense, useMemo } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import { AlertPanel } from '../components/market/AlertPanel'
 import { CompanyNews } from '../components/market/CompanyNews'
 import { CompanyPanel } from '../components/market/CompanyPanel'
@@ -40,6 +40,18 @@ export function StockResearchPage() {
     () => [{ label: upper, color: '#ff5a1f', points: (bars ?? []).map((b) => ({ time: b.t, value: b.c, volume: b.v })) }],
     [upper, bars]
   )
+
+  // The index has a chart and no company behind it.
+  if (upper === 'NEPSE') return <Navigate to="/chart/NEPSE" replace />
+
+  if (!company && error?.includes('404')) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-3 p-4 sm:p-6">
+        <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">No stock called {upper}</h1>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">Check the short code with the search box above, or <Link to="/screener" className="font-bold underline underline-offset-2">browse all shares</Link>.</p>
+      </div>
+    )
+  }
 
   if (!company) {
     return (
