@@ -24,6 +24,12 @@ export function storeShares(shares: OwnedShare[]): boolean {
   }
 }
 
+/** Says which holdings a total leaves out; null when it covers them all. */
+export const missingPriceNote = (unpriced: string[], holdings: number) =>
+  unpriced.length
+    ? `${unpriced.length} of your ${holdings} holdings ${unpriced.length === 1 ? 'has' : 'have'} no price (${unpriced.join(', ')}), so ${unpriced.length === 1 ? 'it is' : 'they are'} left out of these figures.`
+    : null
+
 /** Holdings priced at current quotes; totals cover only the ones with a price. */
 export function valueShares(shares: OwnedShare[], quotes: MarketQuote[], rates: CgtRates = DEFAULT_CGT) {
   const bySymbol = new Map(quotes.map((q) => [q.symbol, q]))
@@ -41,6 +47,8 @@ export function valueShares(shares: OwnedShare[], quotes: MarketQuote[], rates: 
   })
   const priced = rows.filter((r) => r.value !== null)
   const sum = (key: 'cost' | 'value' | 'today' | 'profit') => priced.reduce((n, r) => n + (r[key] ?? 0), 0)
+  const unpriced = rows.filter((r) => r.value === null).map((r) => r.symbol)
+  const adjusted = priced.filter((r) => beyondDailyLimit(r.quote?.change_pct)).map((r) => r.symbol)
   // With no price for anything, a total of zero would be a lie; callers show a dash.
-  return { rows, priced: priced.length, totals: { cost: sum('cost'), value: sum('value'), today: sum('today'), profit: sum('profit') } }
+  return { rows, priced: priced.length, unpriced, adjusted, totals: { cost: sum('cost'), value: sum('value'), today: sum('today'), profit: sum('profit') } }
 }

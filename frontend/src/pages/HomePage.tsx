@@ -14,7 +14,7 @@ import { useQuotes } from '../hooks/useQuotes'
 import { formatDate, formatMoney, formatPercent, formatPrice } from '../lib/format'
 import { fetchOverview, type MarketQuote } from '../lib/marketApi'
 import { changeClass, formatCompactMoney, formatCount } from '../lib/marketFormat'
-import { loadShares, valueShares } from '../lib/myShares'
+import { loadShares, missingPriceNote, valueShares } from '../lib/myShares'
 
 const linkClass = 'text-sm font-bold text-blue-700 hover:underline dark:text-blue-400'
 
@@ -100,6 +100,12 @@ export function HomePage() {
             <>
               <p className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">{formatMoney(mine.totals.value)}</p>
               <p className={`text-sm font-bold ${changeClass(mine.totals.today)}`}>{formatMoney(mine.totals.today, { signed: true })} today</p>
+              {mine.unpriced.length > 0 && (
+                <p className="mt-1 text-sm font-medium text-amber-800 dark:text-amber-300">{missingPriceNote(mine.unpriced, shares.length)}</p>
+              )}
+              {mine.adjusted.length > 0 && (
+                <p className="mt-1 text-sm font-medium text-amber-800 dark:text-amber-300">Today leaves out {mine.adjusted.join(', ')}: the price was adjusted.</p>
+              )}
               <ul className="mt-2">
                 {mine.rows.slice(0, 6).map((r) => (
                   <Row key={r.symbol} symbol={r.symbol} note={`${formatCount(r.qty)} kitta`} price={r.quote?.price} change={r.quote?.change_pct} />

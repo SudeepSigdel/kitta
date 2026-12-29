@@ -14,7 +14,7 @@ import { useQuotes } from '../hooks/useQuotes'
 import { formatDate, formatMoney, formatPrice } from '../lib/format'
 import { changeClass, formatCount } from '../lib/marketFormat'
 import { parseHoldings, type OwnedShare } from '../lib/meroshare'
-import { loadShares, storeShares, valueShares } from '../lib/myShares'
+import { loadShares, missingPriceNote, storeShares, valueShares } from '../lib/myShares'
 
 // On a phone the price and cost move under the symbol.
 const PHONE_HIDDEN = new Set(['Kitta', 'WACC', 'Price'])
@@ -63,9 +63,12 @@ export function MySharesPage() {
   }
 
   const [rates, setRates] = useCgtRates()
-  const { rows, totals, priced: pricedCount } = valueShares(shares, snapshot?.quotes ?? [], rates)
+  const { rows, totals, priced: pricedCount, unpriced, adjusted } = valueShares(shares, snapshot?.quotes ?? [], rates)
   const money = (value: number, signed = false) => (pricedCount ? formatMoney(value, { signed }) : '—')
   const priced = rows.filter((r) => r.value !== null)
+  // Before the first prices arrive everything is unpriced; the cards already say they are loading.
+  const missing = snapshot ? missingPriceNote(unpriced, shares.length) : null
+  const warning = 'mt-3 max-w-prose text-sm font-medium text-amber-800 dark:text-amber-300'
 
   const bySector = new Map<string, number>()
   priced.forEach((r) => bySector.set(r.quote?.sector ?? 'Other', (bySector.get(r.quote?.sector ?? 'Other') ?? 0) + (r.value ?? 0)))
@@ -122,6 +125,10 @@ export function MySharesPage() {
                 note={`After fees and ${rates.short * 100}% short-term tax (rate unconfirmed)`}
               />
             </div>
+            {missing && <p role="status" className={warning}>{missing}</p>}
+            {adjusted.length > 0 && (
+              <p className={warning}>Today leaves out {adjusted.join(', ')}: the price was adjusted, which is not a gain or a loss.</p>
+            )}
           </Panel>
 
           <div className="thin-scrollbar overflow-x-auto border-t border-zinc-200 pt-3 dark:border-zinc-800">
@@ -160,11 +167,11 @@ export function MySharesPage() {
           <RatesPicker
             rates={rates}
             onChange={setRates}
-            compare={pricedCount ? { label: 'Profit if sold now', value: (other) => valueShares(shares, snapshot?.quotes ?? [], other).totals.profit } : undefined}
+            compare={pricedCount ? { label: unpriced.length ? `Profit if sold now, without ${unpriced.join(', ')},` : 'Profit if sold now', value: (other) => valueShares(shares, snapshot?.quotes ?? [], other).totals.profit } : undefined}
           />
 
           {bySector.size > 0 && (
-            <Panel title="Where your money is" caption="Share of today's value by sector">
+            <Panel title="Where your money is" caption={unpriced.length ? `Share of today's value by sector, without ${unpriced.join(', ')}` : "Share of today's value by sector"}>
               <ul className="space-y-2">
                 {[...bySector].sort((a, b) => b[1] - a[1]).map(([sector, value]) => (
                   <li key={sector} className="text-xs">
