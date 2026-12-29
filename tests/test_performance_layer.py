@@ -87,7 +87,8 @@ def test_cached_json_response_etag_and_304():
     first = client.get("/thing")
     assert first.status_code == 200 and first.json() == {"a": 1}
     etag = first.headers["etag"]
-    assert "max-age" in first.headers["cache-control"]
+    # No showing an old copy while fetching a new one: that put prices a refresh behind.
+    assert first.headers["cache-control"] == "public, max-age=0, must-revalidate"
 
     again = client.get("/thing", headers={"If-None-Match": etag})
     assert again.status_code == 304 and again.content == b""

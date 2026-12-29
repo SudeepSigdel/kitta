@@ -57,8 +57,8 @@ def _json(payload: dict) -> bytes:
     return json.dumps(payload, separators=(",", ":"), allow_nan=False).encode()
 
 
-def _respond(request: Request, cache: ResponseCache, key: str, payload: dict, max_age: int = 30):
-    return cached_json_response(request, cache, key, lambda: _json(payload), ttl=max_age, max_age=max_age)
+def _respond(request: Request, cache: ResponseCache, key: str, payload: dict, ttl: int = 30):
+    return cached_json_response(request, cache, key, lambda: _json(payload), ttl=ttl)
 
 
 def _with_today(bars: list[dict], live: dict | None, session_date: str) -> list[dict]:
@@ -125,7 +125,7 @@ def market_history(
     if history is None:
         raise HTTPException(status_code=503, detail=UNAVAILABLE)
     payload = {"symbol": symbol, "fetched_at": history["fetched_at"], "stale": history["stale"], "bars": history["value"]}
-    return _respond(request, cache, f"market-history:{symbol}:{days}:{history['fetched_at']}", payload, max_age=300)
+    return _respond(request, cache, f"market-history:{symbol}:{days}:{history['fetched_at']}", payload, ttl=300)
 
 
 @router.get("/api/companies/{symbol:path}")
@@ -151,7 +151,7 @@ def company(
     key = "company:{}:{}:{}".format(
         symbol, snapshot["fetched_at"] if snapshot else "", detail["fetched_at"] if detail else ""
     )
-    return _respond(request, cache, key, payload, max_age=60)
+    return _respond(request, cache, key, payload, ttl=60)
 
 
 @router.get("/api/screener")
@@ -182,4 +182,4 @@ def screener(
         ),
     }
     key = f"screener:{version}:{snapshot['fetched_at']}:{len(fundamentals)}:{snapshot['stale']}"
-    return _respond(request, cache, key, payload, max_age=60)
+    return _respond(request, cache, key, payload, ttl=60)

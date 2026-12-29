@@ -130,13 +130,17 @@ class ResponseCache:
         return {"backend": self.backend, "entries": len(self._local), "hits": self.hits, "misses": self.misses}
 
 
+# The browser must ask before reusing a copy. Letting it show an old one while fetching
+# the new one put every live price a whole refresh behind.
+CHECK_EVERY_TIME = "public, max-age=0, must-revalidate"
+
+
 def cached_json_response(
     request: Request,
     cache: ResponseCache,
     key: str,
     build: Callable[[], object],
     ttl: float = DEFAULT_TTL_SECONDS,
-    max_age: int = 60,
 ) -> Response:
     """
     Serve a JSON body from cache (building it on a miss) with an ETag, and
@@ -155,7 +159,7 @@ def cached_json_response(
 
     body = cache.get_or_build(key, _serialize, ttl)
     etag = '"' + hashlib.blake2b(body, digest_size=12).hexdigest() + '"'
-    headers = {"ETag": etag, "Cache-Control": f"public, max-age={max_age}, stale-while-revalidate=300"}
+    headers = {"ETag": etag, "Cache-Control": CHECK_EVERY_TIME}
     if etag in [tag.strip() for tag in request.headers.get("if-none-match", "").split(",")]:
         return Response(status_code=304, headers=headers)
     return Response(content=body, media_type="application/json", headers=headers)

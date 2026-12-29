@@ -214,4 +214,4 @@ def leaderboard(
         rows = [LeaderboardEntry(rank=i, **row).model_dump() for i, row in enumerate(service.leaderboard(db), 1)]
         return json.dumps(rows, separators=(",", ":")).encode()
 
-    return cached_json_response(request, cache, "paper-leaderboard", build, ttl=60, max_age=30)
+    return cached_json_response(request, cache, "paper-leaderboard", build, ttl=60)

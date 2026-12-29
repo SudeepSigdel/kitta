@@ -65,3 +65,6 @@ yarn-error.log
 # Claude Code runtime state (local only, not needed in the repo)
 .claude/
 data/reference/company/
+
+# The site's own icons must be committed.
+!frontend/public/*.png

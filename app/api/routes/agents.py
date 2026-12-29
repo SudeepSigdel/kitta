@@ -30,7 +30,7 @@ def agent_report(
     if not path.exists():
         raise HTTPException(status_code=404, detail=f"No agent report for '{fam}' yet; run src/09_agent_backtest.py")
     version = f"{path.stat().st_mtime:.0f}"
-    return cached_json_response(request, cache, f"agents-report:{fam}:{version}", path.read_bytes, max_age=300)
+    return cached_json_response(request, cache, f"agents-report:{fam}:{version}", path.read_bytes)
 
 
 @router.get("/live", response_model=List[LiveAgentResponse])
