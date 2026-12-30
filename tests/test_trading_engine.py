@@ -35,17 +35,17 @@ def test_buy_cost_itemized():
 
 
 def test_sell_short_term_cgt_on_profit():
-    s = fees.sell_proceeds(600.0, 100, avg_cost=501.875, holding_days=30)
+    s = fees.sell_proceeds(600.0, 100, avg_cost=501.875, holding_days=30, sold_on=date(2026, 7, 16))
     # 60,000 value: commission 0.33% = 198, SEBON 9, DP 25
     gain = 60_000 - 198 - 9 - 25 - 50_187.5
     assert s.realized_gain == pytest.approx(gain)
-    assert s.cgt_rate == fees.CGT_SHORT_TERM_RATE
+    assert s.cgt_rate == 0.075
     assert s.capital_gains_tax == pytest.approx(round(gain * 0.075, 2))
     assert s.net_amount == pytest.approx(60_000 - s.total_fees)
 
 
 def test_sell_long_term_rate_and_no_cgt_on_loss():
-    assert fees.sell_proceeds(600.0, 100, 500.0, 366).cgt_rate == fees.CGT_LONG_TERM_RATE
+    assert fees.sell_proceeds(600.0, 100, 500.0, 366, sold_on=date(2026, 7, 16)).cgt_rate == 0.05
     loss = fees.sell_proceeds(400.0, 100, 500.0, 10)
     assert loss.capital_gains_tax == 0.0 and loss.cgt_rate == 0.0
     assert loss.realized_gain < 0
@@ -161,5 +161,15 @@ def test_validate_order_accepts_valid_orders():
     assert rules.circuit_band(500.0) == (425.0, 575.0)
 
 def test_a_full_year_is_still_short_term():
-    assert fees.sell_proceeds(600.0, 100, 500.0, 365).cgt_rate == fees.CGT_SHORT_TERM_RATE
-    assert fees.sell_proceeds(600.0, 100, 500.0, 366).cgt_rate == fees.CGT_LONG_TERM_RATE
+    assert fees.sell_proceeds(600.0, 100, 500.0, 365, sold_on=date(2026, 9, 22)).cgt_rate == 0.05
+    assert fees.sell_proceeds(600.0, 100, 500.0, 366, sold_on=date(2026, 9, 22)).cgt_rate == 0.0375
+
+
+@pytest.mark.parametrize("day, expected", [
+    (date(2026, 7, 16), (0.075, 0.05)),
+    (date(2026, 7, 17), (0.10, 0.075)),
+    (date(2026, 9, 21), (0.10, 0.075)),
+    (date(2026, 9, 22), (0.05, 0.0375)),
+])
+def test_capital_gains_rate_follows_the_day_of_the_sale(day, expected):
+    assert fees.cgt_rates_on(day) == expected

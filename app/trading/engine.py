@@ -68,7 +68,7 @@ def apply_sell(portfolio: Portfolio, symbol: str, qty: int, price: float, trade_
         raise TradeError(f"Cannot sell {qty} {symbol}: holding {portfolio.held_qty(symbol)}")
 
     holding_days = (trade_date - position.first_buy_date).days
-    fees = sell_proceeds(price, qty, position.avg_cost, holding_days)
+    fees = sell_proceeds(price, qty, position.avg_cost, holding_days, sold_on=trade_date)
     realized = round(fees.net_amount - position.avg_cost * qty, 2)
 
     portfolio.cash = round(portfolio.cash + fees.net_amount, 2)

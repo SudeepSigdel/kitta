@@ -50,7 +50,7 @@ def test_round_trip_costs_match_fee_engine():
     agent = Scripted({0: [OrderIntent("AAA", "buy", 100, "b")], 1: [OrderIntent("AAA", "sell", 100, "s")]})
     result = run_backtest(agent, market, starting_cash=100_000)
     buy = buy_cost(100, 100)
-    sell = sell_proceeds(110, 100, buy.net_amount / 100, holding_days=1)
+    sell = sell_proceeds(110, 100, buy.net_amount / 100, holding_days=1, sold_on=market.dates[2])
     assert result.equity.iloc[-1] == pytest.approx(100_000 - buy.net_amount + sell.net_amount)
     assert result.fills["fees"].sum() == pytest.approx(buy.total_fees + sell.total_fees)
 

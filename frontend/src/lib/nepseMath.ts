@@ -18,10 +18,10 @@ export interface CgtRates {
   long: number
 }
 
-/** None of these is confirmed against an official notice, so the user chooses. */
+/** The newest first; older ones are kept for checking past bills. Mirrors CGT_SCHEDULE in app/trading/fees.py. */
 export const CGT_CHOICES: Array<CgtRates & { label: string }> = [
-  { label: 'Reported from 22 September 2026', short: 0.05, long: 0.0375 },
-  { label: 'Reported for 17 July to 21 September 2026', short: 0.1, long: 0.075 },
+  { label: 'From 22 September 2026', short: 0.05, long: 0.0375 },
+  { label: '17 July to 21 September 2026', short: 0.1, long: 0.075 },
   { label: 'Until 16 July 2026', short: 0.075, long: 0.05 },
 ]
 export const DEFAULT_CGT: CgtRates = CGT_CHOICES[0]

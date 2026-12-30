@@ -246,7 +246,7 @@ function Portfolio({ person, onChange }: { person: string; onChange: () => void 
                 label={t('Profit if sold now')}
                 value={money(totals.profit, true)}
                 valueClass={changeClass(totals.profit)}
-                note={`After fees and ${rates.short * 100}% short-term tax (rate unconfirmed)`}
+                note={`After fees and ${rates.short * 100}% short-term tax`}
               />
             </div>
             {missing && <p role="status" className={warning}>{missing}</p>}

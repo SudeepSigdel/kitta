@@ -77,7 +77,7 @@ def test_quote_fee_preview_and_leaderboard(client):
     sell = client.post(
         "/api/paper/fee-preview", json={"side": "sell", "price": 600, "qty": 100, "avg_cost": 500, "holding_days": 400}
     ).json()
-    assert sell["cgt_rate"] == 0.05
+    assert sell["cgt_rate"] == 0.0375
 
     client.post("/api/paper/accounts", json={"name": "A"})
     board = client.get("/api/paper/leaderboard").json()

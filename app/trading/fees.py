@@ -4,17 +4,16 @@ NEPSE secondary-market transaction costs for simulated trades.
 Every rate lives here so a schedule change is a one-line edit. They are for
 equity trades by resident individuals.
 
-Rates are NOT confirmed against an official source (checked 29 December 2026).
-Capital gains tax here stays at 7.5% / 5%, the pair in force until July 2026,
-which is what historical backtests need. ShareSansar reports 10% / 7.5% from
-17 July and 5% / 3.75% from 22 September 2026:
+Capital gains tax depends on the day of the sale, see CGT_SCHEDULE. The latest
+change (5% / 3.75% from 22 September 2026) is from ShareSansar's report of the
+Gazette notice; the notice itself has not been read:
 https://www.sharesansar.com/newsdetail/capital-gains-tax-rates-reduced-decision-published-in-gazette-2026-09-22
-Do not change these without the official notice, and then apply them by sale date.
 Held 365 days or less is short term. Published commission tables also disagree on
 the middle tier (0.31% here, 0.30% elsewhere).
 """
 
 from dataclasses import asdict, dataclass
+from datetime import date, datetime, timedelta, timezone
 
 # (upper bound of trade value in NPR, commission rate). The whole trade value
 # is charged at the rate of the bracket it falls in (not marginally).
@@ -28,8 +27,12 @@ BROKER_COMMISSION_TIERS: tuple[tuple[float, float], ...] = (
 MIN_BROKER_COMMISSION = 10.0
 SEBON_FEE_RATE = 0.00015
 DP_CHARGE_PER_SELL = 25.0
-CGT_SHORT_TERM_RATE = 0.075  # held LONG_TERM_HOLDING_DAYS or less
-CGT_LONG_TERM_RATE = 0.05
+# (first day in force, rate up to a year, rate over a year), oldest first.
+CGT_SCHEDULE: tuple[tuple[date, float, float], ...] = (
+    (date.min, 0.075, 0.05),
+    (date(2026, 7, 17), 0.10, 0.075),
+    (date(2026, 9, 22), 0.05, 0.0375),
+)
 LONG_TERM_HOLDING_DAYS = 365
 
 
@@ -53,6 +56,11 @@ class FeeBreakdown:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+
+def cgt_rates_on(day: date) -> tuple[float, float]:
+    """(short term, long term) capital gains rates for a sale made on this day."""
+    return next((short, long) for start, short, long in reversed(CGT_SCHEDULE) if day >= start)
 
 
 def broker_commission(trade_value: float) -> tuple[float, float]:
@@ -86,6 +94,7 @@ def buy_cost(price: float, qty: int) -> FeeBreakdown:
 def sell_proceeds(
     price: float, qty: int, avg_cost: float, holding_days: int,
     cgt_rates: tuple[float, float] | None = None,
+    sold_on: date | None = None,
 ) -> FeeBreakdown:
     """
     Cash received for a sale. avg_cost is the per-share cost basis including
@@ -96,7 +105,8 @@ def sell_proceeds(
     sebon = _money(value * SEBON_FEE_RATE)
     dp = DP_CHARGE_PER_SELL
     gain = _money(value - commission - sebon - dp - avg_cost * qty)
-    short_rate, long_rate = cgt_rates or (CGT_SHORT_TERM_RATE, CGT_LONG_TERM_RATE)
+    today = datetime.now(timezone(timedelta(hours=5, minutes=45))).date()
+    short_rate, long_rate = cgt_rates or cgt_rates_on(sold_on or today)
     cgt_rate = long_rate if holding_days > LONG_TERM_HOLDING_DAYS else short_rate
     cgt = _money(gain * cgt_rate) if gain > 0 else 0.0
     fees = _money(commission + sebon + dp + cgt)

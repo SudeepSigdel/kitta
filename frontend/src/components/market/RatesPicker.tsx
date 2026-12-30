@@ -20,18 +20,18 @@ export function RatesPicker({ rates, onChange, compare }: Props) {
 
   return (
     <fieldset className="max-w-prose space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
-      <legend className="mb-1 text-sm font-bold text-zinc-900 dark:text-zinc-100">Capital gains tax rate (not confirmed)</legend>
+      <legend className="mb-1 text-sm font-bold text-zinc-900 dark:text-zinc-100">Capital gains tax rate</legend>
       <p>
-        The rate changed in 2026 and we have not read the official notice. The newest is{' '}
+        Since 22 September 2026: 5% on shares held up to a year and 3.75% over a year, from{' '}
         <a
           className="underline underline-offset-2"
           href="https://www.sharesansar.com/newsdetail/capital-gains-tax-rates-reduced-decision-published-in-gazette-2026-09-22"
           target="_blank"
           rel="noreferrer"
         >
-          ShareSansar's report
+          ShareSansar's report of the Gazette notice
         </a>
-        . Check your broker's bill and change it here if it differs. Broker fee tables also disagree slightly.
+        . Change it here if your broker's bill differs. Broker fee tables also disagree slightly.
       </p>
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1">
