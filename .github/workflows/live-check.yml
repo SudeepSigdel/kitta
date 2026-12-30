@@ -1,0 +1,23 @@
+# Checks that the live website and API are serving their data. GitHub emails a
+# failed scheduled run to whoever last changed the schedule below.
+name: Live site check
+
+on:
+  schedule:
+    - cron: "17 * * * *"  # hourly
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/check_live.py
