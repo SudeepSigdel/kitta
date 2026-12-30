@@ -60,6 +60,8 @@ class FeeBreakdown:
 
 def cgt_rates_on(day: date) -> tuple[float, float]:
     """(short term, long term) capital gains rates for a sale made on this day."""
+    if isinstance(day, datetime):  # backtests pass pandas Timestamps
+        day = day.date()
     return next((short, long) for start, short, long in reversed(CGT_SCHEDULE) if day >= start)
 
 
